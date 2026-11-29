@@ -1,0 +1,52 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, testing]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect Android project
+        id: project
+        run: |
+          set -euo pipefail
+          if [ -f settings.gradle ] || [ -f settings.gradle.kts ] || [ -f app/build.gradle ] || [ -f app/build.gradle.kts ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No Android project yet. Skipping the APK build."
+            {
+              echo "### Build APK"
+              echo ""
+              echo "No Android project yet. Skipped."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Set up JDK 21
+        if: steps.project.outputs.present == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Assemble release APK
+        if: steps.project.outputs.present == 'true'
+        run: |
+          set -euo pipefail
+          if [ -x ./gradlew ]; then
+            ./gradlew assembleRelease --no-daemon --stacktrace
+          elif [ -f ./gradlew ]; then
+            bash ./gradlew assembleRelease --no-daemon --stacktrace
+          else
+            echo "Android project is present but gradlew is missing."
+            exit 1
+          fi

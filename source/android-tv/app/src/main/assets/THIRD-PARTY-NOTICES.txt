@@ -1,0 +1,21 @@
+Third-party runtime components
+
+OkHttp 5.5.1 (Android) and Okio 3.18.1 (JVM)
+Copyright Square, Inc.
+https://github.com/square/okhttp
+https://github.com/square/okio
+
+Kotlin standard library 2.2.21 and JetBrains annotations 13.0
+Copyright JetBrains s.r.o. and Kotlin Programming Language contributors.
+https://github.com/JetBrains/kotlin
+https://github.com/JetBrains/java-annotations
+
+AndroidX annotation 1.10.0, startup-runtime 1.2.0 and tracing 1.0.0
+Copyright The Android Open Source Project
+https://developer.android.com/jetpack/androidx
+
+These components are licensed under the Apache License, Version 2.0.
+See APACHE-LICENSE-2.0.txt accompanying this notice.
+
+Versions above reflect the resolved release runtime graph. Transitive dependencies
+follow the current OkHttp/Android build plugin dependency declarations.

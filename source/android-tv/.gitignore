@@ -1,0 +1,8 @@
+.gradle/
+.toolchain/
+local.properties
+private-signing/
+**/build/
+evidence/reference-*
+evidence/disney_web.html
+evidence/*private*

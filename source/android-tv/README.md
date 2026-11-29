@@ -1,0 +1,115 @@
+# Disney+ / Hulu — private Android TV login milestone
+
+One Android TV app for both services, using Disney+ as the initial shared
+provider. The user is designing its final UI. Current version **0.1.1-login-private**
+contains plain sign-in and diagnostics; catalog and playback are not implemented.
+
+The app installs separately from SMooth Prime with application ID
+`com.scotty.disneyhulutv`. Its local signing identity is independent of Prime.
+The user authorized uploading the current build to `AgreeWithScotty/Smooth-Dis`
+on `main` and the existing `testing` branch. This supersedes the earlier
+prototype gate; actual account login has not been verified. No release/stable
+branch or public distribution promotion is authorized.
+
+## Sign-in
+
+Install `../../packages/android-tv/0.1.1/Disney-Hulu-Login-Private-0.1.1.apk` over the earlier build. The app
+keeps its signing identity, saved session and diagnostic history.
+
+### Sign in using a phone or computer
+
+1. Select **Sign in using another device** on the TV.
+2. The app requests a real Disney TV code and verifies the encrypted pairing
+   connection before displaying it. The displayed countdown uses Disney's
+   actual expiry interval; the observed interval was ten minutes.
+3. On your phone or computer, open `https://www.disneyplus.com/begin`, enter the
+   TV code, and complete Disney's own sign-in/approval steps.
+4. The TV waits for Disney's account event, exchanges it for its own session,
+   refreshes it, and makes a fresh authenticated account check before showing
+   success. A code or socket handshake alone never marks the account signed in.
+
+**Cancel / use email instead** clears the code display and stops the connection.
+**Get a new TV code** becomes available after an expiry or failure. The app does
+not silently switch login methods. Codes and pairing keys never enter reports.
+
+### Sign in using an email code on the TV
+
+1. Open the app's email form.
+2. Enter the MyDisney email used for the Disney+ and Hulu subscriptions.
+3. Select **Send sign-in code**, then enter the code Disney emails you.
+4. Select **Verify sign-in code**. Success requires a fresh server response
+   containing an authenticated account and active session.
+
+No password is requested. Email and code are kept only in memory and are not
+written to diagnostic reports, Android saved form state or session preferences.
+An accepted code request alone does not mark the account signed in. A fresh
+anonymous device token also does not mark the account signed in.
+
+Verified session tokens are encrypted with an app-specific Android Keystore
+AES/GCM key. Backups and device transfer of app data are disabled. Reopening the
+app refreshes and re-verifies the saved account. The refreshed tokens are saved
+before the account check so a network interruption after rotation does not lose
+the new refresh token. The UI remains unverified until that check succeeds.
+**Sign out on this TV** removes the local saved session; it does not claim to
+revoke sessions on other devices. **Cancel** clears the current form and pending
+attempt, without revoking a previously saved account.
+
+Resending has a one-minute local cooldown. Disney may impose additional limits.
+Additional account security steps are reported explicitly. This milestone does
+not automate them or substitute another login method.
+
+## Failure report
+
+Select **Diagnostic report**, then **Save / share**. Android's original attachment
+sharing chooser receives a complete `diagnostic-report.jsonl` through a read-only
+content URI with a temporary read grant. The app retains its report if export
+fails; no storage permission or account information is required to view it.
+
+Reports include app/Android environment, operation and attempt IDs, stage,
+timings, status codes, redacted routes, rejected redirect destinations, JSON and
+GraphQL structure, recognized server error codes/categories/source positions,
+exception types/owned-code locations, cancellation and logging failures.
+They exclude passwords, email addresses, verification codes, account/profile
+identifiers, cookie values, access/refresh tokens and raw provider messages.
+
+## Evidence and limits
+
+The signed 0.1.1 APK was checked against Disney's real service on an Android TV
+compatibility emulator. The complete check summary is in `evidence/validation.json`.
+TV-code generation, encrypted pairing, remote Cancel and separate-UID diagnostic
+export passed. Account sign-in, email delivery, restoration, catalog and playback
+remain unverified. No physical-TV result is claimed.
+
+The public TV configuration and anonymous registration were observed on Disney's
+real services. Login mutation structure was researched from the maintainer's
+published Slyguy Disney+ 0.20.33 archive, verified from its repository directory.
+That add-on is a research reference, not an application dependency; its Python
+implementation is not bundled in the APK or source package. Our native Android
+implementation uses actual device attributes and an honest app user agent.
+
+For 0.1.1, a real signed upgrade also obtained a Disney activation code, received
+HTTP 201 from the pairing service, opened the WebSocket with HTTP 101, verified
+the server challenge/HMAC and authenticated acknowledgement, displayed the code
+and expiry, and canceled using the TV remote. The complete report transferred
+to a separate UID and excluded the actual code. This is connection-handshake
+evidence; final account authorization, token exchange, account verification and
+saved-session restoration still require a real account test.
+
+Provider endpoints come from Disney's fetched configuration and are checked
+against the observed HTTPS origin/routes. Requests do not follow redirects or
+forward authentication to a redirected destination. The public SDK client
+identifier/key in the implementation is a published client configuration value,
+not an account credential. Do not claim SDK 19.0.0 is the newest Disney app;
+it identifies the directly inspected TV configuration contract.
+
+## Build
+
+See [BUILDING.md](BUILDING.md) for portable build instructions and verified tool versions.
+
+Public references:
+
+- [Disney: Hulu content available through Disney+](https://help.disneyplus.com/article/disneyplus-hulu-via-disney-plus)
+- [Slyguy maintainer's published Disney+ packages](https://github.com/matthuisman/slyguy.addons/tree/master/slyguy.disney.plus)
+- [Inspected Disney TV configuration](https://client-sdk-configs.bamgrid.com/bam-sdk/v7.0/disney-svod-3d9324fc/android/v19.0.0/google/tv/prod.json)
+- [Android Keystore](https://developer.android.com/privacy-and-security/keystore)
+- [Gradle Java compatibility](https://docs.gradle.org/current/userguide/compatibility.html)

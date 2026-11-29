@@ -1,0 +1,16 @@
+{
+  "operation_id": "repository-policy-20261129-current-authorization",
+  "repository": "AgreeWithScotty/Smooth-Dis",
+  "allowed_push_branches": [
+    "main",
+    "testing"
+  ],
+  "authorization": "User requested current upload and clarified test means existing testing branch.",
+  "prior_prototype_gate_superseded": true,
+  "account_login_verified": false,
+  "playback_verified": false,
+  "public_release_authorized": false,
+  "logging_failure": false,
+  "stage": "development_upload_prepared",
+  "outcome": "success"
+}

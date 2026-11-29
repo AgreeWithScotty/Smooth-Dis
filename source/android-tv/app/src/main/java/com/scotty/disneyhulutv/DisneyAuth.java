@@ -1,0 +1,247 @@
+package com.scotty.disneyhulutv;
+
+import android.os.Build;
+import android.os.SystemClock;
+import org.json.*;
+import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+
+/** Original Android implementation of the inspected TV authentication wire contract. */
+final class DisneyAuth {
+    // Published client configuration identifiers, not account credentials.
+    private static final String CONFIG="https://client-sdk-configs.bamgrid.com/bam-sdk/v7.0/disney-svod-3d9324fc/android/v19.0.0/google/tv/prod.json";
+    private static final String CLIENT="disney-svod-3d9324fc";
+    private static final String CLIENT_KEY="ZGlzbmV5JmFuZHJvaWQmMS4wLjA.bkeb0m230uUhv8qrAXuNu39tbE_mD5EEhM_NAcohjyA";
+    private static final String REGISTER="mutation ($registerDevice: RegisterDeviceInput!) { registerDevice(registerDevice: $registerDevice) { __typename } }";
+    private static final String REQUEST_OTP="mutation requestOtp($input: RequestOtpInput!) { requestOtp(requestOtp: $input) { accepted } }";
+    private static final String AUTHENTICATE="mutation authenticateWithOtp($input: AuthenticateWithOtpInput!) { authenticateWithOtp(authenticateWithOtp: $input) { actionGrant securityAction } }";
+    private static final String ACTION_GRANT="mutation loginWithActionGrant($input: LoginWithActionGrantInput!) { loginWithActionGrant(login: $input) { account { id } activeSession { isSubscriber inSupportedLocation entitlements } } }";
+    private static final String REFRESH="mutation refreshToken($input: RefreshTokenInput!) { refreshToken(refreshToken: $input) { activeSession { sessionId } } }";
+    private static final String VERIFY="query LoginSessionCheck { me { account { id } activeSession { isSubscriber inSupportedLocation entitlements } } }";
+    private static final String LICENSE_PLATE="mutation requestLicensePlate { requestLicensePlate { __typename licensePlate expirationTime expiresInSeconds } }";
+    final Diagnostics log;
+    final SessionStore store;
+    private JSONObject config;
+    private String deviceToken;
+    private String deviceRefresh,deviceSession,deviceRegion;
+    private volatile String registrationRegion;
+    private long deviceExpires;
+    private long requestedAt;
+    private String pendingEmail;
+    private long epoch;
+    private boolean verified;
+    record Account(boolean subscriber,boolean supportedLocation,int entitlements){}
+    static final class Failure extends IOException {
+        final String stage,reason;final int status;
+        Failure(String stage,String reason,int status){super("Disney sign-in could not complete "+stage);this.stage=stage;this.reason=reason;this.status=status;}
+    }
+    DisneyAuth(Diagnostics log,SessionStore store){this.log=log;this.store=store;}
+    synchronized boolean verified(){return verified;}
+    synchronized void invalidate(){epoch++;deviceToken=null;deviceRefresh=null;deviceSession=null;deviceRegion=null;pendingEmail=null;verified=false;}
+    synchronized long generation(){return epoch;}
+    synchronized void check(long expected,Diagnostics.Operation op)throws IOException{op.check();if(expected!=epoch)throw new InterruptedIOException("Replaced attempt");}
+    private static boolean validRoute(String address,boolean configOnly){
+        try{URI u=new URI(address);if(!"https".equals(u.getScheme())||u.getRawUserInfo()!=null||u.getRawQuery()!=null||u.getRawFragment()!=null||(u.getPort()!=-1&&u.getPort()!=443))return false;
+            if(configOnly)return CONFIG.equals(address);
+            if("disney.api.edge.bamgrid.com".equals(u.getHost()))return Set.of("/graph/v1/device/graphql","/v1/public/graphql","/token").contains(u.getPath());
+            return "disney.connections.edge.bamgrid.com".equals(u.getHost())&&u.getPath().matches("/[a-f0-9]{6}/connection-pairing");
+        }catch(Exception error){return false;}
+    }
+    private JSONObject request(String address,JSONObject payload,String authorization,String stage,Diagnostics.Operation op)throws Exception{
+        return requestBytes(address,payload==null?null:payload.toString().getBytes(StandardCharsets.UTF_8),"application/json",authorization,stage,op);
+    }
+    static String userAgent(){return "DisneyHuluPrivateTV/"+BuildConfig.VERSION_NAME+" (Android "+Build.VERSION.RELEASE+"; TV)";}
+    private JSONObject requestBytes(String address,byte[] payload,String contentType,String authorization,String stage,Diagnostics.Operation op)throws Exception{
+        if(!validRoute(address,payload==null))throw new Failure(stage,"untrusted_endpoint",0);
+        op.check();String attempt=UUID.randomUUID().toString();long started=SystemClock.elapsedRealtime();int status=0;
+        HttpURLConnection c=(HttpURLConnection)new URL(address).openConnection();
+        try{
+            op.add(c);c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(20000);
+            c.setRequestProperty("User-Agent",userAgent());
+            c.setRequestProperty("Accept","application/json");c.setRequestProperty("Accept-Encoding","identity");
+            c.setRequestProperty("X-BAMSDK-Platform-Id","android-tv");c.setRequestProperty("X-BAMSDK-Platform","android/google/tv");
+            c.setRequestProperty("X-BAMSDK-Client-Id",CLIENT);c.setRequestProperty("X-BAMSDK-Version","19.0.0");
+            c.setRequestProperty("X-BAMSDK-Transaction-Id",attempt);
+            if(authorization!=null)c.setRequestProperty("Authorization",authorization);
+            if(payload!=null){c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type",contentType);
+                if(stage.endsWith("refresh"))c.setRequestProperty("X-Disney-Identity-Operation","refreshToken");
+                c.setFixedLengthStreamingMode(payload.length);
+                try(OutputStream output=c.getOutputStream()){output.write(payload);}}
+            status=c.getResponseCode();
+            if(stage.equals("device_registration"))registrationRegion=c.getHeaderField("x-bamtech-region");
+            if(status>=300&&status<400){log.event("redirect_rejected",stage,"failure",op,Diagnostics.obj("attempt_id",attempt,"http_status",status,"route",Diagnostics.route(address),"redirect",Diagnostics.route(c.getHeaderField("Location"))));throw new Failure(stage,"unexpected_redirect",status);}
+            ByteArrayOutputStream output=new ByteArrayOutputStream();InputStream stream=status>=400?c.getErrorStream():c.getInputStream();
+            if(stream!=null)try(InputStream input=stream){byte[] buffer=new byte[8192];int read;while((read=input.read(buffer))!=-1){op.check();if(output.size()+read>2*1024*1024)throw new Failure(stage,"response_too_large",status);output.write(buffer,0,read);}}
+            String responseType=Optional.ofNullable(c.getContentType()).orElse("").split(";",2)[0];
+            JSONObject data;
+            try{data=new JSONObject(output.toString(StandardCharsets.UTF_8.name()));}
+            catch(JSONException error){log.event("response_structure",stage,"failure",op,Diagnostics.obj("attempt_id",attempt,"http_status",status,"content_type",responseType,"bytes",output.size(),"json_object",false));throw new Failure(stage,"non_json_response",status);}
+            JSONArray errors=data.optJSONArray("errors");boolean apiFailure=(errors!=null&&errors.length()>0)||data.has("error");
+            JSONArray codes=new JSONArray(),summaries=new JSONArray();
+            if(errors!=null)for(int i=0;i<Math.min(errors.length(),8);i++){
+                JSONObject error=errors.optJSONObject(i);if(error==null)continue;
+                JSONObject extension=error.optJSONObject("extensions");String code=extension==null?error.optString("code"):extension.optString("code");
+                codes.put(safeCode(code));
+                JSONArray positions=new JSONArray();JSONArray locations=error.optJSONArray("locations");
+                if(locations!=null)for(int j=0;j<Math.min(4,locations.length());j++){
+                    JSONObject at=locations.optJSONObject(j);if(at!=null)positions.put(Diagnostics.obj("line",at.optInt("line"),"column",at.optInt("column")));
+                }
+                String message=error.optString("message",error.optString("description"));
+                String category="unclassified";String lower=message.toLowerCase(Locale.ROOT);
+                if(lower.contains("expired"))category="expired";
+                else if(lower.contains("otp")||lower.contains("passcode"))category="verification_code";
+                else if(lower.contains("too many")||lower.contains("throttl"))category="rate_limited";
+                else if(lower.contains("query")||lower.contains("variable")||lower.contains("field"))category="graphql_validation";
+                else if(lower.contains("location")||lower.contains("country")||lower.contains("region"))category="region";
+                else if(lower.contains("unauthoriz")||lower.contains("forbidden"))category="authorization";
+                summaries.put(Diagnostics.obj("code",safeCode(code),"category",category,"message_length",message.length(),"source_locations",positions,"raw_message_omitted",true));
+            }
+            if(data.has("error"))codes.put(safeCode(data.optString("error_code",data.optString("error"))));
+            JSONObject facts=Diagnostics.obj("attempt_id",attempt,"route",Diagnostics.route(address),"http_status",status,"content_type",responseType,
+                "elapsed_ms",SystemClock.elapsedRealtime()-started,"bytes",output.size(),"json_object",true,
+                "has_data",data.has("data"),"has_sdk_extension",data.optJSONObject("extensions")!=null&&data.optJSONObject("extensions").has("sdk"),
+                "server_error_count",errors==null?0:errors.length(),"server_error_codes",codes,"server_error_structure",summaries,
+                "provider_sdk_config","7.0/android/19.0.0/google/tv","protocol_client",CLIENT);
+            log.event("http_response",stage,status>=200&&status<300&&!apiFailure?"success":"failure",op,facts);
+            if(status<200||status>=300||apiFailure)throw new Failure(stage,codes.length()>0?codes.optString(0):"http_error",status);
+            return data;
+        }catch(Exception error){log.event("request_exception",stage,op.cancelled?"cancel":"failure",op,Diagnostics.obj("attempt_id",attempt,"http_status",status,"route",Diagnostics.route(address),"elapsed_ms",SystemClock.elapsedRealtime()-started,"exception",Diagnostics.exception(error)));throw error;}
+        finally{op.remove(c);c.disconnect();}
+    }
+    private static String safeCode(String code){
+        if(code==null||code.isEmpty())return "unspecified";
+        if(code.matches("(?:idp\\.error\\.|account\\.|identity\\.|otp\\.|token\\.|device\\.|auth\\.|graphql\\.)[a-zA-Z.-]{1,90}")||Set.of("invalid_grant","invalid_token","unauthorized","forbidden","not-entitled","InvalidRequest","invalid-otp","invalid-passcode","bad-credentials","throttled","TOO_MANY_REQUESTS").contains(code))return code;
+        return "unrecognized_server_code";
+    }
+    private JSONObject configuration(Diagnostics.Operation op)throws Exception{
+        if(config==null)config=request(CONFIG,null,null,"configuration",op);
+        return config;
+    }
+    private String endpoint(String name,Diagnostics.Operation op)throws Exception{
+        JSONObject spec=configuration(op).getJSONObject("services").getJSONObject("orchestration").getJSONObject("client").getJSONObject("endpoints").getJSONObject(name);
+        String address=spec.getString("href");if(!"POST".equals(spec.getString("method"))||!validRoute(address,false))throw new Failure("configuration","unsupported_endpoint_structure",0);return address;
+    }
+    private JSONObject graph(String endpointName,String name,String query,JSONObject variables,String token,String stage,Diagnostics.Operation op)throws Exception{
+        return request(endpoint(endpointName,op),Diagnostics.obj("operationName",name,"query",query,"variables",variables),token,stage,op);
+    }
+    void prepare(Diagnostics.Operation op)throws Exception{
+        op.check();long expected=generation();
+        synchronized(this){if(deviceToken!=null&&SystemClock.elapsedRealtime()<deviceExpires)return;}
+        JSONObject attributes=Diagnostics.obj("osDeviceIds",new JSONArray(),"manufacturer",Build.MANUFACTURER,"model",Build.MODEL,
+            "operatingSystem","Android","operatingSystemVersion",Build.VERSION.RELEASE,"brand",Build.BRAND);
+        JSONObject registration=Diagnostics.obj("applicationRuntime","android","attributes",attributes,"deviceFamily","android","deviceLanguage",Locale.getDefault().getLanguage(),"deviceProfile","tv","devicePlatformId","android-tv");
+        JSONObject data=request(endpoint("registerDevice",op),Diagnostics.obj("query",REGISTER,"variables",Diagnostics.obj("registerDevice",registration)),"Bearer "+CLIENT_KEY,"device_registration",op);
+        JSONObject sdk=data.getJSONObject("extensions").getJSONObject("sdk"),token=sdk.getJSONObject("token");String access=requiredText(token,"accessToken","device_registration");
+        long duration=token.getLong("expiresIn");if(access.isEmpty()||duration<=0)throw new Failure("device_registration","missing_device_token",0);
+        synchronized(this){check(expected,op);deviceToken=access;deviceRefresh=requiredText(token,"refreshToken","device_registration");deviceSession=requiredText(sdk.getJSONObject("session"),"sessionId","device_registration");deviceRegion=registrationRegion;deviceExpires=SystemClock.elapsedRealtime()+Math.max(0,duration-30)*1000;}
+        log.event("device_ready","device_registration","success",op,Diagnostics.obj("anonymous_device_only",true,"account_verified",false,"token_lifetime_seconds",duration));
+    }
+    interface ActivationReady {void ready(String code,long expiresAt);}
+    Account pairDevice(Diagnostics.Operation op,ActivationReady ready)throws Exception{
+        long expected=generation();prepare(op);
+        String access,actor,sessionId,region;
+        synchronized(this){check(expected,op);access=deviceToken;actor=deviceRefresh;sessionId=deviceSession;region=deviceRegion;}
+        JSONObject plate=graph("query","requestLicensePlate",LICENSE_PLATE,new JSONObject(),"Bearer "+access,"activation_code",op)
+            .getJSONObject("data").getJSONObject("requestLicensePlate");
+        String code=requiredText(plate,"licensePlate","activation_code");long seconds=plate.getLong("expiresInSeconds");
+        if(code.isEmpty()||code.length()>32||seconds<1||seconds>86400)throw new Failure("activation_code","unexpected_activation_structure",0);
+        long expires=SystemClock.elapsedRealtime()+seconds*1000;
+        log.event("activation_code_issued","activation_code","success",op,Diagnostics.obj("code_present",true,"code_length",code.length(),"expires_in_seconds",seconds,"code_value_omitted",true,"account_verified",false));
+        String pairingUrl=regionalEndpoint("connectionPairing","regionalEndpointMapping",region,false,op);
+        JSONObject device=Diagnostics.obj("manufacturer",Build.MANUFACTURER,"model",Build.MODEL,"operatingSystem","Android v"+Build.VERSION.RELEASE,"operatingSystemVersion",Build.VERSION.RELEASE);
+        JSONObject pairing=request(pairingUrl,Diagnostics.obj("algorithm","Felix","application",Diagnostics.obj("id",BuildConfig.APPLICATION_ID,"name","Disney Hulu Private TV","version",BuildConfig.VERSION_NAME),"device",device),"Bearer "+access,"pairing_setup",op);
+        String socketUrl=regionalEndpoint("socket","pairedConnectionEndpointMapping",region,true,op);
+        JSONObject received;
+        try(PairingSocket socket=new PairingSocket(socketUrl,pairing,log,op)){
+            socket.connect(pairing,sessionId);check(expected,op);
+            if(SystemClock.elapsedRealtime()>=expires)throw new Failure("pairing_wait","activation_code_expired",0);
+            ready.ready(code,expires);
+            received=socket.awaitAccount(expires);
+            check(expected,op);
+        }
+        String subject=requiredText(received,"refreshToken","pairing_exchange");
+        if(subject.isEmpty())throw new Failure("pairing_exchange","missing_pairing_token",0);
+        JSONObject tokenSpec=configuration(op).getJSONObject("services").getJSONObject("token").getJSONObject("client").getJSONObject("endpoints").getJSONObject("exchange");
+        String exchangeUrl=tokenSpec.getString("href");
+        if(!"POST".equals(tokenSpec.getString("method"))||!validRoute(exchangeUrl,false)||!"/token".equals(URI.create(exchangeUrl).getPath()))throw new Failure("configuration","unsupported_token_exchange",0);
+        Map<String,String> form=new LinkedHashMap<>();form.put("grant_type","urn:ietf:params:oauth:grant-type:token-exchange");
+        form.put("subject_token",subject);form.put("subject_token_type","urn:ietf:params:oauth:token-type:refresh_token");
+        form.put("actor_token",actor);form.put("actor_token_type","urn:ietf:params:oauth:token-type:refresh_token");form.put("platform","android-tv");
+        StringJoiner encoded=new StringJoiner("&");for(Map.Entry<String,String> entry:form.entrySet())encoded.add(URLEncoder.encode(entry.getKey(),"UTF-8")+"="+URLEncoder.encode(entry.getValue(),"UTF-8"));
+        byte[] body=encoded.toString().getBytes(StandardCharsets.UTF_8);
+        JSONObject exchanged;
+        try{exchanged=requestBytes(exchangeUrl,body,"application/x-www-form-urlencoded","Bearer "+CLIENT_KEY,"pairing_exchange",op);}finally{Arrays.fill(body,(byte)0);form.clear();}
+        JSONObject refreshed=graph("refreshToken","refreshToken",REFRESH,Diagnostics.obj("input",Diagnostics.obj("refreshToken",requiredText(exchanged,"refresh_token","pairing_exchange"))),"Bearer "+CLIENT_KEY,"pairing_account_refresh",op);
+        JSONObject accountSession=session(refreshed);Account account=verify(accountSession.getString("accessToken"),op);
+        synchronized(this){check(expected,op);store.write(accountSession);verified=true;pendingEmail=null;deviceToken=null;deviceRefresh=null;deviceSession=null;}
+        log.event("verified_pairing_session_saved","session_storage","success",op,Diagnostics.obj("encrypted",true,"account_verified",true));return account;
+    }
+    private String regionalEndpoint(String service,String mapping,String region,boolean websocket,Diagnostics.Operation op)throws Exception{
+        JSONObject client=configuration(op).getJSONObject("services").getJSONObject(service).getJSONObject("client");
+        String name=client.getJSONObject("extras").getJSONObject(mapping).optString(region==null?"":region);
+        if(name.isEmpty())throw new Failure("configuration","unrecognized_pairing_region",0);
+        JSONObject spec=client.getJSONObject("endpoints").getJSONObject(name);String address=spec.getString("href");URI uri=new URI(address);
+        boolean valid=websocket?"wss".equals(uri.getScheme())&&"disney.connections.edge.bamgrid.com".equals(uri.getHost())
+            &&uri.getRawUserInfo()==null&&uri.getRawQuery()==null&&uri.getRawFragment()==null&&(uri.getPort()==-1||uri.getPort()==443)
+            &&uri.getPath().matches("/[a-f0-9]{6}/paired-connection")&&"GET".equals(spec.getString("method"))
+            :validRoute(address,false)&&"POST".equals(spec.getString("method"));
+        if(!valid)throw new Failure("configuration","untrusted_pairing_endpoint",0);
+        log.event("pairing_route_selected","configuration","success",op,Diagnostics.obj("service",service,"route",Diagnostics.route(address),"from_provider_region_mapping",true));return address;
+    }
+    void sendCode(String email,Diagnostics.Operation op)throws Exception{
+        long expected=generation();
+        synchronized(this){if(SystemClock.elapsedRealtime()-requestedAt<60000&&requestedAt!=0)throw new Failure("request_code","resend_cooldown",0);}
+        prepare(op);String token; synchronized(this){token=deviceToken;}
+        JSONObject data=graph("query","requestOtp",REQUEST_OTP,Diagnostics.obj("input",Diagnostics.obj("email",email,"reason","Login")),"Bearer "+token,"request_code",op);
+        if(!data.getJSONObject("data").getJSONObject("requestOtp").getBoolean("accepted"))throw new Failure("request_code","code_request_not_accepted",0);
+        synchronized(this){check(expected,op);pendingEmail=email;requestedAt=SystemClock.elapsedRealtime();}
+        log.event("code_requested","request_code","success",op,Diagnostics.obj("accepted",true,"email_omitted",true));
+    }
+    Account confirmCode(String code,Diagnostics.Operation op)throws Exception{
+        long expected=generation();String email,token;
+        synchronized(this){email=pendingEmail;token=deviceToken;}
+        if(email==null||token==null)throw new Failure("verify_code","request_new_code",0);
+        JSONObject authenticated=graph("query","authenticateWithOtp",AUTHENTICATE,Diagnostics.obj("input",Diagnostics.obj("email",email,"passcode",code)),"Bearer "+token,"verify_code",op);
+        JSONObject action=authenticated.getJSONObject("data").getJSONObject("authenticateWithOtp");
+        String grant=action.isNull("actionGrant")?"":action.optString("actionGrant");
+        if(grant.isEmpty())throw new Failure("verify_code",action.isNull("securityAction")?"missing_action_grant":"additional_security_action",0);
+        JSONObject login=graph("query","loginWithActionGrant",ACTION_GRANT,Diagnostics.obj("input",Diagnostics.obj("actionGrant",grant)),"Bearer "+token,"account_login",op);
+        JSONObject session=session(login);Account account=verify(session.getString("accessToken"),op);
+        synchronized(this){check(expected,op);store.write(session);verified=true;pendingEmail=null;deviceToken=null;}
+        log.event("verified_session_saved","session_storage","success",op,Diagnostics.obj("encrypted",true,"account_verified",true));return account;
+    }
+    Account restore(Diagnostics.Operation op)throws Exception{
+        long expected=generation();synchronized(this){verified=false;}JSONObject saved=store.read();if(saved==null)throw new Failure("session_restore","no_saved_session",0);
+        JSONObject refreshed=graph("refreshToken","refreshToken",REFRESH,Diagnostics.obj("input",Diagnostics.obj("refreshToken",saved.getString("refreshToken"))),"Bearer "+CLIENT_KEY,"session_refresh",op);
+        JSONObject session=session(refreshed);
+        // Preserve server rotation for the previously verified account even if the next request loses connectivity.
+        synchronized(this){check(expected,op);store.write(session);}
+        log.event("rotated_session_saved","session_storage","success",op,Diagnostics.obj("encrypted",true,"account_reverification_pending",true));
+        Account account=verify(session.getString("accessToken"),op);
+        synchronized(this){check(expected,op);verified=true;}
+        log.event("verified_session_restored","session_restore","success",op,Diagnostics.obj("account_verified",true));return account;
+    }
+    private JSONObject session(JSONObject response)throws Exception{
+        JSONObject token=response.getJSONObject("extensions").getJSONObject("sdk").getJSONObject("token");
+        String access=requiredText(token,"accessToken","account_login"),refresh=requiredText(token,"refreshToken","account_login");
+        if(access.isEmpty()||refresh.isEmpty())throw new Failure("account_login","missing_session_token",0);
+        return Diagnostics.obj("accessToken",access,"refreshToken",refresh);
+    }
+    private static String requiredText(JSONObject object,String key,String stage)throws Failure{
+        Object value=object.opt(key);
+        if(!(value instanceof String text)||text.trim().isEmpty()||text.equals("null"))throw new Failure(stage,"missing_or_invalid_"+key,0);
+        return (String)value;
+    }
+    private Account verify(String access,Diagnostics.Operation op)throws Exception{
+        JSONObject data=graph("query","LoginSessionCheck",VERIFY,new JSONObject(),"Bearer "+access,"session_verify",op);
+        JSONObject me=data.getJSONObject("data").getJSONObject("me");
+        JSONObject account=me.optJSONObject("account"),session=me.optJSONObject("activeSession");
+        if(account==null||account.isNull("id")||!(account.opt("id") instanceof String)||account.optString("id").isEmpty()||session==null)throw new Failure("session_verify","account_not_verified",0);
+        JSONArray entitlements=session.optJSONArray("entitlements");
+        Account result=new Account(session.getBoolean("isSubscriber"),session.getBoolean("inSupportedLocation"),entitlements==null?0:entitlements.length());
+        log.event("account_verified","session_verify","success",op,Diagnostics.obj("account_present",true,"subscriber",result.subscriber(),"supported_location",result.supportedLocation(),"entitlement_count",result.entitlements(),"account_identifiers_omitted",true));return result;
+    }
+    void signOut(Diagnostics.Operation op)throws Exception{op.check();invalidate();store.clear();log.event("local_session_removed","sign_out","success",op,Diagnostics.obj("remote_sessions_revoked",false));}
+}

@@ -1,0 +1,34 @@
+# Build the Android TV login app
+
+Maintainer releases verified November 28–29, 2026: Gradle 9.9.3, Android Gradle
+Plugin 9.5.3, Android SDK 37.2 and Build Tools 37.0.0. OkHttp 5.5.1 was verified
+November 29. The original Windows build used Temurin jdk-27.0.1.0.2+1, the newest
+published Windows x64 artifact at verification; a later overall release lacked
+a Windows asset. These are recorded build versions, not a claim about future releases.
+
+Install those tools, set JAVA_HOME to JDK 27 and ANDROID_HOME to the Android SDK,
+and put Gradle 9.9.3 on PATH. In this directory run:
+
+```powershell
+gradle --version
+gradle :app:assembleDebug :app:lintDebug
+```
+
+The debug APK is in `app/build/outputs/apk/debug/`. No browser cookies, account
+credentials or original private signing key are needed to compile. Signing keys,
+machine paths, downloaded toolchains and build caches are excluded from this source.
+
+For your own release build, create `private-signing/disney-hulu-test.jks` with
+alias `private-test` and a matching `private-signing/signing.properties` containing
+`password=YOUR_LOCAL_KEY_PASSWORD`. Keep both private. Then run
+`gradle :app:assembleRelease :app:lintRelease`. A different signing key cannot
+update an installation signed by the original key. Do not commit signing files.
+
+Build/lint only verify compilation and static checks. Provider sign-in requires
+real authorization in Disney's interface. Use the app's Diagnostic report and
+Save / share action for a complete redacted report of a real attempt. The checked
+APK's evidence is in `evidence/validation.json`. This checkout does not include
+the original workstation-specific emulator fixture or private signing material.
+
+The repository's existing LICENSE remains the governing placeholder; no new
+application license is granted here. Third-party notices are bundled in assets.

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="repository.smoothdis" name="Smooth Dis Repository" version="0.1.0" provider-name="AgreeWithScotty">
+  <requires>
+    <import addon="xbmc.addon" version="21.0.0"/>
+  </requires>
+  <extension point="xbmc.addon.repository" name="Smooth Dis Repository">
+    <dir>
+      <info compressed="false">https://agreewithscotty.github.io/Smooth-Dis-/addons.xml</info>
+      <checksum verify="md5">https://agreewithscotty.github.io/Smooth-Dis-/addons.xml.md5</checksum>
+      <datadir zip="true">https://agreewithscotty.github.io/Smooth-Dis-/</datadir>
+    </dir>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Smooth Dis releases and updates</summary>
+    <description lang="en_GB">Delivers updates for Smooth Dis add-ons from https://agreewithscotty.github.io/Smooth-Dis-/.</description>
+    <platform>all</platform>
+    <license>GPL-3.0-or-later</license>
+    <source>https://github.com/AgreeWithScotty/Smooth-Dis-</source>
+    <news>0.1.0[CR]- Initial Smooth Dis repository add-on.</news>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+  </extension>
+</addon>

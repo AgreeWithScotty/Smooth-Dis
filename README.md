@@ -16,18 +16,33 @@ verified. Final account sign-in/restoration are unverified; catalog and playback
 are not implemented. Development uploads target `main` and `testing`; no release
 promotion is included.
 
-## Existing Kodi repository scaffold
+## Branches
 
-Kodi repository scaffold for Smooth Dis.
+- `main` = new builds
+- `testing` = test channel
+- `release` = public channel
 
-- GitHub Pages: https://agreewithscotty.github.io/Smooth-Dis/
-- Repository add-on: `repository.smoothdis` 0.1.1 (Kodi Omega)
-- Source: https://github.com/AgreeWithScotty/Smooth-Dis
+Updates go `main` -> `testing` -> `release`, never straight to `release`.
 
-Install `repository.smoothdis-0.1.1.zip` from the Pages landing page. The repository index is `addons.xml`, with the same file published at https://agreewithscotty.github.io/Smooth-Dis/addons.xml and the checksum at https://agreewithscotty.github.io/Smooth-Dis/addons.xml.md5.
+## Downloads
 
-Branches: `main` (default; Pages from `/docs`), `testing`, and `release`.
+- Test: https://github.com/AgreeWithScotty/Smooth-Dis/releases/download/testing/SmoothDis-testing.apk
+- Public: https://github.com/AgreeWithScotty/Smooth-Dis/releases/latest/download/SmoothDis.apk
 
-Put installable add-on zips at `docs/<addon-id>/<addon-id>-<version>.zip` and list them in `addons.xml` (keep the root copy and `docs/addons.xml` identical).
+Pages: https://agreewithscotty.github.io/Smooth-Dis/
 
-Maintained by AgreeWithScotty.
+These release URLs stay empty until **Update repository** publishes an APK. Commit the signed file as `dist/SmoothDis-<version>.apk` on `testing` or `release`.
+
+## Install with Downloader
+
+1. On the Android TV, install **Downloader** by AFTVnews from the Play Store if it is not already installed.
+2. Open Downloader.
+3. Enter the test URL or the public URL above and start the download.
+4. When the APK finishes, install it. If Android asks, allow Downloader to install unknown apps, then install again.
+5. Open **Smooth Dis** from the app list.
+
+## Actions
+
+**Build APK** runs on pushes to `main` and `testing`, and manually. It succeeds with a notice when the branch has no Android project, or when the project has no Gradle wrapper yet.
+
+**Update repository** runs manually from Actions (`workflow_dispatch` on `main`). It publishes the newest `dist/*.apk` on `testing` as the `testing` prerelease (`SmoothDis-testing.apk`, not Latest). When `release` has an APK, it publishes `v<version>` as Latest, including `SmoothDis.apk`.

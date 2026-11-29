@@ -28,17 +28,40 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          apks=(dist/*.apk)
-          if [ ${#apks[@]} -eq 0 ]; then
-            echo "::notice::No dist/*.apk on testing. Skipping the testing publish."
+          apk=""
+          version=""
+          if [ -d packages/android-tv ]; then
+            while IFS= read -r d; do
+              [ -n "$d" ] || continue
+              shopt -s nullglob
+              matches=(packages/android-tv/"$d"/*.apk)
+              shopt -u nullglob
+              if [ ${#matches[@]} -gt 0 ]; then
+                apk=$(printf '%s\n' "${matches[@]}" | sort -V | tail -n 1)
+                version=$d
+              fi
+            done < <(find packages/android-tv -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -V)
+          fi
+          if [ -z "$apk" ]; then
+            shopt -s nullglob
+            matches=(dist/SmoothDis-*.apk)
+            shopt -u nullglob
+            filtered=()
+            for m in "${matches[@]}"; do
+              [ "$(basename "$m")" = "SmoothDis-testing.apk" ] && continue
+              filtered+=("$m")
+            done
+            if [ ${#filtered[@]} -gt 0 ]; then
+              apk=$(printf '%s\n' "${filtered[@]}" | sort -V | tail -n 1)
+              version=$(basename "$apk" .apk)
+              version=${version#SmoothDis-}
+            fi
+          fi
+          if [ -z "$apk" ]; then
+            echo "::notice::No packages/android-tv/<version>/*.apk or dist/SmoothDis-*.apk on testing. Skipping the testing publish."
             echo "version=none" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # Version sort uses the version embedded in the file name.
-          apk=$(printf '%s\n' "${apks[@]}" | sort -V | tail -n 1)
-          base=$(basename "$apk" .apk)
-          version=${base#SmoothDis-}
           sha=$(git rev-parse HEAD)
           echo "Testing ${version} from ${apk} at ${sha}"
 
@@ -48,9 +71,13 @@ jobs:
           cp "$apk" "${stage}/$(basename "$apk")"
           cp "$apk" "${stage}/SmoothDis-testing.apk"
           assets=("${stage}/$(basename "$apk")" "${stage}/SmoothDis-testing.apk")
-          if [ -f dist/SHA256SUMS.txt ]; then
-            cp dist/SHA256SUMS.txt "${stage}/SHA256SUMS.txt"
+          apk_dir=$(dirname "$apk")
+          if [ -f "$apk_dir/SHA256SUMS.txt" ]; then
+            cp "$apk_dir/SHA256SUMS.txt" "${stage}/SHA256SUMS.txt"
             assets+=("${stage}/SHA256SUMS.txt")
+          elif [ -f "$apk_dir/SHA256SUMS" ]; then
+            cp "$apk_dir/SHA256SUMS" "${stage}/SHA256SUMS"
+            assets+=("${stage}/SHA256SUMS")
           fi
 
           # Prerelease, and never Latest. Move the tag onto this testing commit.
@@ -90,16 +117,40 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          apks=(dist/*.apk)
-          if [ ${#apks[@]} -eq 0 ]; then
-            echo "::notice::No dist/*.apk on release. Skipping the public publish."
+          apk=""
+          version=""
+          if [ -d packages/android-tv ]; then
+            while IFS= read -r d; do
+              [ -n "$d" ] || continue
+              shopt -s nullglob
+              matches=(packages/android-tv/"$d"/*.apk)
+              shopt -u nullglob
+              if [ ${#matches[@]} -gt 0 ]; then
+                apk=$(printf '%s\n' "${matches[@]}" | sort -V | tail -n 1)
+                version=$d
+              fi
+            done < <(find packages/android-tv -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -V)
+          fi
+          if [ -z "$apk" ]; then
+            shopt -s nullglob
+            matches=(dist/SmoothDis-*.apk)
+            shopt -u nullglob
+            filtered=()
+            for m in "${matches[@]}"; do
+              [ "$(basename "$m")" = "SmoothDis-testing.apk" ] && continue
+              filtered+=("$m")
+            done
+            if [ ${#filtered[@]} -gt 0 ]; then
+              apk=$(printf '%s\n' "${filtered[@]}" | sort -V | tail -n 1)
+              version=$(basename "$apk" .apk)
+              version=${version#SmoothDis-}
+            fi
+          fi
+          if [ -z "$apk" ]; then
+            echo "::notice::No packages/android-tv/<version>/*.apk or dist/SmoothDis-*.apk on release. Skipping the public publish."
             echo "version=none" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          apk=$(printf '%s\n' "${apks[@]}" | sort -V | tail -n 1)
-          base=$(basename "$apk" .apk)
-          version=${base#SmoothDis-}
           sha=$(git rev-parse HEAD)
           tag="v${version}"
           echo "Public ${version} from ${apk} at ${sha}"

@@ -1,9 +1,9 @@
 # Disney+ / Hulu — private Android TV login milestone
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. The user is designing its final UI. Current version **0.2.0-profiles-private**
-adds profile selection and a limited read-only home-data preview to sign-in and
-diagnostics. Playback is not implemented.
+provider. The user is designing its final UI. Current version **0.3.0-browse-private**
+adds collection browsing, title metadata, seasons/episodes and pagination to the
+working login, profile and home-data foundation. Playback is not implemented.
 
 The app installs separately from SMooth Prime with application ID
 `com.scotty.disneyhulutv`. Its local signing identity is independent of Prime.
@@ -15,7 +15,7 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.2.0/Disney-Hulu-Login-Private-0.2.0.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.3.0/Disney-Hulu-Login-Private-0.3.0.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
 
 ## Profiles and home-data preview
@@ -28,11 +28,24 @@ profile. Profile names, identifiers and PINs never enter reports or artifacts.
 Profile administration and Disney's Junior Mode exit challenge are not
 implemented; an exit-protected Junior profile cannot be switched away from here.
 
-Select **Load home titles** to resolve Disney's home browse action and fetch its
-returned page. A plain preview displays up to 40 returned items and their brief
-descriptions. It is a bounded sample, not a complete Disney+/Hulu catalog or a
-subscription/playback guarantee. No title is silently substituted and no
-watchlist/progress mutation is sent. Choose another profile explicitly to switch.
+Select **Load home titles**, then open a collection or title with the remote.
+Collections and seasons request up to 40 items at a time. **Next page** appears
+only when Disney returns `pagination.hasMore=true`; missing pagination is shown
+explicitly. Title details show the descriptions, genres, year, maturity rating,
+runtime, network and format labels actually supplied. Format labels describe
+the title's catalog metadata, not negotiated playback capability.
+
+Series pages offer the returned seasons; seasons list episodes in provider
+order. An item without a supported details/browse action is labeled explicitly.
+No entity/stream URL or title replacement is guessed. This is read-only browsing:
+no Play, watchlist or progress mutation is implemented. The current display is
+bounded to 100 rows per response; unusually large/unexpanded responses are
+reported explicitly. It does not claim to enumerate the complete catalog.
+
+**Back** restores the previous page, row focus and scroll position from memory,
+with up to 12 prior pages retained. Switching profiles clears that history.
+Every new content request refreshes/verifies the session and confirms the
+selected profile. No raw personalized catalog response is saved in reports.
 
 The diagnostic report records request stages/status/timings, profile/control
 structure and catalog field/collection counts. It excludes raw personalized
@@ -40,9 +53,11 @@ responses, profile values, PINs and tokens. Cancel stops the active operation;
 it does not claim to undo a profile change already accepted by Disney.
 
 The user's successful 0.1.1 login test is recorded in
-`evidence/user-test-0.1.1-20261129.json`. The new profile selection/PIN and
-authenticated home-data paths require a real TV test of 0.2.0. Automated checks
-verify only the behaviors stated in their receipts.
+`evidence/user-test-0.1.1-20261129.json`. Profiles and home titles were reported
+working in 0.2.0 (`evidence/user-test-0.2.0-20261129.json`); PIN and restoration
+were not separately confirmed. The new collection/details/episode navigation
+requires a real TV test of 0.3.0. Automated checks verify only the behaviors
+stated in their receipts.
 
 ### Sign in using a phone or computer
 
@@ -105,8 +120,9 @@ identifiers, cookie values, access/refresh tokens and raw provider messages.
 The signed current APK was checked against Disney's real service on an Android TV
 compatibility emulator. The complete check summary is in `evidence/validation.json`.
 TV-code generation, encrypted pairing, remote Cancel and separate-UID diagnostic
-export passed. The user reported 0.1.1 login success. New profile and home-data
-paths require a real authenticated TV test. Restoration/playback are unverified.
+export passed. The user reported login, profiles and home titles working. New
+collection/details/episode navigation requires an authenticated TV test.
+Restoration and playback were not separately confirmed.
 
 The public TV configuration and anonymous registration were observed on Disney's
 real services. Login mutation structure was researched from the maintainer's

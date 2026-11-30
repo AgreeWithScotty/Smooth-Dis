@@ -1,0 +1,19 @@
+{
+  "operation_id": "record-user-test-0.2.0-20261129",
+  "date_local": "2026-11-29",
+  "timezone": "America/Phoenix",
+  "release": "0.2.0-profiles-private",
+  "operation": "record_user_test_result",
+  "stage": "profiles_and_home_titles",
+  "source": "user_message",
+  "profiles_working": "user_reported",
+  "home_titles_working": "user_reported",
+  "user_requested_next_steps": true,
+  "independent_account_report_received": false,
+  "pin_flow_separately_confirmed": false,
+  "junior_exit_test_confirmed": false,
+  "playback_test_confirmed": false,
+  "private_values_included": false,
+  "logging_failure": false,
+  "outcome": "success"
+}

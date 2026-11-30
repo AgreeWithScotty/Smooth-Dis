@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-11-30T04:18:31.313224+00:00",
-  "release": "0.2.0-profiles-private",
-  "version_code": 3,
+  "verified_utc": "2026-11-30T04:48:44.353750+00:00",
+  "release": "0.3.0-browse-private",
+  "version_code": 4,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.2.0.apk",
-    "bytes": 1218679,
-    "sha256": "d74af357f1a63e31737aba341ab0c6ece427ed367c68f198f806763ea51b75ea",
+    "file": "Disney-Hulu-Login-Private-0.3.0.apk",
+    "bytes": 1226375,
+    "sha256": "562fbc278f380cd1a6bd13ba111392a8d5f2ee07a2d3c18c2558abd8df5c9f3a",
     "signature_verified": true,
     "debuggable": false
   },
@@ -13,26 +13,31 @@
   "user_test_release": "0.1.1-login-private",
   "profile_selection_verified": false,
   "authenticated_catalog_verified": false,
+  "user_reported_profiles_and_home_success": true,
+  "profiles_and_home_test_release": "0.2.0-profiles-private",
+  "collection_navigation_verified": false,
+  "title_details_verified": false,
+  "season_episode_navigation_verified": false,
   "lint": {
     "debug": {
       "errors": 0,
-      "warnings": 17
+      "warnings": 16
     },
     "release": {
       "errors": 0,
-      "warnings": 17
+      "warnings": 16
     }
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "c06afbbd-f507-4256-8396-4d66a84dba48",
-    "time_utc": "2026-11-30T04:16:56.124692+00:00",
+    "operation_id": "8eb99182-f020-4974-bd9d-a781f96e66d0",
+    "time_utc": "2026-11-30T04:47:30.944837+00:00",
     "scope": "real signed APK on existing Android TV compatibility emulator",
     "checks": {
-      "prior_version_code": 2,
+      "prior_version_code": 3,
       "in_place_signed_upgrade_installed": true,
       "android_launch_reported_ok": true,
-      "installed_apk_sha256": "d74af357f1a63e31737aba341ab0c6ece427ed367c68f198f806763ea51b75ea",
+      "installed_apk_sha256": "562fbc278f380cd1a6bd13ba111392a8d5f2ee07a2d3c18c2558abd8df5c9f3a",
       "ready_initial_focus": [
         "Send sign-in code"
       ],
@@ -41,17 +46,17 @@
       "expiry_displayed": true,
       "cancel_focused": true,
       "remote_cancel_returned_to_email": true,
-      "app_run_id": "b61aebcc-3c36-48d7-abae-87b6819b7193",
+      "app_run_id": "39277e4e-7aa7-490d-a12d-93d925773615",
       "complete_report_transfer": {
         "actual_content_uri_read": true,
         "received_file_saved": true,
         "filename": "diagnostic-report.jsonl",
-        "bytes": 47954,
+        "bytes": 60461,
         "declared_bytes_match": true,
-        "valid_json_lines": 96,
-        "release": "0.2.0-profiles-private",
+        "valid_json_lines": 121,
+        "release": "0.3.0-browse-private",
         "read_permission_granted": true,
-        "sha256": "42daabd2220c4897e5dbfd7cb74493770a43510f854af8fab86566c4ab268663"
+        "sha256": "42ec36329fd68a6225597949cff18fc17427f6d283ba2b7c1a9113f7e13bae0d"
       },
       "activation_code_excluded_from_report": true,
       "prior_diagnostic_history_retained": true,
@@ -62,34 +67,34 @@
         {
           "stage": "configuration",
           "http_status": 200,
-          "elapsed_ms": 122
+          "elapsed_ms": 93
         },
         {
           "stage": "device_registration",
           "http_status": 200,
-          "elapsed_ms": 172
+          "elapsed_ms": 169
         },
         {
           "stage": "device_registration",
           "http_status": 200,
-          "elapsed_ms": 143
+          "elapsed_ms": 142
         },
         {
           "stage": "activation_code",
           "http_status": 200,
-          "elapsed_ms": 89
+          "elapsed_ms": 81
         },
         {
           "stage": "pairing_setup",
           "http_status": 201,
-          "elapsed_ms": 99
+          "elapsed_ms": 97
         }
       ]
     },
     "account_login_verified": false,
     "playback_verified": false,
     "logging_failure": false,
-    "apk_sha256": "d74af357f1a63e31737aba341ab0c6ece427ed367c68f198f806763ea51b75ea",
+    "apk_sha256": "562fbc278f380cd1a6bd13ba111392a8d5f2ee07a2d3c18c2558abd8df5c9f3a",
     "outcome": "success"
   },
   "publication": "Development upload authorized for main and testing; no release promotion.",

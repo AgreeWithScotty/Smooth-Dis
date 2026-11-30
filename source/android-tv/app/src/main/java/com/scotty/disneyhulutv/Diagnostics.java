@@ -38,7 +38,7 @@ final class Diagnostics {
         try{URI u=new URI(address);String h=u.getHost();String path=u.getPath();
             boolean known=Set.of("client-sdk-configs.bamgrid.com","disney.api.edge.bamgrid.com","disney.connections.edge.bamgrid.com").contains(h==null?"":h);
             boolean fixed=Set.of("/graph/v1/device/graphql","/v1/public/graphql","/token").contains(path==null?"":path);
-            if(path!=null&&path.matches("/explore/v1\\.10/(?:deeplink|page/[A-Za-z0-9_-]{1,200})")){path=path.endsWith("/deeplink")?"/explore/v1.10/deeplink":"/explore/v1.10/page/[id]";fixed=true;}
+            if(path!=null&&path.matches("/explore/v1\\.10/(?:deeplink|(?:page|set|season)/[A-Za-z0-9_-]{1,200})")){path=path.endsWith("/deeplink")?"/explore/v1.10/deeplink":path.substring(0,path.lastIndexOf('/'))+"/[id]";fixed=true;}
             if(path!=null&&path.matches("/[a-f0-9]{6}/(?:connection-pairing|paired-connection)")){path="/[region]/"+path.substring(path.lastIndexOf('/')+1);fixed=true;}
             return obj("scheme",u.getScheme(),"host",known?h:"[redacted]","path",fixed?path:"[redacted]","query_present",u.getRawQuery()!=null,"fragment_present",u.getRawFragment()!=null);
         }catch(Exception e){return obj("invalid_route",true);}

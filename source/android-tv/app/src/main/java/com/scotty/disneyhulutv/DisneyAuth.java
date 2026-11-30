@@ -51,7 +51,7 @@ final class DisneyAuth {
     synchronized void check(long expected,Diagnostics.Operation op)throws IOException{op.check();if(expected!=epoch)throw new InterruptedIOException("Replaced attempt");}
     private static boolean validRoute(String address,boolean configOnly){
         try{URI u=new URI(address);if(!"https".equals(u.getScheme())||u.getRawUserInfo()!=null||u.getRawFragment()!=null||(u.getPort()!=-1&&u.getPort()!=443))return false;
-            if(configOnly)return CONFIG.equals(address)||("disney.api.edge.bamgrid.com".equals(u.getHost())&&u.getPath().matches("/explore/v1\\.10/(?:deeplink|page/[A-Za-z0-9_-]{1,200})"));
+            if(configOnly)return CONFIG.equals(address)||("disney.api.edge.bamgrid.com".equals(u.getHost())&&u.getPath().matches("/explore/v1\\.10/(?:deeplink|(?:page|set|season)/[A-Za-z0-9_-]{1,200})"));
             if(u.getRawQuery()!=null)return false;
             if("disney.api.edge.bamgrid.com".equals(u.getHost()))return Set.of("/graph/v1/device/graphql","/v1/public/graphql","/token").contains(u.getPath());
             return "disney.connections.edge.bamgrid.com".equals(u.getHost())&&u.getPath().matches("/[a-f0-9]{6}/connection-pairing");
@@ -297,32 +297,42 @@ final class DisneyAuth {
         log.event("profile_selection_verified","profile_select","success",op,Diagnostics.obj("fresh_server_check",true,"pin_submitted",selected.pinProtected(),"kids_mode",selected.kidsMode(),"private_profile_values_omitted",true));
         return confirmed;
     }
-    CatalogData.Preview homePreview(String selectedId,Diagnostics.Operation op)throws Exception{
+    CatalogBrowser.Page browse(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op)throws Exception{
         Profiles current=profiles(op);
-        if(selectedId==null||!selectedId.equals(current.activeId()))throw new Failure("catalog_home","profile_changed_choose_again",0);
+        if(selectedId==null||!selectedId.equals(current.activeId()))throw new Failure("catalog_browse","profile_changed_choose_again",0);
         long expected=generation();String access=requiredText(store.read(),"accessToken","catalog_home");
-        String link=exploreEndpoint("getDeeplink",null,op)+"?refId=home&refIdType=deeplinkId&action=browse";
-        JSONObject deeplink=request(link,null,"Bearer "+access,"catalog_deeplink",op).getJSONObject("data").getJSONObject("deeplink");
-        JSONArray actions=deeplink.getJSONArray("actions");String pageId=null;
-        for(int i=0;i<actions.length();i++){
-            JSONObject action=actions.optJSONObject(i);
-            if(action!=null&&"browse".equals(action.optString("type"))){pageId=requiredText(action,"pageId","catalog_deeplink");break;}
+        CatalogBrowser.Ref resolved=target;
+        if(target.kind().equals("deeplink")){
+            String link=exploreEndpoint("getDeeplink",null,op)+"?refId="+target.id()+"&refIdType=deeplinkId&action=browse";
+            JSONObject deeplink=request(link,null,"Bearer "+access,"catalog_deeplink",op).getJSONObject("data").getJSONObject("deeplink");
+            JSONArray actions=deeplink.getJSONArray("actions");String pageId=null;
+            for(int i=0;i<actions.length();i++){
+                JSONObject action=actions.optJSONObject(i);
+                if(action!=null&&"browse".equals(action.optString("type"))){pageId=requiredText(action,"pageId","catalog_deeplink");break;}
+            }
+            if(pageId==null||!pageId.matches("[A-Za-z0-9_-]{1,200}"))throw new Failure("catalog_deeplink","missing_or_invalid_browse_action",0);
+            resolved=new CatalogBrowser.Ref("page",pageId,0);
         }
-        if(pageId==null||!pageId.matches("[A-Za-z0-9_-]{1,200}"))throw new Failure("catalog_deeplink","missing_or_invalid_browse_action",0);
-        String url=exploreEndpoint("getPage",pageId,op)+"?disableSmartFocus=true&limit=1&enhancedContainersLimit=20";
-        JSONObject page=request(url,null,"Bearer "+access,"catalog_home",op).getJSONObject("data").getJSONObject("page");
-        log.event("catalog_response_structure","catalog_home","success",op,Diagnostics.obj("page_object",true,"containers_array",page.optJSONArray("containers")!=null,"visuals_object",page.optJSONObject("visuals")!=null,"actions_array",page.optJSONArray("actions")!=null));
-        CatalogData.Preview preview=CatalogData.parse(page);
-        check(expected,op);
-        log.event("catalog_preview_loaded","catalog_home","success",op,preview.structure());
-        return preview;
+        String name=switch(resolved.kind()){case "set"->"getSet";case "season"->"getSeason";default->"getPage";};
+        String query=resolved.kind().equals("page")?"?disableSmartFocus=true&limit=1&enhancedContainersLimit=20":"?limit="+CatalogBrowser.LIMIT+"&offset="+resolved.offset();
+        String stage="catalog_"+resolved.kind();
+        String url=exploreEndpoint(name,resolved.id(),op)+query;
+        JSONObject data=request(url,null,"Bearer "+access,stage,op).getJSONObject("data");JSONObject page=data.optJSONObject(resolved.kind());
+        log.event("catalog_response_structure",stage,page==null?"failure":"success",op,Diagnostics.obj("expected_root",resolved.kind(),"root_object_present",page!=null,"containers_array",page!=null&&page.optJSONArray("containers")!=null,"items_array",page!=null&&page.optJSONArray("items")!=null,"visuals_object",page!=null&&page.optJSONObject("visuals")!=null,"pagination_object",page!=null&&page.optJSONObject("pagination")!=null));
+        if(page==null)throw new Failure(stage,"missing_catalog_root",0);
+        try{
+            CatalogBrowser.Page result=CatalogBrowser.parse(page,resolved);check(expected,op);
+            log.event("catalog_browse_loaded",stage,"success",op,result.structure());return result;
+        }catch(JSONException|IllegalArgumentException error){log.event("catalog_parser_failure",stage,"failure",op,Diagnostics.obj("exception",Diagnostics.exception(error),"response_keys_omitted",true));throw new Failure(stage,"unsupported_catalog_structure",0);}
     }
     private String exploreEndpoint(String name,String pageId,Diagnostics.Operation op)throws Exception{
         JSONObject spec=configuration(op).getJSONObject("services").getJSONObject("explore").getJSONObject("client").getJSONObject("endpoints").getJSONObject(name);
-        String template="https://disney.api.edge.bamgrid.com/explore/{version}/"+(name.equals("getPage")?"page/{pageId}":"deeplink");
-        if(!"GET".equals(spec.getString("method"))||!template.equals(spec.getString("href")))throw new Failure("configuration","unexpected_explore_endpoint",0);
+        String path=switch(name){case "getPage"->"page/{id}";case "getSet"->"set/{id}";case "getSeason"->"season/{id}";case "getDeeplink"->"deeplink";default->throw new Failure("configuration","unknown_explore_operation",0);};
+        String template="https://disney.api.edge.bamgrid.com/explore/{version}/"+path;
+        String configured=template.replace("{id}",switch(name){case "getSet"->"{setId}";case "getSeason"->"{seasonId}";default->"{pageId}";});
+        if(!"GET".equals(spec.getString("method"))||!configured.equals(spec.getString("href")))throw new Failure("configuration","unexpected_explore_endpoint",0);
         // v1.10 is the inspected maintained client's contract, not an invented app release.
-        String url=template.replace("{version}","v1.10");return pageId==null?url:url.replace("{pageId}",pageId);
+        String url=template.replace("{version}","v1.10");return pageId==null?url:url.replace("{id}",pageId);
     }
     void signOut(Diagnostics.Operation op)throws Exception{op.check();invalidate();store.clear();log.event("local_session_removed","sign_out","success",op,Diagnostics.obj("remote_sessions_revoked",false));}
 }

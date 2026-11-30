@@ -1,20 +1,21 @@
 # Smooth Dis
 
-## Android TV app — development profile/data build
+## Android TV app — development browsing build
 
-Combined Disney+/Hulu app, version **0.2.0-profiles-private**, using Disney+ as the
+Combined Disney+/Hulu app, version **0.3.0-browse-private**, using Disney+ as the
 initial provider. The final UI is being designed separately.
 
-- [Signed profile/data APK](packages/android-tv/0.2.0/Disney-Hulu-Login-Private-0.2.0.apk)
+- [Signed browsing APK](packages/android-tv/0.3.0/Disney-Hulu-Login-Private-0.3.0.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Observed UI data and field mappings](source/android-tv/UI_DATA_MAP.md)
 - [Real-service verification summary](source/android-tv/evidence/validation.json)
 
 TV-code generation, encrypted pairing, remote Cancel and diagnostic export were
-verified. The user reported the 0.1.1 login test succeeded. This build adds profile
-selection with PIN support and a bounded read-only home-title preview. Those new
-authenticated paths require TV verification; playback is not implemented.
+verified. The user reported login, profiles and home titles working. This build
+adds selectable collections, pagination, title metadata, seasons/episodes and
+Back navigation. These new authenticated paths need TV verification; playback
+is not implemented.
 Development uploads target `main` and `testing`; no release promotion is included.
 
 ## Branches

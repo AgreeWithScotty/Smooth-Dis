@@ -19,6 +19,10 @@
 - This project has authorization for main/testing development uploads. Never push to
   release/public/stable branches, create public distribution releases, dispatch
   publication workflows, or update ScottyWins under this authorization.
+- The user also reported 0.2.0 profiles and home titles working, and authorized
+  the next steps. Record this as user-reported success; PIN, Junior exit and
+  playback were not separately confirmed. Next: selectable collections/title
+  details, provider-declared pagination, seasons/episodes and Back navigation.
 - Never upload signing keys, account data, verification codes or tokens.
 - Preserve the local private-signing directory for compatible future updates.
 - Read README.md, WORKING_STATUS.md and evidence/validation.json before

@@ -11,6 +11,8 @@
   "playback_verified": false,
   "user_reported_login_success": true,
   "user_test_release": "0.1.1-login-private",
+  "user_reported_profiles_and_home_success": true,
+  "profiles_and_home_test_release": "0.2.0-profiles-private",
   "public_release_authorized": false,
   "logging_failure": false,
   "stage": "development_upload_prepared",

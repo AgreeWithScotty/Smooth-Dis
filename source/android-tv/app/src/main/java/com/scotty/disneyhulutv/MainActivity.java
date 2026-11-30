@@ -17,6 +17,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 /** Deliberately plain login milestone. The user is designing the final app UI. */
 public final class MainActivity extends Activity {
@@ -37,6 +39,10 @@ public final class MainActivity extends Activity {
     private DisneyAuth.Account currentAccount;
     private DisneyAuth.Profiles currentProfiles;
     private boolean postLoginScreen;
+    private ScrollView rootScroll;
+    private CatalogBrowser.Page browserPage;
+    private record BrowserPosition(CatalogBrowser.Page page,int focus,int scroll){}
+    private final Deque<BrowserPosition> browserHistory=new ArrayDeque<>();
     @Override public void onCreate(Bundle state){
         super.onCreate(state);getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         if(android.os.Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::handleBack);
@@ -54,7 +60,7 @@ public final class MainActivity extends Activity {
         outer.setPadding(dp(36),dp(24),dp(36),dp(24));
         panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
         outer.addView(panel,new LinearLayout.LayoutParams(Math.min(dp(640),getResources().getDisplayMetrics().widthPixels-dp(72)),LinearLayout.LayoutParams.WRAP_CONTENT));
-        scroll.addView(outer);setContentView(scroll);
+        scroll.addView(outer);setContentView(scroll);rootScroll=scroll;
         panel.addView(text("Disney+ / Hulu",28));
     }
     private Button button(String value,Runnable action){Button button=new Button(this);button.setText(value);button.setAllCaps(false);button.setSaveEnabled(false);button.setMinHeight(dp(46));button.setOnClickListener(v->action.run());screenButtons.add(button);return button;}
@@ -64,6 +70,7 @@ public final class MainActivity extends Activity {
         view.setImeOptions(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING|EditorInfo.IME_ACTION_DONE);view.setMinHeight(dp(48));return view;
     }
     private void showForm(){
+        clearBrowser();
         postLoginScreen=false;currentAccount=null;currentProfiles=null;
         accountHeading=null;restoreRetry=null;clearActivationDisplay();
         root();panel.addView(text("Sign in with MyDisney",21));
@@ -168,6 +175,7 @@ public final class MainActivity extends Activity {
         email.setText("");code.setText("");showForm();status.setText("Sign-in canceled. Enter your email to start again.");setBusy(false);
     }
     private void showAccount(DisneyAuth.Account account){
+        clearBrowser();
         postLoginScreen=true;currentAccount=account;currentProfiles=null;
         email.setText("");code.setText("");root();otherDevice=null;resend=null;restoreRetry=null;accountHeading=text("MyDisney sign-in verified",23);panel.addView(accountHeading);
         cancel=null;reports=null;status=text("Disney confirmed the account. Choose a profile to check its home data.",17);panel.addView(status);
@@ -183,6 +191,7 @@ public final class MainActivity extends Activity {
     private void enterAccount(DisneyAuth.Account account){showAccount(account);loadProfiles();}
     private void loadProfiles(){if(!busy)run("profiles",op->auth.profiles(op),this::showProfiles);}
     private void showProfiles(DisneyAuth.Profiles profiles){
+        clearBrowser();
         postLoginScreen=true;currentProfiles=profiles;root();otherDevice=null;resend=null;restoreRetry=null;cancel=null;reports=null;
         accountHeading=text("Choose a profile",23);panel.addView(accountHeading);
         status=text(profiles.items().isEmpty()?"Disney returned no profiles. Manage profiles in Disney+ and retry.":"Choose the profile to use on this TV.",16);panel.addView(status);
@@ -221,10 +230,11 @@ public final class MainActivity extends Activity {
         run("profile_select",op->auth.selectProfile(profile.id(),pin,op),this::showProfileHome);
     }
     private void showProfileHome(DisneyAuth.Profiles profiles){
+        clearBrowser();
         postLoginScreen=true;currentProfiles=profiles;root();otherDevice=null;resend=null;restoreRetry=null;cancel=null;reports=null;
         DisneyAuth.Profile selected=profiles.active();
         accountHeading=text(selected==null?"Choose a profile":selected.name(),23);panel.addView(accountHeading);
-        status=text("Profile confirmed by Disney. Load a sample of its home titles.",16);panel.addView(status);
+        status=text("Profile confirmed by Disney. Load its home collections and titles.",16);panel.addView(status);
         primary=button("Load home titles",()->loadHome(profiles.activeId()));panel.addView(primary);
         panel.addView(button("Choose another profile",this::loadProfiles));
         panel.addView(button("Account",()->showAccount(currentAccount)));
@@ -232,11 +242,51 @@ public final class MainActivity extends Activity {
         reports=button("Diagnostic report",this::showReport);panel.addView(reports);primary.requestFocus();
     }
     private void loadHome(String profileId){
-        run("catalog_home",op->auth.homePreview(profileId,op),preview->{
-            showProfileHome(currentProfiles);status.setText("Home data loaded. This is a limited sample, not the full catalog.");
-            panel.addView(text("Titles and descriptions below come from this profile's response. Playback is not implemented.",15));
-            TextView content=text(preview.display(),16);content.setSaveEnabled(false);panel.addView(content);
+        run("catalog_home",op->auth.browse(profileId,new CatalogBrowser.Ref("deeplink","home",0),op),page->{clearBrowser();showBrowser(page,-1,0);});
+    }
+    private void clearBrowser(){browserPage=null;browserHistory.clear();}
+    private void openCatalog(CatalogBrowser.Ref target,int focus){
+        if(busy||currentProfiles==null)return;
+        String profileId=currentProfiles.activeId();
+        BrowserPosition previous=new BrowserPosition(browserPage,focus,rootScroll.getScrollY());
+        run("catalog_browse",op->auth.browse(profileId,target,op),page->{
+            if(previous.page()!=null){if(browserHistory.size()>=12)browserHistory.removeFirst();browserHistory.addLast(previous);}
+            showBrowser(page,-1,0);
         });
+    }
+    private void showBrowser(CatalogBrowser.Page page,int restoreFocus,int restoreScroll){
+        browserPage=page;postLoginScreen=true;root();otherDevice=null;resend=null;restoreRetry=null;cancel=null;reports=null;
+        accountHeading=text(page.title(),23);panel.addView(accountHeading);
+        status=text("Select a collection, title or season. Playback is not implemented.",15);panel.addView(status);
+        TextView details=null;
+        if(!page.description().isEmpty()){details=text(page.description(),16);details.setSaveEnabled(false);details.setFocusable(true);panel.addView(details);}
+        List<Button> choices=new ArrayList<>();
+        for(int i=0;i<page.rows().size();i++){
+            CatalogBrowser.Row row=page.rows().get(i);final int index=i;
+            if(row.target()!=null){Button choice=button(row.label(),()->openCatalog(row.target(),index));panel.addView(choice);choices.add(choice);}
+            else{panel.addView(text(row.label()+" — details action unavailable",17));choices.add(null);}
+            if(!row.description().isEmpty())panel.addView(text(row.description(),14));
+        }
+        if(page.rows().isEmpty())panel.addView(text("No collections or episodes were returned on this page.",15));
+        if(page.structure().optInt("bounded_rows_or_depth")>0)panel.addView(text("This response is larger than the current display limit; some rows were omitted.",15));
+        if(!page.pagination().isEmpty())panel.addView(text(page.pagination(),15));
+        if(page.next()!=null){final int index=choices.size();Button next=button("Next page",()->openCatalog(page.next(),index));panel.addView(next);choices.add(next);}
+        Button back=button("Back",this::backFromBrowser);panel.addView(back);
+        panel.addView(button("Choose profile",this::loadProfiles));
+        cancel=button("Cancel current operation",this::cancelContentOperation);panel.addView(cancel);
+        reports=button("Diagnostic report",this::showReport);panel.addView(reports);
+        primary=back;for(Button candidate:choices)if(candidate!=null){primary=candidate;break;}
+        View focus=restoreFocus>=0&&restoreFocus<choices.size()?choices.get(restoreFocus):null;
+        if(focus==null)focus=page.rows().isEmpty()&&details!=null?details:primary;
+        final View target=focus;final ScrollView scroll=rootScroll;
+        target.requestFocus();
+        if(restoreFocus>=0)scroll.post(()->{if(rootScroll==scroll){target.requestFocus();scroll.scrollTo(0,restoreScroll);}});
+        log.event("catalog_page_displayed","catalog_ui","success",null,Diagnostics.obj("row_count",page.rows().size(),"next_page",page.next()!=null,"history_depth",browserHistory.size(),"restored_position",restoreFocus>=0));
+    }
+    private void backFromBrowser(){
+        if(busy){cancelContentOperation();return;}
+        if(!browserHistory.isEmpty()){BrowserPosition previous=browserHistory.removeLast();showBrowser(previous.page(),previous.focus(),previous.scroll());}
+        else if(currentProfiles!=null)showProfileHome(currentProfiles);else showAccount(currentAccount);
     }
     private void cancelContentOperation(){
         if(active==null){status.setText("No operation is running.");return;}
@@ -244,7 +294,7 @@ public final class MainActivity extends Activity {
         status.setText("Operation canceled. Retry when ready.");
     }
     private void handleBack(){
-        if(postLoginScreen){if(busy)cancelContentOperation();else if(currentProfiles!=null)showAccount(currentAccount);else finish();}
+        if(postLoginScreen){if(busy)cancelContentOperation();else if(browserPage!=null)backFromBrowser();else if(currentProfiles!=null)showAccount(currentAccount);else finish();}
         else if(busy||activationCode!=null)cancelAttempt();else finish();
     }
     @Override public boolean dispatchKeyEvent(KeyEvent event){

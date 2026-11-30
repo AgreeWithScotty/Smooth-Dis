@@ -1,20 +1,48 @@
 # Disney+ / Hulu — private Android TV login milestone
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. The user is designing its final UI. Current version **0.1.1-login-private**
-contains plain sign-in and diagnostics; catalog and playback are not implemented.
+provider. The user is designing its final UI. Current version **0.2.0-profiles-private**
+adds profile selection and a limited read-only home-data preview to sign-in and
+diagnostics. Playback is not implemented.
 
 The app installs separately from SMooth Prime with application ID
 `com.scotty.disneyhulutv`. Its local signing identity is independent of Prime.
 The user authorized uploading the current build to `AgreeWithScotty/Smooth-Dis`
 on `main` and the existing `testing` branch. This supersedes the earlier
-prototype gate; actual account login has not been verified. No release/stable
+prototype gate. The user reported the 0.1.1 login test succeeded; its method and
+session-restoration outcome were not separately specified. No release/stable
 branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.1.1/Disney-Hulu-Login-Private-0.1.1.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.2.0/Disney-Hulu-Login-Private-0.2.0.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
+
+## Profiles and home-data preview
+
+After sign-in or saved-session verification, the app loads the account's real
+profiles. Select a profile and enter its four-digit PIN on the TV if required.
+The app submits the selection, encrypts the server's rotated session and makes
+a fresh account/profile query. It proceeds only if Disney confirms the selected
+profile. Profile names, identifiers and PINs never enter reports or artifacts.
+Profile administration and Disney's Junior Mode exit challenge are not
+implemented; an exit-protected Junior profile cannot be switched away from here.
+
+Select **Load home titles** to resolve Disney's home browse action and fetch its
+returned page. A plain preview displays up to 40 returned items and their brief
+descriptions. It is a bounded sample, not a complete Disney+/Hulu catalog or a
+subscription/playback guarantee. No title is silently substituted and no
+watchlist/progress mutation is sent. Choose another profile explicitly to switch.
+
+The diagnostic report records request stages/status/timings, profile/control
+structure and catalog field/collection counts. It excludes raw personalized
+responses, profile values, PINs and tokens. Cancel stops the active operation;
+it does not claim to undo a profile change already accepted by Disney.
+
+The user's successful 0.1.1 login test is recorded in
+`evidence/user-test-0.1.1-20261129.json`. The new profile selection/PIN and
+authenticated home-data paths require a real TV test of 0.2.0. Automated checks
+verify only the behaviors stated in their receipts.
 
 ### Sign in using a phone or computer
 
@@ -74,11 +102,11 @@ identifiers, cookie values, access/refresh tokens and raw provider messages.
 
 ## Evidence and limits
 
-The signed 0.1.1 APK was checked against Disney's real service on an Android TV
+The signed current APK was checked against Disney's real service on an Android TV
 compatibility emulator. The complete check summary is in `evidence/validation.json`.
 TV-code generation, encrypted pairing, remote Cancel and separate-UID diagnostic
-export passed. Account sign-in, email delivery, restoration, catalog and playback
-remain unverified. No physical-TV result is claimed.
+export passed. The user reported 0.1.1 login success. New profile and home-data
+paths require a real authenticated TV test. Restoration/playback are unverified.
 
 The public TV configuration and anonymous registration were observed on Disney's
 real services. Login mutation structure was researched from the maintainer's

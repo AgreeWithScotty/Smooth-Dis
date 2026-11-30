@@ -12,12 +12,16 @@
   "test" means `testing`; do not create a separate `test` branch. This supersedes
   the earlier working-prototype gate without claiming account login is verified.
 - Keep the active login-first scope while the user designs the final UI.
+- The user reported the 0.1.1 test succeeded on November 29 and asked to proceed.
+  Record this as user-reported login success, without inventing a captured account
+  response or claiming restoration/playback testing. Next milestone: profiles,
+  PIN entry and a bounded read-only home-data preview; keep the final UI plain.
 - This project has authorization for main/testing development uploads. Never push to
   release/public/stable branches, create public distribution releases, dispatch
   publication workflows, or update ScottyWins under this authorization.
 - Never upload signing keys, account data, verification codes or tokens.
 - Preserve the local private-signing directory for compatible future updates.
-- Read README.md, WORKING_STATUS.md and evidence/package-validation.json before
+- Read README.md, WORKING_STATUS.md and evidence/validation.json before
   resuming. Follow root privacy, diagnostics and current-version requirements.
 - Real anonymous device registration is NOT proof of account login or playback.
   Account verification requires Disney's authenticated account response.

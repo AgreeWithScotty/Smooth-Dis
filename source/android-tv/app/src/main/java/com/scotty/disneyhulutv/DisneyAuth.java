@@ -21,6 +21,9 @@ final class DisneyAuth {
     private static final String REFRESH="mutation refreshToken($input: RefreshTokenInput!) { refreshToken(refreshToken: $input) { activeSession { sessionId } } }";
     private static final String VERIFY="query LoginSessionCheck { me { account { id } activeSession { isSubscriber inSupportedLocation entitlements } } }";
     private static final String LICENSE_PLATE="mutation requestLicensePlate { requestLicensePlate { __typename licensePlate expirationTime expiresInSeconds } }";
+    private static final String PROFILE_FIELDS="account { id activeProfile { id } profiles { id name attributes { kidsModeEnabled parentalControls { isPinProtected kidProofExitEnabled } } } } activeSession { isSubscriber inSupportedLocation entitlements }";
+    private static final String PROFILES="query AppProfiles { me { "+PROFILE_FIELDS+" } }";
+    private static final String SWITCH_PROFILE="mutation switchProfile($input: SwitchProfileInput!) { switchProfile(switchProfile: $input) { account { activeProfile { id } } } }";
     final Diagnostics log;
     final SessionStore store;
     private JSONObject config;
@@ -33,6 +36,10 @@ final class DisneyAuth {
     private long epoch;
     private boolean verified;
     record Account(boolean subscriber,boolean supportedLocation,int entitlements){}
+    record Profile(String id,String name,boolean pinProtected,boolean kidsMode,boolean exitProtected){}
+    record Profiles(List<Profile> items,String activeId){
+        Profile active(){for(Profile p:items)if(p.id().equals(activeId))return p;return null;}
+    }
     static final class Failure extends IOException {
         final String stage,reason;final int status;
         Failure(String stage,String reason,int status){super("Disney sign-in could not complete "+stage);this.stage=stage;this.reason=reason;this.status=status;}
@@ -43,8 +50,9 @@ final class DisneyAuth {
     synchronized long generation(){return epoch;}
     synchronized void check(long expected,Diagnostics.Operation op)throws IOException{op.check();if(expected!=epoch)throw new InterruptedIOException("Replaced attempt");}
     private static boolean validRoute(String address,boolean configOnly){
-        try{URI u=new URI(address);if(!"https".equals(u.getScheme())||u.getRawUserInfo()!=null||u.getRawQuery()!=null||u.getRawFragment()!=null||(u.getPort()!=-1&&u.getPort()!=443))return false;
-            if(configOnly)return CONFIG.equals(address);
+        try{URI u=new URI(address);if(!"https".equals(u.getScheme())||u.getRawUserInfo()!=null||u.getRawFragment()!=null||(u.getPort()!=-1&&u.getPort()!=443))return false;
+            if(configOnly)return CONFIG.equals(address)||("disney.api.edge.bamgrid.com".equals(u.getHost())&&u.getPath().matches("/explore/v1\\.10/(?:deeplink|page/[A-Za-z0-9_-]{1,200})"));
+            if(u.getRawQuery()!=null)return false;
             if("disney.api.edge.bamgrid.com".equals(u.getHost()))return Set.of("/graph/v1/device/graphql","/v1/public/graphql","/token").contains(u.getPath());
             return "disney.connections.edge.bamgrid.com".equals(u.getHost())&&u.getPath().matches("/[a-f0-9]{6}/connection-pairing");
         }catch(Exception error){return false;}
@@ -242,6 +250,79 @@ final class DisneyAuth {
         JSONArray entitlements=session.optJSONArray("entitlements");
         Account result=new Account(session.getBoolean("isSubscriber"),session.getBoolean("inSupportedLocation"),entitlements==null?0:entitlements.length());
         log.event("account_verified","session_verify","success",op,Diagnostics.obj("account_present",true,"subscriber",result.subscriber(),"supported_location",result.supportedLocation(),"entitlement_count",result.entitlements(),"account_identifiers_omitted",true));return result;
+    }
+    Profiles profiles(Diagnostics.Operation op)throws Exception{
+        // Refresh and verify the saved account before accessing profile-specific data.
+        restore(op);long expected=generation();
+        return readProfiles(requiredText(store.read(),"accessToken","profiles"),expected,op);
+    }
+    private Profiles readProfiles(String access,long expected,Diagnostics.Operation op)throws Exception{
+        JSONObject response=graph("query","AppProfiles",PROFILES,new JSONObject(),"Bearer "+access,"profiles",op);
+        JSONObject me=response.getJSONObject("data").getJSONObject("me");
+        JSONObject account=me.getJSONObject("account");requiredText(account,"id","profiles");
+        JSONArray rows=account.getJSONArray("profiles");List<Profile> items=new ArrayList<>();Set<String> seen=new HashSet<>();
+        log.event("profile_response_structure","profiles","success",op,Diagnostics.obj("me_present",true,"account_present",true,"profile_array_present",true,"profile_count",rows.length(),"active_profile_object",account.optJSONObject("activeProfile")!=null,"active_session_object",me.optJSONObject("activeSession")!=null));
+        if(rows.length()>30)throw new Failure("profiles","unexpected_profile_count",0);
+        for(int i=0;i<rows.length();i++){
+            JSONObject row=rows.getJSONObject(i),attrs=row.getJSONObject("attributes"),controls=attrs.getJSONObject("parentalControls");
+            log.event("profile_controls_structure","profiles","success",op,Diagnostics.obj("row_index",i,"name_string",row.opt("name") instanceof String,"kids_mode_boolean",attrs.opt("kidsModeEnabled") instanceof Boolean,"pin_protected_boolean",controls.opt("isPinProtected") instanceof Boolean,"exit_protected_boolean",controls.opt("kidProofExitEnabled") instanceof Boolean));
+            String id=requiredText(row,"id","profiles"),name=requiredText(row,"name","profiles");
+            if(!seen.add(id))throw new Failure("profiles","duplicate_profile",0);
+            items.add(new Profile(id,name,controls.getBoolean("isPinProtected"),attrs.getBoolean("kidsModeEnabled"),controls.getBoolean("kidProofExitEnabled")));
+        }
+        JSONObject active=account.optJSONObject("activeProfile");String activeId=active==null?null:requiredText(active,"id","profiles");
+        if(activeId!=null&&!seen.contains(activeId))throw new Failure("profiles","active_profile_not_in_list",0);
+        JSONObject session=me.getJSONObject("activeSession");session.getBoolean("isSubscriber");session.getBoolean("inSupportedLocation");
+        synchronized(this){check(expected,op);verified=true;}
+        log.event("profiles_loaded","profiles","success",op,Diagnostics.obj("profile_count",items.size(),"active_profile_present",activeId!=null,"private_profile_values_omitted",true));
+        return new Profiles(Collections.unmodifiableList(items),activeId);
+    }
+    Profiles selectProfile(String id,String pin,Diagnostics.Operation op)throws Exception{
+        Profiles current=profiles(op);Profile selected=null;
+        for(Profile p:current.items())if(p.id().equals(id)){selected=p;break;}
+        if(selected==null)throw new Failure("profile_select","profile_not_in_account",0);
+        Profile active=current.active();
+        if(active!=null&&active.kidsMode()&&active.exitProtected()&&!active.id().equals(id))throw new Failure("profile_select","junior_exit_required",0);
+        if(selected.pinProtected()&&(pin==null||!pin.matches("[0-9]{4}")))throw new Failure("profile_select","profile_pin_required",0);
+        long expected=generation();JSONObject input=Diagnostics.obj("profileId",id);
+        if(selected.pinProtected())input.put("entryPin",pin);
+        String access=requiredText(store.read(),"accessToken","profile_select");
+        JSONObject response=graph("query","switchProfile",SWITCH_PROFILE,Diagnostics.obj("input",input),"Bearer "+access,"profile_select",op);
+        // Persist the server's rotated tokens before making the independent profile check.
+        JSONObject rotated=session(response);
+        synchronized(this){check(expected,op);verified=false;store.write(rotated);}
+        log.event("profile_session_rotated","session_storage","success",op,Diagnostics.obj("encrypted",true,"profile_verification_pending",true));
+        Profiles confirmed=readProfiles(requiredText(rotated,"accessToken","profile_select"),expected,op);
+        if(!id.equals(confirmed.activeId()))throw new Failure("profile_select","selected_profile_not_confirmed",0);
+        log.event("profile_selection_verified","profile_select","success",op,Diagnostics.obj("fresh_server_check",true,"pin_submitted",selected.pinProtected(),"kids_mode",selected.kidsMode(),"private_profile_values_omitted",true));
+        return confirmed;
+    }
+    CatalogData.Preview homePreview(String selectedId,Diagnostics.Operation op)throws Exception{
+        Profiles current=profiles(op);
+        if(selectedId==null||!selectedId.equals(current.activeId()))throw new Failure("catalog_home","profile_changed_choose_again",0);
+        long expected=generation();String access=requiredText(store.read(),"accessToken","catalog_home");
+        String link=exploreEndpoint("getDeeplink",null,op)+"?refId=home&refIdType=deeplinkId&action=browse";
+        JSONObject deeplink=request(link,null,"Bearer "+access,"catalog_deeplink",op).getJSONObject("data").getJSONObject("deeplink");
+        JSONArray actions=deeplink.getJSONArray("actions");String pageId=null;
+        for(int i=0;i<actions.length();i++){
+            JSONObject action=actions.optJSONObject(i);
+            if(action!=null&&"browse".equals(action.optString("type"))){pageId=requiredText(action,"pageId","catalog_deeplink");break;}
+        }
+        if(pageId==null||!pageId.matches("[A-Za-z0-9_-]{1,200}"))throw new Failure("catalog_deeplink","missing_or_invalid_browse_action",0);
+        String url=exploreEndpoint("getPage",pageId,op)+"?disableSmartFocus=true&limit=1&enhancedContainersLimit=20";
+        JSONObject page=request(url,null,"Bearer "+access,"catalog_home",op).getJSONObject("data").getJSONObject("page");
+        log.event("catalog_response_structure","catalog_home","success",op,Diagnostics.obj("page_object",true,"containers_array",page.optJSONArray("containers")!=null,"visuals_object",page.optJSONObject("visuals")!=null,"actions_array",page.optJSONArray("actions")!=null));
+        CatalogData.Preview preview=CatalogData.parse(page);
+        check(expected,op);
+        log.event("catalog_preview_loaded","catalog_home","success",op,preview.structure());
+        return preview;
+    }
+    private String exploreEndpoint(String name,String pageId,Diagnostics.Operation op)throws Exception{
+        JSONObject spec=configuration(op).getJSONObject("services").getJSONObject("explore").getJSONObject("client").getJSONObject("endpoints").getJSONObject(name);
+        String template="https://disney.api.edge.bamgrid.com/explore/{version}/"+(name.equals("getPage")?"page/{pageId}":"deeplink");
+        if(!"GET".equals(spec.getString("method"))||!template.equals(spec.getString("href")))throw new Failure("configuration","unexpected_explore_endpoint",0);
+        // v1.10 is the inspected maintained client's contract, not an invented app release.
+        String url=template.replace("{version}","v1.10");return pageId==null?url:url.replace("{pageId}",pageId);
     }
     void signOut(Diagnostics.Operation op)throws Exception{op.check();invalidate();store.clear();log.event("local_session_removed","sign_out","success",op,Diagnostics.obj("remote_sessions_revoked",false));}
 }

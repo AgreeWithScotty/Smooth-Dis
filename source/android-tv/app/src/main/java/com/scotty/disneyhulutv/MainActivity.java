@@ -15,6 +15,8 @@ import android.widget.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.*;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Deliberately plain login milestone. The user is designing the final app UI. */
 public final class MainActivity extends Activity {
@@ -31,16 +33,22 @@ public final class MainActivity extends Activity {
     private Button primary,resend,cancel,reports,otherDevice,restoreRetry;
     private boolean codeRequested,busy,destroyed;
     private String pendingEmail;
+    private final List<Button> screenButtons=new ArrayList<>();
+    private DisneyAuth.Account currentAccount;
+    private DisneyAuth.Profiles currentProfiles;
+    private boolean postLoginScreen;
     @Override public void onCreate(Bundle state){
         super.onCreate(state);getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        if(android.os.Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::handleBack);
         log=new Diagnostics(this);store=new SessionStore(this);auth=new DisneyAuth(log,store);
         showForm();
-        if(store.exists())run("session_restore",op->auth.restore(op),this::showAccount);
+        if(store.exists())run("session_restore",op->auth.restore(op),this::enterAccount);
         else prepare();
     }
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private TextView text(String value,int size){TextView view=new TextView(this);view.setText(value);view.setTextSize(size);view.setTextColor(Color.rgb(235,242,244));view.setPadding(0,dp(6),0,dp(8));return view;}
     private void root(){
+        screenButtons.clear();
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(Color.rgb(16,24,32));
         LinearLayout outer=new LinearLayout(this);outer.setOrientation(LinearLayout.VERTICAL);outer.setGravity(Gravity.CENTER);
         outer.setPadding(dp(36),dp(24),dp(36),dp(24));
@@ -49,13 +57,14 @@ public final class MainActivity extends Activity {
         scroll.addView(outer);setContentView(scroll);
         panel.addView(text("Disney+ / Hulu",28));
     }
-    private Button button(String value,Runnable action){Button button=new Button(this);button.setText(value);button.setAllCaps(false);button.setMinHeight(dp(46));button.setOnClickListener(v->action.run());return button;}
+    private Button button(String value,Runnable action){Button button=new Button(this);button.setText(value);button.setAllCaps(false);button.setSaveEnabled(false);button.setMinHeight(dp(46));button.setOnClickListener(v->action.run());screenButtons.add(button);return button;}
     private EditText field(String hint,int type){
         EditText view=new EditText(this);view.setHint(hint);view.setTextColor(Color.WHITE);view.setHintTextColor(Color.LTGRAY);view.setSingleLine(true);
         view.setInputType(type);view.setSaveEnabled(false);view.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         view.setImeOptions(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING|EditorInfo.IME_ACTION_DONE);view.setMinHeight(dp(48));return view;
     }
     private void showForm(){
+        postLoginScreen=false;currentAccount=null;currentProfiles=null;
         accountHeading=null;restoreRetry=null;clearActivationDisplay();
         root();panel.addView(text("Sign in with MyDisney",21));
         panel.addView(text("Use the email associated with your Disney+ and Hulu subscriptions. Disney will send your sign-in code by email.",16));
@@ -89,13 +98,13 @@ public final class MainActivity extends Activity {
     private void confirm(){
         if(busy)return;String passcode=code.getText().toString().trim();
         if(!passcode.matches("[0-9]{4,12}")){status.setText("Enter the verification code from Disney's email.");code.requestFocus();return;}
-        code.setText("");hideKeyboard();run("verify_login",op->auth.confirmCode(passcode,op),account->{pendingEmail=null;showAccount(account);});
+        code.setText("");hideKeyboard();run("verify_login",op->auth.confirmCode(passcode,op),account->{pendingEmail=null;enterAccount(account);});
     }
     private void pair(){
         if(busy)return;hideKeyboard();auth.invalidate();pendingEmail=null;codeRequested=false;email.setText("");code.setText("");
         run("device_pairing",op->auth.pairDevice(op,(value,expires)->runOnUiThread(()->{
             if(!destroyed&&active==op&&!op.cancelled)showActivation(value,expires,op);
-        })),this::showAccount);
+        })),this::enterAccount);
     }
     private void showActivation(String value,long expires,Diagnostics.Operation op){
         root();accountHeading=null;restoreRetry=null;otherDevice=null;resend=null;
@@ -116,7 +125,7 @@ public final class MainActivity extends Activity {
     }
     private void clearActivationDisplay(){pairingTimer.removeCallbacksAndMessages(null);if(activationCode!=null)activationCode.setText("Code no longer active");activationCode=null;activationExpiry=null;}
     private void hideKeyboard(){InputMethodManager manager=(InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);if(manager!=null)manager.hideSoftInputFromWindow(panel.getWindowToken(),0);}
-    private void setBusy(boolean value){busy=value;if(primary!=null)primary.setEnabled(!value);if(resend!=null)resend.setEnabled(!value);if(otherDevice!=null)otherDevice.setEnabled(!value);if(restoreRetry!=null)restoreRetry.setEnabled(!value);if(email!=null)email.setEnabled(!value&&!codeRequested);if(code!=null)code.setEnabled(!value);}
+    private void setBusy(boolean value){busy=value;for(Button button:screenButtons)if(button!=cancel&&button!=reports)button.setEnabled(!value);if(email!=null)email.setEnabled(!value&&!codeRequested);if(code!=null)code.setEnabled(!value);}
     private interface Job<T>{T call(Diagnostics.Operation operation)throws Exception;}
     private interface Done<T>{void accept(T value);}
     private <T> void run(String kind,Job<T> task,Done<T> done){
@@ -128,11 +137,11 @@ public final class MainActivity extends Activity {
             try{T value=task.call(op);op.check();op.finish(log,"success",Diagnostics.obj("account_verified",auth.verified()));
                 runOnUiThread(()->{if(destroyed||active!=op)return;active=null;clearActivationDisplay();setBusy(false);done.accept(value);});
             }catch(Exception error){op.finish(log,op.cancelled?"cancel":"failure",Diagnostics.obj("exception",Diagnostics.exception(error)));
-                runOnUiThread(()->{if(destroyed||active!=op)return;active=null;clearActivationDisplay();setBusy(false);if(accountHeading!=null)accountHeading.setText("Sign-in needs verification");status.setText(errorMessage(error,op));if(codeRequested)code.requestFocus();else primary.requestFocus();});}
+                runOnUiThread(()->{if(destroyed||active!=op)return;active=null;clearActivationDisplay();setBusy(false);if(accountHeading!=null&&!auth.verified())accountHeading.setText("Sign-in needs verification");status.setText(errorMessage(error,op));if(codeRequested)code.requestFocus();else if(primary!=null)primary.requestFocus();});}
         });
     }
     private String errorMessage(Exception error,Diagnostics.Operation op){
-        if(op.cancelled)return "Sign-in canceled.";
+        if(op.cancelled)return "Operation canceled.";
         if(op.kind.equals("sign_out"))return "Saved sign-in could not be removed from this TV. Save the diagnostic report before retrying.";
         if(error instanceof DisneyAuth.Failure f){
             log.event("login_failure",f.stage,"failure",op,Diagnostics.obj("reason",f.reason,"http_status",f.status));
@@ -140,6 +149,11 @@ public final class MainActivity extends Activity {
             if(f.reason.equals("resend_cooldown"))return "Please wait one minute before requesting another code.";
             if(f.reason.equals("additional_security_action"))return "Disney requires another account security step. Complete it on Disney+ before retrying.";
             if(f.reason.equals("activation_code_expired"))return "This TV code expired. Select Get a new TV code and try again.";
+            if(f.reason.equals("account.profile.pin.invalid"))return "Disney could not verify that profile PIN. Select the profile to try again.";
+            if(f.reason.equals("profile_pin_required"))return "Enter this profile's four-digit PIN on the TV.";
+            if(f.reason.equals("junior_exit_required"))return "This Junior Mode profile requires Disney's exit challenge. Switching away is not available in this build.";
+            if(f.reason.equals("profile_changed_choose_again"))return "The active profile changed. Choose a profile again before loading titles.";
+            if(f.stage.startsWith("profile")||f.stage.startsWith("catalog"))return "Disney could not complete "+f.stage.replace('_',' ')+". Retry or save the diagnostic report.";
             if(f.stage.equals("verify_code"))return "Disney could not verify that code. Try again or request another code. The diagnostic report has the details.";
             if(f.stage.equals("session_refresh")||f.stage.equals("session_verify"))return "Saved sign-in could not be verified. Retry, or cancel to sign in again. The diagnostic report has the details.";
             return "Disney sign-in stopped at "+f.stage.replace('_',' ')+" (HTTP "+f.status+"). Retry or save the diagnostic report.";
@@ -154,16 +168,90 @@ public final class MainActivity extends Activity {
         email.setText("");code.setText("");showForm();status.setText("Sign-in canceled. Enter your email to start again.");setBusy(false);
     }
     private void showAccount(DisneyAuth.Account account){
+        postLoginScreen=true;currentAccount=account;currentProfiles=null;
         email.setText("");code.setText("");root();otherDevice=null;resend=null;restoreRetry=null;accountHeading=text("MyDisney sign-in verified",23);panel.addView(accountHeading);
-        status=text("Disney confirmed the account. Content access will be checked when browsing is implemented.",17);panel.addView(status);
+        cancel=null;reports=null;status=text("Disney confirmed the account. Choose a profile to check its home data.",17);panel.addView(status);
         if(!account.supportedLocation())panel.addView(text("Disney reported that this session is outside a supported location.",16));
-        panel.addView(text("Login test complete. Catalog browsing and playback are not part of this build.",15));
-        primary=button("Check sign-in again",()->run("session_restore",op->auth.restore(op),this::showAccount));panel.addView(primary);
+        primary=button("Choose profile",this::loadProfiles);panel.addView(primary);
+        panel.addView(button("Check sign-in again",()->run("session_restore",op->auth.restore(op),this::enterAccount)));
         panel.addView(button("Sign out on this TV",()->{
             if(busy)return;
             run("sign_out",op->{auth.signOut(op);return null;},ignored->{pendingEmail=null;codeRequested=false;showForm();prepare();});
         }));
-        panel.addView(button("Diagnostic report",this::showReport));primary.requestFocus();
+        reports=button("Diagnostic report",this::showReport);panel.addView(reports);primary.requestFocus();
+    }
+    private void enterAccount(DisneyAuth.Account account){showAccount(account);loadProfiles();}
+    private void loadProfiles(){if(!busy)run("profiles",op->auth.profiles(op),this::showProfiles);}
+    private void showProfiles(DisneyAuth.Profiles profiles){
+        postLoginScreen=true;currentProfiles=profiles;root();otherDevice=null;resend=null;restoreRetry=null;cancel=null;reports=null;
+        accountHeading=text("Choose a profile",23);panel.addView(accountHeading);
+        status=text(profiles.items().isEmpty()?"Disney returned no profiles. Manage profiles in Disney+ and retry.":"Choose the profile to use on this TV.",16);panel.addView(status);
+        Button first=null;DisneyAuth.Profile activeProfile=profiles.active();
+        for(DisneyAuth.Profile profile:profiles.items()){
+            String label=profile.name()+(profile.kidsMode()?" · Junior Mode":"")+(profile.pinProtected()?" · PIN required":"");
+            Button choice=button(label,()->chooseProfile(profile));panel.addView(choice);if(first==null)first=choice;
+        }
+        if(activeProfile!=null&&activeProfile.kidsMode()&&activeProfile.exitProtected())panel.addView(text("Disney requires an exit challenge to leave this Junior Mode profile. This build cannot complete that challenge.",15));
+        Button retry=button("Reload profiles",this::loadProfiles);panel.addView(retry);primary=first==null?retry:first;
+        panel.addView(button("Account",()->showAccount(currentAccount)));
+        cancel=button("Cancel current operation",this::cancelContentOperation);panel.addView(cancel);
+        reports=button("Diagnostic report",this::showReport);panel.addView(reports);primary.requestFocus();
+    }
+    private void chooseProfile(DisneyAuth.Profile profile){
+        if(busy)return;
+        DisneyAuth.Profile activeProfile=currentProfiles==null?null:currentProfiles.active();
+        if(activeProfile!=null&&activeProfile.kidsMode()&&activeProfile.exitProtected()&&!activeProfile.id().equals(profile.id())){
+            status.setText("This Junior Mode profile requires Disney's exit challenge. Switching away is not available in this build.");
+            log.event("profile_exit_required","profile_select","failure",null,Diagnostics.obj("exit_challenge_implemented",false));return;
+        }
+        if(!profile.pinProtected()){selectProfile(profile,null);return;}
+        EditText pin=field("Profile PIN",InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        pin.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(4)});
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Enter profile PIN").setView(pin)
+            .setPositiveButton("Continue",null).setNegativeButton("Cancel",(d,w)->{pin.setText("");log.event("profile_pin_cancelled","profile_select","cancel",null,Diagnostics.obj());}).create();
+        dialog.setOnCancelListener(d->{pin.setText("");log.event("profile_pin_cancelled","profile_select","cancel",null,Diagnostics.obj());});
+        dialog.setOnDismissListener(d->pin.setText(""));dialog.show();
+        if(dialog.getWindow()!=null)dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            String value=pin.getText().toString();if(!value.matches("[0-9]{4}")){pin.setError("Enter four digits");return;}
+            pin.setText("");dialog.dismiss();hideKeyboard();selectProfile(profile,value);
+        });pin.requestFocus();
+    }
+    private void selectProfile(DisneyAuth.Profile profile,String pin){
+        run("profile_select",op->auth.selectProfile(profile.id(),pin,op),this::showProfileHome);
+    }
+    private void showProfileHome(DisneyAuth.Profiles profiles){
+        postLoginScreen=true;currentProfiles=profiles;root();otherDevice=null;resend=null;restoreRetry=null;cancel=null;reports=null;
+        DisneyAuth.Profile selected=profiles.active();
+        accountHeading=text(selected==null?"Choose a profile":selected.name(),23);panel.addView(accountHeading);
+        status=text("Profile confirmed by Disney. Load a sample of its home titles.",16);panel.addView(status);
+        primary=button("Load home titles",()->loadHome(profiles.activeId()));panel.addView(primary);
+        panel.addView(button("Choose another profile",this::loadProfiles));
+        panel.addView(button("Account",()->showAccount(currentAccount)));
+        cancel=button("Cancel current operation",this::cancelContentOperation);panel.addView(cancel);
+        reports=button("Diagnostic report",this::showReport);panel.addView(reports);primary.requestFocus();
+    }
+    private void loadHome(String profileId){
+        run("catalog_home",op->auth.homePreview(profileId,op),preview->{
+            showProfileHome(currentProfiles);status.setText("Home data loaded. This is a limited sample, not the full catalog.");
+            panel.addView(text("Titles and descriptions below come from this profile's response. Playback is not implemented.",15));
+            TextView content=text(preview.display(),16);content.setSaveEnabled(false);panel.addView(content);
+        });
+    }
+    private void cancelContentOperation(){
+        if(active==null){status.setText("No operation is running.");return;}
+        Diagnostics.Operation stopped=active;stopped.cancel();stopped.finish(log,"cancel",Diagnostics.obj("user_requested",true));active=null;setBusy(false);
+        status.setText("Operation canceled. Retry when ready.");
+    }
+    private void handleBack(){
+        if(postLoginScreen){if(busy)cancelContentOperation();else if(currentProfiles!=null)showAccount(currentAccount);else finish();}
+        else if(busy||activationCode!=null)cancelAttempt();else finish();
+    }
+    @Override public boolean dispatchKeyEvent(KeyEvent event){
+        if(android.os.Build.VERSION.SDK_INT<33&&event.getKeyCode()==KeyEvent.KEYCODE_BACK){
+            if(event.getAction()==KeyEvent.ACTION_UP&&!event.isCanceled())handleBack();return true;
+        }
+        return super.dispatchKeyEvent(event);
     }
     private void showReport(){
         log.event("report_opened","diagnostics","success",null,Diagnostics.obj());

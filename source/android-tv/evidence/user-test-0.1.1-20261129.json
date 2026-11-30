@@ -1,0 +1,19 @@
+{
+  "operation_id": "record-user-test-0.1.1-20261129",
+  "date_local": "2026-11-29",
+  "timezone": "America/Phoenix",
+  "release": "0.1.1-login-private",
+  "operation": "record_user_test_result",
+  "stage": "login_milestone",
+  "source": "user_message",
+  "result": "user_reported_test_succeeded",
+  "user_requested_next_steps": true,
+  "independent_account_report_received": false,
+  "login_method_specified": false,
+  "device_specified": false,
+  "session_restoration_test_confirmed": false,
+  "playback_test_confirmed": false,
+  "private_values_included": false,
+  "logging_failure": false,
+  "outcome": "success"
+}

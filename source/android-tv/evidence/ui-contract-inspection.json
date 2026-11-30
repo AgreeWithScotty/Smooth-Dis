@@ -1,0 +1,44 @@
+{
+  "operation_id": "fe5d6a1e-29cd-4d2f-a715-dc61c620ed72",
+  "attempt_id": "133fd31c-55a2-49d1-9e25-e3721ece25da",
+  "time_utc": "2026-11-29T06:22:03.206091+00:00",
+  "stage": "public_ui_contract_inspection",
+  "route": "https://raw.githubusercontent.com/matthuisman/slyguy.addons/master/slyguy.disney.plus/slyguy.disney.plus-0.20.33.zip",
+  "logging_failure": false,
+  "account_catalog_observed": false,
+  "authenticated_calls_made": false,
+  "http_status": 200,
+  "sha256": "c354c91d3b3d62f172b64eeb2e75bfd6c7d8a3e4a7409e2916fed44cdea8e387",
+  "reviewed_files": [
+    {
+      "path": "slyguy.disney.plus/resources/lib/plugin.py",
+      "bytes": 36588,
+      "sha256": "7594f187a9336c981133a6d5518d57ee99cacfcf1343ac27c9fcaa65339ab263"
+    }
+  ],
+  "provider_declared_explore_operations": [
+    "getAssistant",
+    "getDeeplink",
+    "getDownloadMetadata",
+    "getGlobalNav",
+    "getGuideListings",
+    "getGuideViews",
+    "getHydration",
+    "getHydrationPage",
+    "getNestedPage",
+    "getNestingGroup",
+    "getPage",
+    "getPartnerContinueWatching",
+    "getPlayerExperience",
+    "getSearchSet",
+    "getSeason",
+    "getSet",
+    "getShortForm",
+    "getUpNext",
+    "getUserState",
+    "messageEnvelope",
+    "search"
+  ],
+  "outcome": "success",
+  "elapsed_ms": 172
+}

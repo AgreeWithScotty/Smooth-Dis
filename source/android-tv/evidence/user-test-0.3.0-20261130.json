@@ -1,0 +1,17 @@
+{
+  "operation_id": "record-user-test-0.3.0-20261130",
+  "date_local": "2026-11-30",
+  "timezone": "America/Phoenix",
+  "release": "0.3.0-browse-private",
+  "operation": "record_user_test_result",
+  "stage": "all_requested_browsing_checks",
+  "source": "user_message",
+  "result": "user_reported_all_passed",
+  "collection_title_season_episode_and_back_checks": "user_reported_passed",
+  "requested_next_scope": "actual_stream_playback_and_populated_genres",
+  "independent_account_report_received": false,
+  "playback_previously_implemented": false,
+  "private_values_included": false,
+  "logging_failure": false,
+  "outcome": "success"
+}

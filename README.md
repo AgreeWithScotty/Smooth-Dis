@@ -1,21 +1,22 @@
 # Smooth Dis
 
-## Android TV app — development browsing build
+## Android TV app — player and genres
 
-Combined Disney+/Hulu app, version **0.3.0-browse-private**, using Disney+ as the
+Combined Disney+/Hulu app, version **0.4.0-player-private**, using Disney+ as the
 initial provider. The final UI is being designed separately.
 
-- [Signed browsing APK](packages/android-tv/0.3.0/Disney-Hulu-Login-Private-0.3.0.apk)
+- [Signed player APK](packages/android-tv/0.4.0/Disney-Hulu-Login-Private-0.4.0.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Observed UI data and field mappings](source/android-tv/UI_DATA_MAP.md)
 - [Real-service verification summary](source/android-tv/evidence/validation.json)
 
 TV-code generation, encrypted pairing, remote Cancel and diagnostic export were
-verified. The user reported login, profiles and home titles working. This build
-adds selectable collections, pagination, title metadata, seasons/episodes and
-Back navigation. These new authenticated paths need TV verification; playback
-is not implemented.
+verified. The user reported all login/profile/browsing checks passed. This build
+adds Play for provider-returned title/episode actions using Media3 and Android
+Widevine, plus Genres populated from returned movie/series metadata. Native
+pause/seek/audio/subtitles and Back are available. Licensed Disney playback
+results are recorded separately from compilation and pairing checks.
 Development uploads target `main` and `testing`; no release promotion is included.
 
 ## Branches

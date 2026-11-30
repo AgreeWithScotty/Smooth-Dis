@@ -7,10 +7,12 @@ import java.util.*;
 final class CatalogBrowser {
     static final int LIMIT=40;
     record Ref(String kind,String id,int offset){
-        Ref{if(!Set.of("page","set","season","deeplink").contains(kind)||id==null||!id.matches("[A-Za-z0-9_-]{1,200}")||offset<0||offset>1000000)throw new IllegalArgumentException("Invalid catalog reference");}
+        Ref{if(!Set.of("page","set","season","deeplink","genre").contains(kind)||id==null||!id.matches("[A-Za-z0-9_-]{1,200}")||offset<0||offset>1000000)throw new IllegalArgumentException("Invalid catalog reference");}
     }
-    record Row(String label,String description,Ref target){}
-    record Page(String title,String description,List<Row> rows,Ref next,String pagination,JSONObject structure){}
+    record PlayRef(String resourceId,String deeplinkId,boolean linear){}
+    record Row(String label,String description,Ref target,PlayRef play){Row(String label,String description,Ref target){this(label,description,target,null);}}
+    record Page(String title,String description,List<Row> rows,Ref next,String pagination,JSONObject structure,PlayRef play,Map<String,List<Row>> genres){}
+    record Genres(Page menu,Map<String,Page> pages){}
     private final List<Row> rows=new ArrayList<>();
     private int collections,seasons,unavailable,truncated;
 
@@ -42,8 +44,10 @@ final class CatalogBrowser {
             "response_has_items",items!=null,"returned_items",items==null?0:items.length(),"display_rows",parser.rows.size(),
             "collection_rows",parser.collections,"season_rows",parser.seasons,"rows_without_browse_action",parser.unavailable,
             "bounded_rows_or_depth",parser.truncated,"pagination_known",known,"next_page_available",next!=null,
-            "request_offset",ref.offset(),"request_limit",paged?LIMIT:1,"raw_catalog_and_private_values_omitted",true);
-        return new Page(title,description,List.copyOf(parser.rows),next,pagination,facts);
+            "request_offset",ref.offset(),"request_limit",paged?LIMIT:20,"raw_catalog_and_private_values_omitted",true);
+        Map<String,List<Row>> genres=new TreeMap<>();indexGenres(root,genres,0);
+        facts.put("genre_count",genres.size());
+        return new Page(title,description,List.copyOf(parser.rows),next,pagination,facts,playAction(root),immutableGenres(genres));
     }
     private void visit(JSONObject node,int depth)throws JSONException{
         if(depth>6||rows.size()>=100){truncated++;return;}
@@ -65,7 +69,7 @@ final class CatalogBrowser {
         }
         JSONArray children=node.optJSONArray("items");if(children==null)children=node.optJSONArray("containers");
         if(children!=null){for(int i=0;i<children.length();i++){JSONObject child=children.optJSONObject(i);if(child!=null)visit(child,depth+1);}return;}
-        if(visuals!=null)add(new Row(label(visuals,"Untitled item"),brief(visuals),target(node)));
+        if(visuals!=null)add(new Row(label(visuals,"Untitled item"),brief(visuals),target(node),playAction(node)));
     }
     private void add(Row row){if(rows.size()>=100){truncated++;return;}rows.add(row);if(row.target()==null)unavailable++;}
     private static Ref target(JSONObject node){
@@ -82,6 +86,46 @@ final class CatalogBrowser {
         }return null;
     }
     private static Ref reference(String kind,String id){return id.matches("[A-Za-z0-9_-]{1,200}")?new Ref(kind,id,0):null;}
+    static PlayRef playAction(JSONObject node){return playAction(node.optJSONArray("actions"),0);}
+    private static PlayRef playAction(JSONArray actions,int depth){
+        if(actions==null||depth>4)return null;
+        for(int i=0;i<actions.length();i++){
+            JSONObject a=actions.optJSONObject(i);if(a==null)continue;
+            if("playback".equals(text(a,"type"))){
+                String resource=text(a,"resourceId"),deep=text(a,"deeplinkId");
+                if(!resource.isEmpty()||deep.matches("[A-Za-z0-9_-]{1,200}"))return new PlayRef(resource,deep,"linear".equals(text(a,"contentType")));
+            }
+            // Upsell/modal actions are not authorization to start playback.
+        }return null;
+    }
+    private static void indexGenres(JSONObject node,Map<String,List<Row>> groups,int depth){
+        if(depth>8||groups.size()>100)return;
+        JSONObject v=node.optJSONObject("visuals"),meta=v==null?null:v.optJSONObject("metastringParts");
+        JSONObject g=meta==null?null:meta.optJSONObject("genres");JSONArray values=g==null?null:g.optJSONArray("values");
+        if(values!=null){
+            Ref target=target(node);PlayRef play=playAction(node);
+            if(target!=null||play!=null)for(int i=0;i<values.length();i++){
+                Object value=values.opt(i);if(!(value instanceof String name)||name.isBlank()||name.length()>150)continue;
+                List<Row> rows=groups.computeIfAbsent(name,k->new ArrayList<>());
+                Row row=new Row(label(v,"Untitled item"),brief(v),target,play);
+                if(rows.size()<200&&!rows.contains(row))rows.add(row);
+            }
+        }
+        for(String key:List.of("containers","items")){JSONArray children=node.optJSONArray(key);if(children!=null)for(int i=0;i<children.length();i++){JSONObject child=children.optJSONObject(i);if(child!=null)indexGenres(child,groups,depth+1);}}
+    }
+    private static Map<String,List<Row>> immutableGenres(Map<String,List<Row>> input){Map<String,List<Row>> result=new TreeMap<>();input.forEach((k,v)->result.put(k,List.copyOf(v)));return Collections.unmodifiableMap(result);}
+    static Genres genres(List<Page> sources){
+        Map<String,List<Row>> merged=new TreeMap<>();
+        for(Page p:sources)p.genres().forEach((name,values)->{List<Row> rows=merged.computeIfAbsent(name,k->new ArrayList<>());for(Row row:values)if(rows.size()<200&&!rows.contains(row))rows.add(row);});
+        Map<String,Page> pages=new HashMap<>();List<Row> menu=new ArrayList<>();int index=0;
+        for(Map.Entry<String,List<Row>> entry:merged.entrySet()){
+            String key="genre_"+index++;List<Row> rows=List.copyOf(entry.getValue());
+            pages.put(key,new Page(entry.getKey(),"Titles returned for this profile",rows,null,"",Diagnostics.obj("genre_title_count",rows.size()),null,Map.of()));
+            menu.add(new Row(entry.getKey()+" ("+rows.size()+")","",new Ref("genre",key,0)));
+        }
+        Page root=new Page("Genres","Choose a genre",List.copyOf(menu),null,"",Diagnostics.obj("genre_count",menu.size()),null,Map.of());
+        return new Genres(root,Map.copyOf(pages));
+    }
     static String label(JSONObject v,String fallback){for(String key:List.of("episodeTitle","title","name")){String value=text(v,key);if(!value.isEmpty())return value;}return fallback;}
     private static String brief(JSONObject v){JSONObject d=v==null?null:v.optJSONObject("description");String value=text(d,"brief");return value.length()>500?value.substring(0,500)+"…":value;}
     private static String metadata(JSONObject v){

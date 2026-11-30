@@ -1,0 +1,133 @@
+package com.scotty.disneyhulutv;
+
+import android.content.Context;
+import android.graphics.Color;
+import android.media.MediaDrm;
+import android.os.SystemClock;
+import android.view.*;
+import android.widget.*;
+import androidx.media3.common.*;
+import androidx.media3.common.util.UnstableApi;
+import androidx.media3.datasource.okhttp.OkHttpDataSource;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.analytics.AnalyticsListener;
+import androidx.media3.exoplayer.drm.DefaultDrmSessionManagerProvider;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.ui.PlayerView;
+import java.io.IOException;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import okhttp3.*;
+import org.json.*;
+
+/** Native streaming/DRM. Account headers are confined to Disney's fixed license route. */
+@androidx.annotation.OptIn(markerClass=UnstableApi.class)
+final class PlaybackController {
+    private final Diagnostics log;
+    private final Diagnostics.Operation op=new Diagnostics.Operation("player");
+    private final ExoPlayer player;
+    private final PlayerView video;
+    private final LinearLayout banner;
+    private final TextView status;
+    private final Button retry;
+    private final OkHttpClient streams,licenses;
+    final FrameLayout view;
+    private boolean rendered,released;
+    private static final class RequestTrace {final String id=UUID.randomUUID().toString();final AtomicInteger hop=new AtomicInteger();}
+
+    static void recordEnvironment(Diagnostics log){
+        Diagnostics.Operation operation=new Diagnostics.Operation("drm_environment");
+        try{boolean secure=secureDevice(log,operation);operation.finish(log,"success",Diagnostics.obj("widevine_supported",true,"secure_capability",secure));}
+        catch(Exception error){log.event("widevine_environment","playback_drm","failure",operation,Diagnostics.obj("exception",Diagnostics.exception(error)));operation.finish(log,"failure",Diagnostics.obj("widevine_supported",false));}
+    }
+
+    static boolean secureDevice(Diagnostics log,Diagnostics.Operation op)throws Exception{
+        if(!MediaDrm.isCryptoSchemeSupported(C.WIDEVINE_UUID))throw new DisneyAuth.Failure("playback_drm","widevine_not_supported",0);
+        MediaDrm drm=new MediaDrm(C.WIDEVINE_UUID);try{
+            String level=drm.getPropertyString("securityLevel");boolean secure="L1".equals(level);
+            log.event("widevine_environment","playback_drm","success",op,Diagnostics.obj("security_level",Set.of("L1","L2","L3").contains(level)?level:"other","secure_playback_capability",secure,"media3_release","1.11.1"));
+            return secure;
+        }finally{drm.release();}
+    }
+    PlaybackController(Context context,PlaybackPlan plan,Diagnostics log,Runnable back,Runnable report,Runnable retryAction){
+        this.log=log;
+        // Media3's default logger may print signed URLs in exception messages.
+        // All operational failures are captured below as redacted structured events.
+        androidx.media3.common.util.Log.setLogLevel(androidx.media3.common.util.Log.LOG_LEVEL_OFF);
+        log.event("operation_started","player","started",op,Diagnostics.obj("parent_operation_id",plan.parentOperation,"media3_release","1.11.1"));
+        streams=client("stream",null,true);licenses=client("drm",plan.license,false);
+        OkHttpDataSource.Factory streamFactory=new OkHttpDataSource.Factory(streams).setUserAgent(DisneyAuth.userAgent());
+        OkHttpDataSource.Factory licenseFactory=new OkHttpDataSource.Factory(licenses).setUserAgent(DisneyAuth.userAgent());
+        DefaultDrmSessionManagerProvider drm=new DefaultDrmSessionManagerProvider();drm.setDrmHttpDataSourceFactory(licenseFactory);
+        DefaultMediaSourceFactory sources=new DefaultMediaSourceFactory(context).setDataSourceFactory(streamFactory).setDrmSessionManagerProvider(drm);
+        player=new ExoPlayer.Builder(context).setMediaSourceFactory(sources).build();
+        player.setAudioAttributes(AudioAttributes.DEFAULT,true);player.setHandleAudioBecomingNoisy(true);
+        view=new FrameLayout(context);view.setBackgroundColor(Color.BLACK);
+        video=new PlayerView(context);video.setPlayer(player);video.setShowSubtitleButton(true);video.setShowNextButton(false);video.setShowPreviousButton(false);
+        view.addView(video,new FrameLayout.LayoutParams(-1,-1));
+        banner=new LinearLayout(context);banner.setOrientation(LinearLayout.VERTICAL);banner.setPadding(16,12,16,12);banner.setBackgroundColor(0xDD101820);
+        status=new TextView(context);status.setTextColor(Color.WHITE);status.setTextSize(17);status.setText("Connecting to stream…");banner.addView(status);
+        LinearLayout actions=new LinearLayout(context);
+        actions.addView(button(context,"Back",back));actions.addView(button(context,"Diagnostic report",report));
+        retry=button(context,"Retry this title",retryAction);retry.setVisibility(View.GONE);actions.addView(retry);banner.addView(actions);
+        view.addView(banner,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
+        player.addListener(new Player.Listener(){
+            @Override public void onPlaybackStateChanged(int state){
+                if(released)return;
+                log.event("player_state","player","progress",op,Diagnostics.obj("state",state));
+                if(state==Player.STATE_BUFFERING){status.setText("Buffering…");if(!rendered)banner.setVisibility(View.VISIBLE);}
+                else if(state==Player.STATE_READY)status.setText("Ready");
+                else if(state==Player.STATE_ENDED){banner.setVisibility(View.VISIBLE);status.setText("Playback ended");op.finish(log,"success",Diagnostics.obj("ended",true,"video_frame_rendered",rendered));}
+            }
+            @Override public void onRenderedFirstFrame(){
+                if(released)return;rendered=true;banner.setVisibility(View.GONE);video.requestFocus();
+                Format format=player.getVideoFormat();
+                log.event("video_first_frame","player","success",op,Diagnostics.obj("width",format==null?0:format.width,"height",format==null?0:format.height,"mime_type",format==null?null:format.sampleMimeType));
+            }
+            @Override public void onIsPlayingChanged(boolean playing){if(!released)log.event("player_playing","player",playing?"success":"progress",op,Diagnostics.obj("is_playing",playing));}
+            @Override public void onPlayerError(PlaybackException error){
+                if(released)return;
+                banner.setVisibility(View.VISIBLE);status.setText("Playback failed: "+error.getErrorCodeName()+". The diagnostic report has the details.");retry.setVisibility(View.VISIBLE);retry.requestFocus();
+                log.event("player_error","player","failure",op,Diagnostics.obj("error_code",error.errorCode,"error_name",error.getErrorCodeName(),"exception",Diagnostics.exception(error)));
+                op.finish(log,"failure",Diagnostics.obj("error_code",error.errorCode,"video_frame_rendered",rendered));
+            }
+        });
+        player.addAnalyticsListener(new AnalyticsListener(){
+            @Override public void onDrmKeysLoaded(EventTime time){log.event("drm_keys_loaded","player_drm","success",op,Diagnostics.obj("android_cdm_accepted_license",true));}
+        });
+        String path=android.net.Uri.parse(plan.manifest).getPath();
+        String mime=path!=null&&path.endsWith(".mpd")?MimeTypes.APPLICATION_MPD:MimeTypes.APPLICATION_M3U8;
+        MediaItem.DrmConfiguration protection=new MediaItem.DrmConfiguration.Builder(C.WIDEVINE_UUID).setLicenseUri(plan.license).setForceDefaultLicenseUri(true).setLicenseRequestHeaders(Map.of("Authorization","Bearer "+plan.access)).setMultiSession(true).build();
+        player.setMediaItem(new MediaItem.Builder().setUri(plan.manifest).setMimeType(mime).setDrmConfiguration(protection).build());
+        if(plan.position>0)player.seekTo(plan.position);
+        player.prepare();player.play();video.requestFocus();
+    }
+    private Button button(Context context,String label,Runnable action){Button b=new Button(context);b.setText(label);b.setAllCaps(false);b.setSaveEnabled(false);b.setOnClickListener(v->action.run());return b;}
+    void focusControls(){if(!released){video.requestFocus();video.showController();}}
+    private OkHttpClient client(String stage,String license,boolean redirects){
+        return new OkHttpClient.Builder().connectTimeout(15,TimeUnit.SECONDS).readTimeout(25,TimeUnit.SECONDS).followRedirects(redirects).followSslRedirects(false)
+            .addInterceptor(chain->chain.proceed(chain.request().newBuilder().tag(RequestTrace.class,new RequestTrace()).build()))
+            .addNetworkInterceptor(chain->{
+                Request request=chain.request();String address=request.url().toString();String attempt=UUID.randomUUID().toString();long began=SystemClock.elapsedRealtime();
+                try{
+                    op.check();
+                    if(!PlaybackPlan.https(address)||(request.header("Authorization")!=null&&(license==null||!license.equals(address))))throw new IOException("Rejected media destination");
+                    Response response=chain.proceed(request);
+                    RequestTrace trace=request.tag(RequestTrace.class);
+                    JSONObject structure=Diagnostics.obj("attempt_id",attempt,"route",Diagnostics.route(address),"http_status",response.code(),"elapsed_ms",SystemClock.elapsedRealtime()-began,
+                        "request_id",trace==null?null:trace.id,"redirect_hop",trace==null?0:trace.hop.getAndIncrement(),"content_length",response.body()==null?0:response.body().contentLength(),
+                        "content_type",response.header("Content-Type","").split(";",2)[0],"request_role",request.header("Authorization")!=null?"license":stage.equals("drm")?"provision":"stream","redirect",response.isRedirect(),"location",response.isRedirect()?Diagnostics.route(response.header("Location")):null);
+                    if(!response.isSuccessful()&&response.header("Content-Type","").contains("json")){
+                        try{JSONObject body=new JSONObject(response.peekBody(8192).string());JSONArray errors=body.optJSONArray("errors");structure.put("server_errors_array",errors!=null);structure.put("server_error_count",errors==null?0:errors.length());structure.put("server_error_field",body.has("error"));JSONArray codes=new JSONArray();if(errors!=null)for(int i=0;i<Math.min(8,errors.length());i++){JSONObject error=errors.optJSONObject(i);if(error!=null){JSONObject extension=error.optJSONObject("extensions");codes.put(DisneyAuth.safeCode(extension==null?error.optString("code"):extension.optString("code")));}}structure.put("server_error_codes",codes);}catch(Exception ignored){structure=Diagnostics.obj("http",structure,"server_error_json_parseable",false);}
+                    }
+                    log.event("media_http",stage,response.isSuccessful()?"success":response.isRedirect()?"progress":"failure",op,structure);return response;
+                }catch(IOException error){log.event("media_http_exception",stage,op.cancelled?"cancel":"failure",op,Diagnostics.obj("attempt_id",attempt,"route",Diagnostics.route(address),"elapsed_ms",SystemClock.elapsedRealtime()-began,"exception",Diagnostics.exception(error)));throw error;}
+            }).build();
+    }
+    void release(String reason){
+        if(released)return;released=true;
+        op.cancel();streams.dispatcher().cancelAll();licenses.dispatcher().cancelAll();video.setPlayer(null);player.release();streams.connectionPool().evictAll();licenses.connectionPool().evictAll();
+        log.event("player_released","player",rendered?"success":"cancel",op,Diagnostics.obj("reason",reason,"video_frame_rendered",rendered));op.finish(log,rendered?"success":"cancel",Diagnostics.obj("reason",reason,"video_frame_rendered",rendered));
+    }
+}

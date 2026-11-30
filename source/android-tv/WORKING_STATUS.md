@@ -1,8 +1,8 @@
-# Current development state — November 29, 2026
+# Current development state — November 30, 2026
 
-Version 0.3.0 adds collection pagination, title metadata, seasons/episodes and
-Back/focus/scroll history. The user reported login working in 0.1.1 and profiles
-and home titles working in 0.2.0. The final UI remains the user's design.
+Version 0.4.0 adds actual Media3/Widevine playback and a Genres menu populated
+from provider title metadata. The user reported login, profiles, home titles
+and all requested 0.3.0 browsing checks passed. The final visual UI remains the user's design.
 
 The signed current APK passed an in-place upgrade on the isolated Android TV
 compatibility emulator. Actual Disney TV-code generation, HTTP201 pairing,
@@ -12,9 +12,11 @@ Build and lint passed with zero errors; the warning counts, signature and
 non-debuggable status were verified. See `evidence/validation.json` for the
 exact APK hash and complete check summary.
 
-New collection/details/season navigation requires a user TV test of this build.
-PIN and saved real-account restoration were not separately confirmed. No playback
-implementation or proof is claimed. Anonymous pairing checks do not prove account access.
+Player actions use the exact provider media response and configured license URL;
+stream CDNs receive no account token, and signed URLs/tokens are not logged.
+Real DRM key acceptance and first-frame events are logged on the actual device.
+The build/pairing checks alone do not prove protected Disney playback. Genre
+membership reflects loaded titles rather than an exhaustive catalog scan.
 
 Development uploads target main and testing. Preserve the existing Kodi/Pages
 files, release branch and license. Never commit signing material, tokens, PINs,

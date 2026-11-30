@@ -1,9 +1,9 @@
-# Disney+ / Hulu — private Android TV login milestone
+# Smooth Dis — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. The user is designing its final UI. Current version **0.3.0-browse-private**
-adds collection browsing, title metadata, seasons/episodes and pagination to the
-working login, profile and home-data foundation. Playback is not implemented.
+provider. Current version **0.4.0-player-private** adds an in-app Media3/Widevine
+player and a populated Genres menu. The user reported all requested 0.3.0
+browsing tests passed. Functional screens remain plain while the final UI is designed.
 
 The app installs separately from SMooth Prime with application ID
 `com.scotty.disneyhulutv`. Its local signing identity is independent of Prime.
@@ -15,8 +15,37 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.3.0/Disney-Hulu-Login-Private-0.3.0.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.4.0/Disney-Hulu-Login-Private-0.4.0.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
+
+## Watch and browse genres
+
+1. Choose your profile, then **Genres** or **Load home titles**.
+2. Choose a genre and title, or open a collection/season.
+3. Select **Play** on a title, or **Play · title** in a list.
+4. Use the remote for pause, seek, audio/subtitles and Back. Back returns to your
+   previous browser position; leaving the app stops playback.
+
+Genres populate from genre values on the actual titles returned for your profile
+on Disney's Movies and Series pages. If those pages omit title metadata, up to
+four of their returned collections are loaded. The menu groups loaded titles;
+it is not an exhaustive scan of the whole catalog. Names and membership come
+from Disney rather than a hardcoded list or guessed genre page IDs.
+
+Play resolves the exact selected provider action, requests its media payload and
+uses its first returned source unchanged. Android's Widevine CDM handles the
+configured Disney license endpoint through Media3 1.11.1 (newest stable verified
+from Google's Maven metadata November 30). Account tokens are never sent to
+stream CDNs. Signed URLs/tokens remain in memory, internal raw-URL logging is
+disabled and the app records redacted media/license/CDM/decode diagnostics.
+DRM security level is measured, never overridden; supported quality remains a
+provider/device/plan decision. Provider SGAI stream data is preserved.
+
+**Retry this title** resolves a fresh session and the same title again. Failures
+show a player error and offer the complete diagnostic report. The report records
+license HTTP results, CDM key acceptance and first video frame independently;
+an accepted login or a successful build is not recorded as streaming success.
+No protected Disney playback result is claimed without a real account/device run.
 
 ## Profiles and home-data preview
 
@@ -37,8 +66,9 @@ the title's catalog metadata, not negotiated playback capability.
 
 Series pages offer the returned seasons; seasons list episodes in provider
 order. An item without a supported details/browse action is labeled explicitly.
-No entity/stream URL or title replacement is guessed. This is read-only browsing:
-no Play, watchlist or progress mutation is implemented. The current display is
+No entity/stream URL or title replacement is guessed. Browsing remains read-only;
+playback initialization/license requests occur only on Play. Watchlist/progress
+mutations are not implemented. The current display is
 bounded to 100 rows per response; unusually large/unexpanded responses are
 reported explicitly. It does not claim to enumerate the complete catalog.
 
@@ -55,8 +85,9 @@ it does not claim to undo a profile change already accepted by Disney.
 The user's successful 0.1.1 login test is recorded in
 `evidence/user-test-0.1.1-20261129.json`. Profiles and home titles were reported
 working in 0.2.0 (`evidence/user-test-0.2.0-20261129.json`); PIN and restoration
-were not separately confirmed. The new collection/details/episode navigation
-requires a real TV test of 0.3.0. Automated checks verify only the behaviors
+were not separately confirmed. The user reported all requested browsing checks
+passed in 0.3.0 (`evidence/user-test-0.3.0-20261130.json`). Player/genre results
+are recorded independently for 0.4.0. Automated checks verify only the behaviors
 stated in their receipts.
 
 ### Sign in using a phone or computer
@@ -120,9 +151,9 @@ identifiers, cookie values, access/refresh tokens and raw provider messages.
 The signed current APK was checked against Disney's real service on an Android TV
 compatibility emulator. The complete check summary is in `evidence/validation.json`.
 TV-code generation, encrypted pairing, remote Cancel and separate-UID diagnostic
-export passed. The user reported login, profiles and home titles working. New
-collection/details/episode navigation requires an authenticated TV test.
-Restoration and playback were not separately confirmed.
+export passed. The user reported login, profiles and all browsing checks passed.
+Actual licensed Disney playback is recorded separately from compilation and
+pairing results; see the validation receipt for the exact observed scope.
 
 The public TV configuration and anonymous registration were observed on Disney's
 real services. Login mutation structure was researched from the maintainer's

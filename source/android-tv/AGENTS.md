@@ -4,14 +4,19 @@
 - User confirmed one app for both services, starting with Disney+ as the shared
   provider. Disney's current documentation says most Hulu on-demand content is
   available through Disney+, with exceptions including Hulu Live TV and add-ons.
-- User is designing the final UI. The latest instruction is: "Let's not worry
-  about that Start with the login portion." Keep the login milestone plain.
+- User is designing the final UI. Keep functional screens plain while building
+  the actual app features; the active scope now includes streaming and genres.
 - User designated `AgreeWithScotty/Smooth-Dis`, verified accessible November 29,
   2026. The latest instruction authorizes uploading the current login build now
   to `main` and the existing `testing` branch. The user explicitly clarified that
   "test" means `testing`; do not create a separate `test` branch. This supersedes
   the earlier working-prototype gate without claiming account login is verified.
-- Keep the active login-first scope while the user designs the final UI.
+- Latest instruction November 30: all requested browsing checks passed; implement
+  actual stream playback and populated genre browsing now. Do not stop at another
+  browsing-only milestone or request reconfirmation of already passed checks.
+- Preserve login, profiles and browsing. Use the selected provider playback action,
+  real authenticated media response, Android Widevine and current Media3. Never
+  guess stream URLs, extract keys, weaken DRM or substitute a different title/source.
 - The user reported the 0.1.1 test succeeded on November 29 and asked to proceed.
   Record this as user-reported login success, without inventing a captured account
   response or claiming restoration/playback testing. Next milestone: profiles,

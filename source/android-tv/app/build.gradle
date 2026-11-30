@@ -7,8 +7,8 @@ android {
         applicationId 'com.scotty.disneyhulutv'
         minSdk 26
         targetSdk 37
-        versionCode 4
-        versionName '0.3.0-browse-private'
+        versionCode 5
+        versionName '0.4.0-player-private'
     }
     buildFeatures { buildConfig true }
     signingConfigs {
@@ -28,4 +28,22 @@ android {
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     lint { abortOnError true }
 }
-dependencies { implementation 'com.squareup.okhttp3:okhttp:5.5.1' }
+dependencies {
+    implementation 'com.squareup.okhttp3:okhttp:5.5.1'
+    implementation 'androidx.media3:media3-exoplayer:1.11.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.11.1'
+    implementation 'androidx.media3:media3-exoplayer-dash:1.11.1'
+    implementation 'androidx.media3:media3-datasource-okhttp:1.11.1'
+    implementation 'androidx.media3:media3-ui:1.11.1'
+}
+
+tasks.register('writeRuntimeDependencyMetadata') {
+    doLast {
+        def artifacts = configurations.releaseRuntimeClasspath.resolvedConfiguration.resolvedArtifacts.collect {
+            [group: it.moduleVersion.id.group, artifact: it.moduleVersion.id.name, version: it.moduleVersion.id.version]
+        }.unique().sort { a, b -> (a.group + ':' + a.artifact) <=> (b.group + ':' + b.artifact) }
+        def output = layout.buildDirectory.file('reports/runtime-dependencies.json').get().asFile
+        output.parentFile.mkdirs()
+        output.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(artifacts))
+    }
+}

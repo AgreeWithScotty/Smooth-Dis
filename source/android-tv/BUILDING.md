@@ -2,7 +2,8 @@
 
 Maintainer releases verified November 28–29, 2026: Gradle 9.9.3, Android Gradle
 Plugin 9.5.3, Android SDK 37.2 and Build Tools 37.0.0. OkHttp 5.5.1 was verified
-November 29. The original Windows build used Temurin jdk-27.0.1.0.2+1, the newest
+November 30. Media3 1.11.1 was verified from Google Maven November 30. The original
+Windows build used Temurin jdk-27.0.1.0.2+1, the newest
 published Windows x64 artifact at verification; a later overall release lacked
 a Windows asset. These are recorded build versions, not a claim about future releases.
 

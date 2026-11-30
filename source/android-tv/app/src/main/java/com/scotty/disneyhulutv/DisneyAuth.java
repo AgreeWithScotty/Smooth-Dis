@@ -53,6 +53,7 @@ final class DisneyAuth {
         try{URI u=new URI(address);if(!"https".equals(u.getScheme())||u.getRawUserInfo()!=null||u.getRawFragment()!=null||(u.getPort()!=-1&&u.getPort()!=443))return false;
             if(configOnly)return CONFIG.equals(address)||("disney.api.edge.bamgrid.com".equals(u.getHost())&&u.getPath().matches("/explore/v1\\.10/(?:deeplink|(?:page|set|season)/[A-Za-z0-9_-]{1,200})"));
             if(u.getRawQuery()!=null)return false;
+            if("disney.playback.edge.bamgrid.com".equals(u.getHost()))return u.getPath().matches("/v7/playback/ctr-(?:high|regular)");
             if("disney.api.edge.bamgrid.com".equals(u.getHost()))return Set.of("/graph/v1/device/graphql","/v1/public/graphql","/token").contains(u.getPath());
             return "disney.connections.edge.bamgrid.com".equals(u.getHost())&&u.getPath().matches("/[a-f0-9]{6}/connection-pairing");
         }catch(Exception error){return false;}
@@ -68,7 +69,8 @@ final class DisneyAuth {
         try{
             op.add(c);c.setInstanceFollowRedirects(false);c.setConnectTimeout(15000);c.setReadTimeout(20000);
             c.setRequestProperty("User-Agent",userAgent());
-            c.setRequestProperty("Accept","application/json");c.setRequestProperty("Accept-Encoding","identity");
+            c.setRequestProperty("Accept",stage.equals("playback_media")?"application/vnd.media-service+json":"application/json");c.setRequestProperty("Accept-Encoding","identity");
+            if(stage.equals("playback_media"))c.setRequestProperty("X-DSS-Feature-Filtering","true");
             c.setRequestProperty("X-BAMSDK-Platform-Id","android-tv");c.setRequestProperty("X-BAMSDK-Platform","android/google/tv");
             c.setRequestProperty("X-BAMSDK-Client-Id",CLIENT);c.setRequestProperty("X-BAMSDK-Version","19.0.0");
             c.setRequestProperty("X-BAMSDK-Transaction-Id",attempt);
@@ -81,12 +83,13 @@ final class DisneyAuth {
             if(stage.equals("device_registration"))registrationRegion=c.getHeaderField("x-bamtech-region");
             if(status>=300&&status<400){log.event("redirect_rejected",stage,"failure",op,Diagnostics.obj("attempt_id",attempt,"http_status",status,"route",Diagnostics.route(address),"redirect",Diagnostics.route(c.getHeaderField("Location"))));throw new Failure(stage,"unexpected_redirect",status);}
             ByteArrayOutputStream output=new ByteArrayOutputStream();InputStream stream=status>=400?c.getErrorStream():c.getInputStream();
-            if(stream!=null)try(InputStream input=stream){byte[] buffer=new byte[8192];int read;while((read=input.read(buffer))!=-1){op.check();if(output.size()+read>2*1024*1024)throw new Failure(stage,"response_too_large",status);output.write(buffer,0,read);}}
+            int limit=stage.startsWith("catalog_")?8*1024*1024:2*1024*1024;
+            if(stream!=null)try(InputStream input=stream){byte[] buffer=new byte[8192];int read;while((read=input.read(buffer))!=-1){op.check();if(output.size()+read>limit)throw new Failure(stage,"response_too_large",status);output.write(buffer,0,read);}}
             String responseType=Optional.ofNullable(c.getContentType()).orElse("").split(";",2)[0];
             JSONObject data;
             try{data=new JSONObject(output.toString(StandardCharsets.UTF_8.name()));}
             catch(JSONException error){log.event("response_structure",stage,"failure",op,Diagnostics.obj("attempt_id",attempt,"http_status",status,"content_type",responseType,"bytes",output.size(),"json_object",false));throw new Failure(stage,"non_json_response",status);}
-            JSONArray errors=data.optJSONArray("errors");boolean apiFailure=(errors!=null&&errors.length()>0)||data.has("error");
+            JSONArray errors=data.optJSONArray("errors");boolean apiFailure=(errors!=null&&errors.length()>0)||(data.has("error")&&!data.isNull("error"))||data.optInt("status",0)>=400;
             JSONArray codes=new JSONArray(),summaries=new JSONArray();
             if(errors!=null)for(int i=0;i<Math.min(errors.length(),8);i++){
                 JSONObject error=errors.optJSONObject(i);if(error==null)continue;
@@ -118,7 +121,7 @@ final class DisneyAuth {
         }catch(Exception error){log.event("request_exception",stage,op.cancelled?"cancel":"failure",op,Diagnostics.obj("attempt_id",attempt,"http_status",status,"route",Diagnostics.route(address),"elapsed_ms",SystemClock.elapsedRealtime()-started,"exception",Diagnostics.exception(error)));throw error;}
         finally{op.remove(c);c.disconnect();}
     }
-    private static String safeCode(String code){
+    static String safeCode(String code){
         if(code==null||code.isEmpty())return "unspecified";
         if(code.matches("(?:idp\\.error\\.|account\\.|identity\\.|otp\\.|token\\.|device\\.|auth\\.|graphql\\.)[a-zA-Z.-]{1,90}")||Set.of("invalid_grant","invalid_token","unauthorized","forbidden","not-entitled","InvalidRequest","invalid-otp","invalid-passcode","bad-credentials","throttled","TOO_MANY_REQUESTS").contains(code))return code;
         return "unrecognized_server_code";
@@ -298,6 +301,7 @@ final class DisneyAuth {
         return confirmed;
     }
     CatalogBrowser.Page browse(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op)throws Exception{
+        if(!Set.of("page","set","season","deeplink").contains(target.kind()))throw new Failure("catalog_browse","non_network_reference",0);
         Profiles current=profiles(op);
         if(selectedId==null||!selectedId.equals(current.activeId()))throw new Failure("catalog_browse","profile_changed_choose_again",0);
         long expected=generation();String access=requiredText(store.read(),"accessToken","catalog_home");
@@ -314,7 +318,7 @@ final class DisneyAuth {
             resolved=new CatalogBrowser.Ref("page",pageId,0);
         }
         String name=switch(resolved.kind()){case "set"->"getSet";case "season"->"getSeason";default->"getPage";};
-        String query=resolved.kind().equals("page")?"?disableSmartFocus=true&limit=1&enhancedContainersLimit=20":"?limit="+CatalogBrowser.LIMIT+"&offset="+resolved.offset();
+        String query=resolved.kind().equals("page")?"?disableSmartFocus=true&limit=20&enhancedContainersLimit=20":"?limit="+CatalogBrowser.LIMIT+"&offset="+resolved.offset();
         String stage="catalog_"+resolved.kind();
         String url=exploreEndpoint(name,resolved.id(),op)+query;
         JSONObject data=request(url,null,"Bearer "+access,stage,op).getJSONObject("data");JSONObject page=data.optJSONObject(resolved.kind());
@@ -333,6 +337,55 @@ final class DisneyAuth {
         if(!"GET".equals(spec.getString("method"))||!configured.equals(spec.getString("href")))throw new Failure("configuration","unexpected_explore_endpoint",0);
         // v1.10 is the inspected maintained client's contract, not an invented app release.
         String url=template.replace("{version}","v1.10");return pageId==null?url:url.replace("{id}",pageId);
+    }
+    CatalogBrowser.Genres genres(String selectedId,Diagnostics.Operation op)throws Exception{
+        List<CatalogBrowser.Page> pages=new ArrayList<>();
+        pages.add(browse(selectedId,new CatalogBrowser.Ref("deeplink","movies",0),op));
+        pages.add(browse(selectedId,new CatalogBrowser.Ref("deeplink","series",0),op));
+        if(pages.stream().allMatch(p->p.genres().isEmpty())){
+            List<CatalogBrowser.Row> collections=new ArrayList<>();for(CatalogBrowser.Page p:pages)collections.addAll(p.rows());int loaded=0;
+            for(CatalogBrowser.Row row:collections){
+                if(row.target()!=null&&row.target().kind().equals("set")){pages.add(browse(selectedId,row.target(),op));if(++loaded==4)break;}
+            }
+        }
+        CatalogBrowser.Genres result=CatalogBrowser.genres(pages);op.check();
+        log.event("genres_populated","catalog_genres","success",op,Diagnostics.obj("genre_count",result.pages().size(),"source_pages",pages.size(),"from_provider_metadata",true));
+        if(result.pages().isEmpty())throw new Failure("catalog_genres","provider_returned_no_genre_metadata",0);
+        return result;
+    }
+    PlaybackPlan playback(String selectedId,CatalogBrowser.PlayRef selected,boolean secure,Diagnostics.Operation op)throws Exception{
+        Profiles current=profiles(op);if(selectedId==null||!selectedId.equals(current.activeId()))throw new Failure("playback_prepare","profile_changed_choose_again",0);
+        long expected=generation();String access=requiredText(store.read(),"accessToken","playback_prepare");
+        CatalogBrowser.PlayRef action=selected;
+        if(selected==null)throw new Failure("playback_prepare","missing_playback_action",0);
+        if(selected.deeplinkId()!=null&&!selected.deeplinkId().isEmpty()){
+            String id=selected.deeplinkId();if(id.startsWith("entity-"))id=id.substring(7);
+            if(!id.matches("[A-Za-z0-9_-]{1,200}"))throw new Failure("playback_prepare","invalid_deeplink_id",0);
+            String url=exploreEndpoint("getDeeplink",null,op)+"?refId="+id+"&refIdType=deeplinkId&action=playback";
+            JSONObject link=request(url,null,"Bearer "+access,"playback_deeplink",op).getJSONObject("data").getJSONObject("deeplink");
+            action=CatalogBrowser.playAction(link);
+        }
+        if(action==null||action.resourceId()==null||action.resourceId().isEmpty())throw new Failure("playback_prepare","missing_resource_id",0);
+        JSONObject spec=configuration(op).getJSONObject("services").getJSONObject("media").getJSONObject("client").getJSONObject("endpoints").getJSONObject("mediaPayload");
+        String template="https://disney.playback.edge.bamgrid.com/v7/playback/{scenario}";
+        if(!template.equals(spec.getString("href"))||!"POST".equals(spec.getString("method")))throw new Failure("playback_prepare","unexpected_media_endpoint",0);
+        JSONObject attributes=Diagnostics.obj("codecs",Diagnostics.obj("video",new JSONArray(List.of("h264")),"supportsMultiCodecMaster",false),"protocol","HTTPS","frameRates",new JSONArray(List.of(60)),"assetInsertionStrategy","SGAI","playbackInitializationContext","ONLINE");
+        if(!secure)attributes.put("resolution",Diagnostics.obj("max",new JSONArray(List.of("1280x720"))));
+        JSONObject payload=Diagnostics.obj("playbackId",action.resourceId(),"playback",Diagnostics.obj("attributes",attributes));
+        JSONObject data=request(template.replace("{scenario}",secure?"ctr-high":"ctr-regular"),payload,access,"playback_media",op);
+        JSONObject streamShape=data.optJSONObject("stream");JSONArray sourceShape=streamShape==null?null:streamShape.optJSONArray("sources");
+        log.event("playback_response_structure","playback_media","success",op,Diagnostics.obj("stream_object",streamShape!=null,"sources_array",sourceShape!=null,"source_count",sourceShape==null?0:sourceShape.length(),"authorization_format","raw_access_token","raw_payload_omitted",true));
+        JSONObject stream=data.getJSONObject("stream");JSONArray sources=stream.getJSONArray("sources");
+        JSONObject first=sources.getJSONObject(0),source=first.getJSONObject(action.linear()?"slide":"complete");String manifest=requiredText(source,"url","playback_media");
+        if(!PlaybackPlan.https(manifest))throw new Failure("playback_media","invalid_manifest_url",0);
+        String licenseName=action.linear()?"widevineLinearLicense":"widevineLicense";
+        JSONObject license=configuration(op).getJSONObject("services").getJSONObject("drm").getJSONObject("client").getJSONObject("endpoints").getJSONObject(licenseName);
+        String licenseUrl="https://disney.playback.edge.bamgrid.com/widevine/v1/"+(action.linear()?"channel/":"")+"obtain-license";
+        if(!licenseUrl.equals(license.getString("href"))||!"POST".equals(license.getString("method")))throw new Failure("playback_prepare","unexpected_license_endpoint",0);
+        JSONObject head=data.optJSONObject("playhead");long position=0;
+        if(!action.linear()&&head!=null&&"PlayheadFound".equals(head.optString("status"))){double seconds=head.optDouble("position",0);if(Double.isFinite(seconds)&&seconds>0&&seconds<604800)position=(long)(seconds*1000);}
+        check(expected,op);log.event("playback_plan_ready","playback_prepare","success",op,Diagnostics.obj("source_count",sources.length(),"selected_source_index",0,"linear",action.linear(),"secure_device",secure,"resume_available",position>0,"stream_structure",source.has("url"),"urls_and_credentials_omitted",true));
+        return new PlaybackPlan(manifest,licenseUrl,access,position,op.id);
     }
     void signOut(Diagnostics.Operation op)throws Exception{op.check();invalidate();store.clear();log.event("local_session_removed","sign_out","success",op,Diagnostics.obj("remote_sessions_revoked",false));}
 }

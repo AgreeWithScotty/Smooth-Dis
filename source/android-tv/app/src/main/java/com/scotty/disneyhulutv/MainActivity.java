@@ -19,8 +19,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Map;
+import java.util.HashMap;
 
-/** Deliberately plain login milestone. The user is designing the final app UI. */
+/** Native TV browsing and playback; the user is designing the final visual UI. */
 public final class MainActivity extends Activity {
     private Diagnostics log;
     private SessionStore store;
@@ -43,10 +45,14 @@ public final class MainActivity extends Activity {
     private CatalogBrowser.Page browserPage;
     private record BrowserPosition(CatalogBrowser.Page page,int focus,int scroll){}
     private final Deque<BrowserPosition> browserHistory=new ArrayDeque<>();
+    private final Map<String,CatalogBrowser.Page> genrePages=new HashMap<>();
+    private PlaybackController playbackController;
+    private BrowserPosition playbackReturn;
     @Override public void onCreate(Bundle state){
         super.onCreate(state);getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         if(android.os.Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::handleBack);
         log=new Diagnostics(this);store=new SessionStore(this);auth=new DisneyAuth(log,store);
+        executor.execute(()->PlaybackController.recordEnvironment(log));
         showForm();
         if(store.exists())run("session_restore",op->auth.restore(op),this::enterAccount);
         else prepare();
@@ -138,7 +144,7 @@ public final class MainActivity extends Activity {
     private <T> void run(String kind,Job<T> task,Done<T> done){
         if(busy)return;Diagnostics.Operation op=new Diagnostics.Operation(kind);active=op;setBusy(true);
         if(accountHeading!=null&&kind.equals("session_restore"))accountHeading.setText("Checking saved sign-in…");
-        status.setText(switch(kind){case "request_code"->"Requesting a sign-in code…";case "verify_login"->"Verifying with Disney…";case "session_restore"->"Checking saved sign-in with Disney…";default->"Connecting to Disney…";});
+        status.setText(switch(kind){case "request_code"->"Requesting a sign-in code…";case "verify_login"->"Verifying with Disney…";case "session_restore"->"Checking saved sign-in with Disney…";case "catalog_genres"->"Loading genres…";case "playback_prepare"->"Starting playback…";case "catalog_home","catalog_browse"->"Loading titles…";default->"Connecting to Disney…";});
         log.event("operation_started",kind,"started",op,Diagnostics.obj());
         executor.execute(()->{
             try{T value=task.call(op);op.check();op.finish(log,"success",Diagnostics.obj("account_verified",auth.verified()));
@@ -160,6 +166,8 @@ public final class MainActivity extends Activity {
             if(f.reason.equals("profile_pin_required"))return "Enter this profile's four-digit PIN on the TV.";
             if(f.reason.equals("junior_exit_required"))return "This Junior Mode profile requires Disney's exit challenge. Switching away is not available in this build.";
             if(f.reason.equals("profile_changed_choose_again"))return "The active profile changed. Choose a profile again before loading titles.";
+            if(f.reason.equals("widevine_not_supported"))return "This device does not provide Widevine playback support.";
+            if(f.stage.startsWith("playback"))return "Playback could not start at "+f.stage.replace('_',' ')+" (HTTP "+f.status+"). Save the diagnostic report for details.";
             if(f.stage.startsWith("profile")||f.stage.startsWith("catalog"))return "Disney could not complete "+f.stage.replace('_',' ')+". Retry or save the diagnostic report.";
             if(f.stage.equals("verify_code"))return "Disney could not verify that code. Try again or request another code. The diagnostic report has the details.";
             if(f.stage.equals("session_refresh")||f.stage.equals("session_verify"))return "Saved sign-in could not be verified. Retry, or cancel to sign in again. The diagnostic report has the details.";
@@ -236,6 +244,7 @@ public final class MainActivity extends Activity {
         accountHeading=text(selected==null?"Choose a profile":selected.name(),23);panel.addView(accountHeading);
         status=text("Profile confirmed by Disney. Load its home collections and titles.",16);panel.addView(status);
         primary=button("Load home titles",()->loadHome(profiles.activeId()));panel.addView(primary);
+        panel.addView(button("Genres",this::loadGenres));
         panel.addView(button("Choose another profile",this::loadProfiles));
         panel.addView(button("Account",()->showAccount(currentAccount)));
         cancel=button("Cancel current operation",this::cancelContentOperation);panel.addView(cancel);
@@ -244,11 +253,20 @@ public final class MainActivity extends Activity {
     private void loadHome(String profileId){
         run("catalog_home",op->auth.browse(profileId,new CatalogBrowser.Ref("deeplink","home",0),op),page->{clearBrowser();showBrowser(page,-1,0);});
     }
-    private void clearBrowser(){browserPage=null;browserHistory.clear();}
+    private void clearBrowser(){browserPage=null;browserHistory.clear();genrePages.clear();}
+    private void loadGenres(){
+        if(busy||currentProfiles==null)return;String profileId=currentProfiles.activeId();
+        run("catalog_genres",op->auth.genres(profileId,op),genres->{clearBrowser();genrePages.putAll(genres.pages());showBrowser(genres.menu(),-1,0);});
+    }
     private void openCatalog(CatalogBrowser.Ref target,int focus){
         if(busy||currentProfiles==null)return;
         String profileId=currentProfiles.activeId();
         BrowserPosition previous=new BrowserPosition(browserPage,focus,rootScroll.getScrollY());
+        if(target.kind().equals("genre")){
+            CatalogBrowser.Page page=genrePages.get(target.id());
+            if(page==null){status.setText("Reload Genres to browse this category.");return;}
+            if(previous.page()!=null){if(browserHistory.size()>=12)browserHistory.removeFirst();browserHistory.addLast(previous);}showBrowser(page,-1,0);return;
+        }
         run("catalog_browse",op->auth.browse(profileId,target,op),page->{
             if(previous.page()!=null){if(browserHistory.size()>=12)browserHistory.removeFirst();browserHistory.addLast(previous);}
             showBrowser(page,-1,0);
@@ -257,27 +275,32 @@ public final class MainActivity extends Activity {
     private void showBrowser(CatalogBrowser.Page page,int restoreFocus,int restoreScroll){
         browserPage=page;postLoginScreen=true;root();otherDevice=null;resend=null;restoreRetry=null;cancel=null;reports=null;
         accountHeading=text(page.title(),23);panel.addView(accountHeading);
-        status=text("Select a collection, title or season. Playback is not implemented.",15);panel.addView(status);
+        status=text("Choose a title to play, or browse a collection or season.",15);panel.addView(status);
+        Button play=null;
+        if(page.play()!=null){play=button("Play",()->startPlayback(page.play(),-1));panel.addView(play);}
         TextView details=null;
         if(!page.description().isEmpty()){details=text(page.description(),16);details.setSaveEnabled(false);details.setFocusable(true);panel.addView(details);}
         List<Button> choices=new ArrayList<>();
         for(int i=0;i<page.rows().size();i++){
             CatalogBrowser.Row row=page.rows().get(i);final int index=i;
             if(row.target()!=null){Button choice=button(row.label(),()->openCatalog(row.target(),index));panel.addView(choice);choices.add(choice);}
+            else if(row.play()!=null){Button choice=button("Play · "+row.label(),()->startPlayback(row.play(),index));panel.addView(choice);choices.add(choice);}
             else{panel.addView(text(row.label()+" — details action unavailable",17));choices.add(null);}
+            if(row.target()!=null&&row.play()!=null)panel.addView(button("Play · "+row.label(),()->startPlayback(row.play(),index)));
             if(!row.description().isEmpty())panel.addView(text(row.description(),14));
         }
-        if(page.rows().isEmpty())panel.addView(text("No collections or episodes were returned on this page.",15));
+        if(page.rows().isEmpty()&&page.play()==null&&page.description().isEmpty())panel.addView(text("No titles were returned on this page.",15));
         if(page.structure().optInt("bounded_rows_or_depth")>0)panel.addView(text("This response is larger than the current display limit; some rows were omitted.",15));
         if(!page.pagination().isEmpty())panel.addView(text(page.pagination(),15));
         if(page.next()!=null){final int index=choices.size();Button next=button("Next page",()->openCatalog(page.next(),index));panel.addView(next);choices.add(next);}
         Button back=button("Back",this::backFromBrowser);panel.addView(back);
+        panel.addView(button("Genres",this::loadGenres));
         panel.addView(button("Choose profile",this::loadProfiles));
         cancel=button("Cancel current operation",this::cancelContentOperation);panel.addView(cancel);
         reports=button("Diagnostic report",this::showReport);panel.addView(reports);
-        primary=back;for(Button candidate:choices)if(candidate!=null){primary=candidate;break;}
+        primary=back;for(Button candidate:choices)if(candidate!=null){primary=candidate;break;}if(play!=null)primary=play;
         View focus=restoreFocus>=0&&restoreFocus<choices.size()?choices.get(restoreFocus):null;
-        if(focus==null)focus=page.rows().isEmpty()&&details!=null?details:primary;
+        if(focus==null)focus=play==null&&page.rows().isEmpty()&&details!=null?details:primary;
         final View target=focus;final ScrollView scroll=rootScroll;
         target.requestFocus();
         if(restoreFocus>=0)scroll.post(()->{if(rootScroll==scroll){target.requestFocus();scroll.scrollTo(0,restoreScroll);}});
@@ -288,12 +311,36 @@ public final class MainActivity extends Activity {
         if(!browserHistory.isEmpty()){BrowserPosition previous=browserHistory.removeLast();showBrowser(previous.page(),previous.focus(),previous.scroll());}
         else if(currentProfiles!=null)showProfileHome(currentProfiles);else showAccount(currentAccount);
     }
+    private void startPlayback(CatalogBrowser.PlayRef selected,int focus){
+        if(busy||currentProfiles==null)return;
+        String profileId=currentProfiles.activeId();BrowserPosition saved=new BrowserPosition(browserPage,focus,rootScroll.getScrollY());
+        run("playback_prepare",op->auth.playback(profileId,selected,PlaybackController.secureDevice(log,op),op),plan->{
+            try{
+                playbackReturn=saved;
+                playbackController=new PlaybackController(this,plan,log,()->stopPlayback("user_back",true),this::showReport,()->{
+                    stopPlayback("user_retry",true);startPlayback(selected,focus);
+                });
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);setContentView(playbackController.view);
+                PlaybackController opened=playbackController;opened.view.post(()->{if(playbackController==opened)opened.focusControls();});
+            }catch(Exception error){
+                log.event("player_initialization_failure","player","failure",null,Diagnostics.exception(error));
+                stopPlayback("initialization_failure",true);status.setText("The player could not start. Save the diagnostic report for details.");
+            }
+        });
+    }
+    private void stopPlayback(String reason,boolean restore){
+        PlaybackController current=playbackController;playbackController=null;
+        if(current!=null)current.release(reason);getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        BrowserPosition previous=playbackReturn;playbackReturn=null;
+        if(restore&&!destroyed&&previous!=null&&previous.page()!=null)showBrowser(previous.page(),previous.focus(),previous.scroll());
+    }
     private void cancelContentOperation(){
         if(active==null){status.setText("No operation is running.");return;}
         Diagnostics.Operation stopped=active;stopped.cancel();stopped.finish(log,"cancel",Diagnostics.obj("user_requested",true));active=null;setBusy(false);
         status.setText("Operation canceled. Retry when ready.");
     }
     private void handleBack(){
+        if(playbackController!=null){stopPlayback("user_back",true);return;}
         if(postLoginScreen){if(busy)cancelContentOperation();else if(browserPage!=null)backFromBrowser();else if(currentProfiles!=null)showAccount(currentAccount);else finish();}
         else if(busy||activationCode!=null)cancelAttempt();else finish();
     }
@@ -321,5 +368,6 @@ public final class MainActivity extends Activity {
             log.event("report_export","diagnostics","success",null,Diagnostics.obj("chooser_opened",true,"delivery_confirmed",false));
         }catch(Exception error){log.event("report_export","diagnostics","failure",null,Diagnostics.exception(error));new AlertDialog.Builder(this).setMessage("Android could not open the report sharing chooser. The report remains available in this app.").setPositiveButton("OK",null).show();}
     }
-    @Override protected void onDestroy(){destroyed=true;if(active!=null){active.cancel();active.finish(log,"cancel",Diagnostics.obj("activity_destroyed",true));}clearActivationDisplay();auth.invalidate();if(email!=null)email.setText("");if(code!=null)code.setText("");pendingEmail=null;executor.shutdownNow();super.onDestroy();}
+    @Override protected void onStop(){if(playbackController!=null)stopPlayback("background",true);super.onStop();}
+    @Override protected void onDestroy(){destroyed=true;stopPlayback("activity_destroyed",false);if(active!=null){active.cancel();active.finish(log,"cancel",Diagnostics.obj("activity_destroyed",true));}clearActivationDisplay();auth.invalidate();if(email!=null)email.setText("");if(code!=null)code.setText("");pendingEmail=null;executor.shutdownNow();super.onDestroy();}
 }

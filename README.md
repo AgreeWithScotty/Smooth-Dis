@@ -1,21 +1,21 @@
 # Smooth Disney+
 
-## Full-width circular genre artwork
+## Requested genre-menu removals
 
-Version **0.6.11-blended-genre-art-private** extends sharp genre artwork to both sides
-of the circle. There is no side fade; only top and bottom blend into a soft
-fill made from the same image. Lettering stays readable without an inner card
-boundary. The arc, selectors, left-hand cards and scrolling are unchanged.
+Version **0.6.12-genre-menu-private** removes Audio Description, Sports, Stories
+Matter, Genres, Music Videos and Shorts from the genre menu. Remaining provider
+entries keep their order, artwork and browse actions. The arc, artwork rendering,
+scrolling, sign-in and player are unchanged.
 
-- [Signed APK](packages/android-tv/0.6.11/Disney-Hulu-Login-Private-0.6.11.apk)
+- [Signed APK](packages/android-tv/0.6.12/Disney-Hulu-Login-Private-0.6.12.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Arc layout lock](source/android-tv/design/ARC_LAYOUT_LOCK.json)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-Actual native screenshots were visually reviewed. Full-width geometry, smooth
-image edges, unchanged selector/Hulu pixels, scrolling and Back passed. Player
-source is unchanged; earlier licensed playback is recorded separately.
+The actual account menu had 17 remaining entries, all checked forward/backward.
+Retained catalog navigation, Back and original arc pixels passed. Prior licensed
+playback is recorded separately; no stream was retested for this menu-only change.
 Main/testing development upload only; no release promotion.
 
 ## Branches

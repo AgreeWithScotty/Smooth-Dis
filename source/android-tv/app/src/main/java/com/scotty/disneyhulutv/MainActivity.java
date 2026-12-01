@@ -294,6 +294,19 @@ public final class MainActivity extends Activity {
         run("catalog_home",op->auth.browse(profileId,new CatalogBrowser.Ref("deeplink","home",0),op),page->{clearBrowser();showBrowser(page,-1,0);});
     }
     private void clearBrowser(){browserPage=null;selectedSeasonId=null;browserHistory.clear();genrePages.clear();}
+    private CatalogBrowser.Page visibleGenreMenu(CatalogBrowser.Page page){
+        if(!java.util.Set.of("categories","genres").contains(page.info().kind()))return page;
+        Diagnostics.Operation op=new Diagnostics.Operation("genre_menu_filter");
+        java.util.Set<String> hidden=java.util.Set.of("audio description","sports","stories matter","genres","music videos","shorts");
+        List<CatalogBrowser.Row> visible=new ArrayList<>();List<String> removed=new ArrayList<>(),input=new ArrayList<>(),labels=new ArrayList<>();
+        for(CatalogBrowser.Row row:page.rows()){
+            input.add(row.label());String name=row.label().replace('\u00a0',' ').trim().replaceAll("\\s+"," ").toLowerCase(java.util.Locale.ROOT);
+            if(hidden.contains(name))removed.add(row.label());else{visible.add(row);labels.add(row.label());}
+        }
+        org.json.JSONObject details=Diagnostics.obj("input_count",page.rows().size(),"visible_count",visible.size(),"removed_count",removed.size(),"input_labels",new org.json.JSONArray(input),"visible_labels",new org.json.JSONArray(labels),"removed_labels",new org.json.JSONArray(removed),"provider_order_and_actions_preserved",true);
+        log.event("genre_menu_filtered","genre_menu_filter","success",op,details);op.finish(log,"success",details);
+        return new CatalogBrowser.Page(page.title(),page.description(),List.copyOf(visible),page.next(),page.pagination(),page.structure(),page.play(),page.genres(),page.info(),page.trailer(),page.save());
+    }
     private void loadGenres(){
         if(busy)return;if(currentProfiles==null){List<CatalogBrowser.Row> rows=new ArrayList<>();for(String label:List.of("Featured","Seasonal","Stories Matter","Animation","Action/Adventure","Comedy"))rows.add(new CatalogBrowser.Row(label,"",null));clearBrowser();showBrowser(new CatalogBrowser.Page("Disney+","",List.copyOf(rows),null,"",Diagnostics.obj("sign_in_required",true),null,Map.of(),UiData.Info.EMPTY.withKind("categories"),null),1,0);return;}
         if(menus==null)loadMenus("__genres");else{clearBrowser();showBrowser(menus.categories(),0,0);}
@@ -315,6 +328,7 @@ public final class MainActivity extends Activity {
         });
     }
     private void showBrowser(CatalogBrowser.Page page,int restoreFocus,int restoreScroll){
+        page=visibleGenreMenu(page);
         browserPage=page;postLoginScreen=true;
         String kind=page.info().kind();TvUi.Actions actions=sceneActions();TvUi.Stage stage;
         if(kind.equals("hulu_studios"))stage=ui.studios(page,Math.max(0,restoreFocus),actions);

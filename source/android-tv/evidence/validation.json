@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-01T23:41:13.234692+00:00",
-  "release": "0.6.11-blended-genre-art-private",
-  "version_code": 19,
+  "verified_utc": "2026-12-01T23:53:41.344398+00:00",
+  "release": "0.6.12-genre-menu-private",
+  "version_code": 20,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.6.11.apk",
-    "bytes": 5870162,
-    "sha256": "996f534f7c18819bafb5e113396987bc535c60af2aa74a50ba7af9b7bb74a7cf",
+    "file": "Disney-Hulu-Login-Private-0.6.12.apk",
+    "bytes": 5870778,
+    "sha256": "5f4bfde10ba76768c7bdbbf5deefa408e245d08773bc15ff5511d3653dae6c96",
     "signature_verified": true,
     "debuggable": false
   },
@@ -45,7 +45,8 @@
   "studio_arc_logo_alignment_verified": false,
   "loading_text_removed_verified": false,
   "whole_genre_art_verified": false,
-  "blended_genre_art_verified": true,
+  "blended_genre_art_verified": false,
+  "genre_menu_filter_verified": true,
   "public_menu_and_category_ui_verified": true,
   "provider_playback_verified": false,
   "lint": {
@@ -60,130 +61,89 @@
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "372abe00-7e25-4e5f-aa5a-4ff68c308011",
-    "time_utc": "2026-12-01T23:38:48.428893+00:00",
-    "release": "0.6.11-blended-genre-art-private",
-    "apk_sha256": "996f534f7c18819bafb5e113396987bc535c60af2aa74a50ba7af9b7bb74a7cf",
-    "scope_kind": "blended_genre_art",
-    "scope": "Real sharp genre artwork reaching both circle sides, no side blending, soft top/bottom transitions measured in native screenshots, unchanged selectors/Hulu, card fitting, scrolling and Back. No playback test; player source unchanged.",
+    "operation_id": "56114bea-8508-4773-ae05-d0b64421c824",
+    "time_utc": "2026-12-01T23:51:10.159400+00:00",
+    "release": "0.6.12-genre-menu-private",
+    "apk_sha256": "5f4bfde10ba76768c7bdbbf5deefa408e245d08773bc15ff5511d3653dae6c96",
+    "scope_kind": "genre_menu_filter",
+    "scope": "Real authenticated provider genre list, six requested exclusions, full forward order and finite end, reverse, retained catalog action and Back, exact visible arc pixels. Signed-out placeholder shares the source filter but was not separately exercised. No playback retest.",
     "checks": {
-      "whole_hulu_abc_screen_pixel_identical": true,
-      "genre_arc_and_all_selector_pixels_identical": true,
-      "card_scroll_and_genre_back_focus_preserved": true,
-      "top_and_bottom_transitions_have_no_sharp_seam": true,
-      "artwork_reaches_circle_sides_without_side_feather": true,
-      "circle_artwork_fills_previous_matte": true,
-      "all_observed_card_bitmaps_inside_view": true,
-      "original_image_aspects_retained": true,
+      "original_visible_arc_pixels_identical": true,
+      "finite_forward_and_reverse_navigation": true,
+      "retained_genre_opens_actual_catalog": true,
+      "back_restores_retained_genre": true,
+      "all_six_requested_labels_absent": true,
+      "remaining_provider_order_preserved": true,
+      "filtered_count_matches_all_visible_entries": true,
       "no_new_loading_text": true,
       "no_uncaught_exception": true
     },
     "logging_failure": false,
     "playback_verified": false,
-    "captures": [
-      "hulu-unchanged",
-      "genre-blended-art-0",
-      "genre-blended-art-1",
-      "genre-blended-art-3",
-      "genre-blended-art-5",
-      "genre-cards-whole-art",
-      "genre-cards-after-scrolling"
-    ],
-    "genre_labels_checked": [
+    "observed_genres": [
       "Featured",
       "Seasonal",
-      "Stories Matter",
       "Animation",
       "Action/Adventure",
-      "Comedy"
-    ],
-    "native_edge_transition_mean_rgb_deltas": [
-      2.8211805555555554,
-      0.8342013888888888
+      "Comedy",
+      "Crime",
+      "Documentary",
+      "Drama",
+      "Family",
+      "Horror",
+      "IMAX Enhanced",
+      "Kids",
+      "Music",
+      "Romance",
+      "Romantic Comedies",
+      "Science Fiction",
+      "Thrillers"
     ],
     "account_login_verified": true,
     "authenticated_catalog_verified": true,
     "collection_navigation_verified": true,
     "genre_ui_verified": true,
-    "app_run_id": "d33ca90c-7894-4f83-869c-b6e5e29e70a5",
+    "original_count": 23,
+    "visible_count": 17,
+    "removed_labels": [
+      "Stories Matter",
+      "Genres",
+      "Audio Description",
+      "Music Videos",
+      "Shorts",
+      "Sports"
+    ],
+    "app_run_id": "c9a902a7-1c20-4d3d-96eb-8d9d15c045bd",
     "complete_report_transfer": {
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 12805511,
+      "bytes": 14035886,
       "declared_bytes_match": true,
-      "valid_json_lines": 23556,
-      "release": "0.6.11-blended-genre-art-private",
+      "valid_json_lines": 25685,
+      "release": "0.6.12-genre-menu-private",
       "read_permission_granted": true,
-      "sha256": "dc53e220751e9f7a6a1c35d62c024188947541f11334ad7516a4e9c699be1519"
+      "sha256": "01b12f02cad8cc402aa6369726cb4d25eea1d77ae0750c6fc0305d1843b34bb7"
     },
     "complete_report_file": {
-      "file": "complete-report-blended-genre-art.jsonl",
-      "bytes": 12805511,
-      "sha256": "dc53e220751e9f7a6a1c35d62c024188947541f11334ad7516a4e9c699be1519"
+      "file": "complete-report-genre-menu-filter.jsonl",
+      "bytes": 14035886,
+      "sha256": "01b12f02cad8cc402aa6369726cb4d25eea1d77ae0750c6fc0305d1843b34bb7"
     },
-    "genre_circle_draws": 7,
-    "card_draws": 10,
-    "genre_source_sizes": [
-      [
-        1200,
-        675
-      ],
-      [
-        1200,
-        900
-      ]
-    ],
-    "card_source_sizes": [
-      [
-        320,
-        180
-      ],
-      [
-        320,
-        451
-      ]
-    ],
     "outcome": "success",
-    "visual_review_verified": true,
-    "visual_review": {
-      "method": "Actual emulator screenshot review",
-      "images": [
-        {
-          "file": "genre-blended-art-0.png",
-          "sha256": "d81643cc8d2e647c15bc71f5acbea2941456d35e42bdb2815f0fad4fff0f3a9f"
-        },
-        {
-          "file": "genre-blended-art-1.png",
-          "sha256": "3be9f96154657242ca08b284068409596b7cc5a6d5906679adb9fe516badd7a5"
-        },
-        {
-          "file": "genre-blended-art-3.png",
-          "sha256": "6fb685964d622673d03201eb9bd086bb1f1b00291627823f9859e9c3b33cb133"
-        },
-        {
-          "file": "genre-blended-art-5.png",
-          "sha256": "b41e6c792f92b84e4b74573f9167c41946b0c471cea8000bae09cf8a3fc85e2b"
-        }
-      ],
-      "sharp_art_reaches_sides": true,
-      "no_side_fade": true,
-      "featured_and_seasonal_embedded_lettering_readable": true,
-      "top_bottom_transition_only": true
-    },
-    "circular_art_source_verification": {
-      "only_genre_circle_composite_and_diagnostics_changed": true,
-      "left_cards_main_activity_tv_ui_and_arc_lock_byte_identical": true,
-      "image_spans_circle_width_and_has_no_side_blending": true,
-      "all_six_protected_sections_unchanged": true,
-      "provider_auth_player_and_dependencies_unchanged": true
+    "genre_filter_source_verification": {
+      "only_menu_row_filter_and_diagnostics_changed": true,
+      "provider_order_row_objects_art_and_actions_preserved": true,
+      "all_six_arc_sections_artwork_and_lock_unchanged": true,
+      "non_genre_pages_and_player_source_unchanged": true,
+      "six_exclusions_verified_against_real_provider_menu": true
     },
     "runtime_source_changes": [
-      "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
+      "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Real sharp genre artwork reaching both circle sides, no side blending, soft top/bottom transitions measured in native screenshots, unchanged selectors/Hulu, card fitting, scrolling and Back. No playback test; player source unchanged.",
+  "verification_scope": "Real authenticated provider genre list, six requested exclusions, full forward order and finite end, reverse, retained catalog action and Back, exact visible arc pixels. Signed-out placeholder shares the source filter but was not separately exercised. No playback retest.",
   "ui_only_update": true,
   "hulu_studios_update": false,
   "prior_real_playback_verification": {

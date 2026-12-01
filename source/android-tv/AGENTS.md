@@ -41,6 +41,11 @@
   mark inside its existing arc slot over the unchanged red underline. Keep its
   bitmap scale and every source pixel. The single studio-mark fitting lock update
   covers that drawing correction; the line, slot geometry and scrolling stay fixed.
+- Hide these exact genre-menu labels, ignoring case and repeated whitespace:
+  Audio Description, Sports, Stories Matter, Genres, Music Videos and Shorts.
+  Filter only category/genre menu rows, including signed-out placeholders and
+  restored menus. Keep all remaining provider order, artwork and browse actions.
+  Preserve the Genres navigation button and playback audio/subtitle controls.
 - Latest circle-art correction supersedes the inscribed rectangular image:
   extend sharp genre artwork to the circle's left/right edges with no side fade;
   blend only the top and bottom into a soft fill from the same provider image.

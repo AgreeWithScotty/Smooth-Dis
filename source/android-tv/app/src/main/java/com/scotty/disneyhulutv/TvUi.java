@@ -55,13 +55,16 @@ final class TvUi {
     private record CurveSlot(int index,int x,int y,int width,float rotation,float distance){}
     private record GenreArc(List<CurveSlot> slots,float textSize,float length){}
     private GenreArc genreArc(List<CatalogBrowser.Row> rows,int selected){
+        return guideArc(rows,selected,false);
+    }
+    private GenreArc guideArc(List<CatalogBrowser.Row> rows,int selected,boolean studioLogos){
         PathMeasure guide=new PathMeasure(genreGuide(),false);float length=guide.getLength();
         Paint measuring=new Paint(Paint.ANTI_ALIAS_FLAG);measuring.setTypeface(Typeface.create("serif",Typeface.NORMAL));
         for(int count=Math.min(6,rows.size());count>=1;count--){
             int start=rows.size()<=count?0:Math.max(0,Math.min(selected-2,rows.size()-count));
             for(int font=17;font>=14;font--){
                 measuring.setTextSize(font);float[] widths=new float[count];float sum=0;
-                for(int i=0;i<count;i++){String caption=genreCaption(rows.get(start+i).label());widths[i]=Math.max(46,Math.min(150,(float)Math.ceil(measuring.measureText(caption))+12));sum+=widths[i];}
+                for(int i=0;i<count;i++){String caption=genreCaption(rows.get(start+i).label());widths[i]=studioLogos?76:Math.max(46,Math.min(150,(float)Math.ceil(measuring.measureText(caption))+12));sum+=widths[i];}
                 if(sum+8*(count-1)+24>length)continue;
                 float gap=count==1?0:(length-24-sum)/(count-1),cursor=count==1?(length-widths[0])/2:12;
                 List<CurveSlot> slots=new ArrayList<>();
@@ -78,28 +81,34 @@ final class TvUi {
     }
     private static String genreCaption(String label){return label.equalsIgnoreCase("Action/Adventure")?"Action":label;}
     Stage arc(String heading,List<CatalogBrowser.Row> rows,int selected,boolean main,Actions actions){
+        return arc(heading,rows,selected,main,false,actions);
+    }
+    Stage studios(CatalogBrowser.Page page,int selected,Actions actions){return arc(page.title(),page.rows(),selected,true,true,actions);}
+    private Stage arc(String heading,List<CatalogBrowser.Row> rows,int selected,boolean main,boolean providerStudios,Actions actions){
         Stage s=new Stage();header(s,heading,actions,main);s.selected=Math.max(0,Math.min(selected,Math.max(0,rows.size()-1)));
         ImageView hero=image(s,310,64,340,340,true,"",main);
-        TextView counter=text("",13,false);counter.setTextColor(GRAY);counter.setGravity(Gravity.CENTER);s.put(counter,315,466,330,25);
+        TextView counter=text("",13,false);counter.setTextColor(GRAY);counter.setGravity(Gravity.CENTER);s.put(counter,315,providerStudios?470:466,330,providerStudios?17:25);
         TextView enter=s.button("Browse",414,456,132,32,false,()->{if(!rows.isEmpty())actions.open(rows.get(s.selected),s.selected);});enter.setVisibility(View.GONE);
         List<View> labels=new ArrayList<>();
         Runnable[] bind=new Runnable[1];
         bind[0]=()->{
             for(View label:labels){s.canvas.removeView(label);s.controls.remove(label);}labels.clear();s.rowViews.clear();
-            GenreArc curve=main?null:genreArc(rows,s.selected);int size=main?Math.min(6,rows.size()):curve.slots().size(),start=rows.size()<=6?0:Math.max(0,Math.min(s.selected-2,rows.size()-6));
+            boolean measured=!main||providerStudios;GenreArc curve=measured?(providerStudios?guideArc(rows,s.selected,true):genreArc(rows,s.selected)):null;int size=measured?curve.slots().size():Math.min(6,rows.size()),start=rows.size()<=6?0:Math.max(0,Math.min(s.selected-2,rows.size()-6));
             for(int slot=0;slot<size;slot++){
-                CurveSlot placement=main?null:curve.slots().get(slot);int index=main?start+slot:placement.index();CatalogBrowser.Row row=rows.get(index);float degrees=size==1?0:(slot-(size-1)/2f)*22;double angle=Math.toRadians(degrees);
-                int x=main?(int)(480+220*Math.sin(angle))-65:placement.x(),y=main?(int)(236+190*Math.cos(angle))-23:placement.y();
+                CurveSlot placement=measured?curve.slots().get(slot):null;int index=measured?placement.index():start+slot;CatalogBrowser.Row row=rows.get(index);float degrees=size==1?0:(slot-(size-1)/2f)*22;double angle=Math.toRadians(degrees);
+                int x=measured?placement.x():(int)(480+220*Math.sin(angle))-65,y=measured?placement.y():(int)(236+190*Math.cos(angle))-23;
                 String caption=main?row.label():genreCaption(row.label());
-                TextView label=s.button(caption,x,y,main?130:placement.width(),46,false,()->actions.open(row,index));label.setRotation(main?-degrees*.65f:placement.rotation());label.setTextSize(TypedValue.COMPLEX_UNIT_PX,main?21:curve.textSize());label.setTypeface(Typeface.create(main?"sans-serif-condensed":"serif",main?Typeface.BOLD:Typeface.NORMAL));label.setBackgroundColor(Color.TRANSPARENT);label.setSelected(index==s.selected);
+                TextView label=s.button(caption,x,y,measured?placement.width():130,46,false,()->actions.open(row,index));label.setRotation(measured?placement.rotation():-degrees*.65f);label.setTextSize(TypedValue.COMPLEX_UNIT_PX,main?21:curve.textSize());label.setTypeface(Typeface.create(main?"sans-serif-condensed":"serif",main?Typeface.BOLD:Typeface.NORMAL));label.setBackgroundColor(Color.TRANSPARENT);label.setSelected(index==s.selected);
                 label.setContentDescription(row.label());label.setMaxLines(1);label.setAutoSizeTextTypeUniformWithConfiguration(12,main?21:(int)curve.textSize(),1,TypedValue.COMPLEX_UNIT_PX);label.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                if(main&&brandRect(row.label())!=null){label.setContentDescription(row.label());label.setText("");label.setRotation(0);label.setBackground(new BrandMark(brandRect(row.label())));FrameLayout.LayoutParams lp=(FrameLayout.LayoutParams)label.getLayoutParams();lp.height=68;lp.topMargin=y-10;label.setLayoutParams(lp);}
+                if(providerStudios)images.showStudioLogo(label,row.info().art());
+                else if(main&&brandRect(row.label())!=null){label.setRotation(0);FrameLayout.LayoutParams lp=(FrameLayout.LayoutParams)label.getLayoutParams();lp.height=68;lp.topMargin=y-10;label.setLayoutParams(lp);label.setText("");label.setBackground(new BrandMark(brandRect(row.label())));}
                 if(index==s.selected){label.setTextColor(CORAL);label.setPaintFlags(label.getPaintFlags()|Paint.UNDERLINE_TEXT_FLAG);}
                 label.setOnFocusChangeListener((v,has)->{if(has){s.selected=index;String url=row.info().art().hero();if(!url.isEmpty())images.show(hero,url);else concept(hero,main);counter.setText(rows.size()>6?(index+1)+" / "+rows.size():"");for(View other:labels)if(other instanceof TextView tv){tv.setSelected(other==v);tv.setTextColor(other==v?CORAL:IVORY);tv.setPaintFlags(other==v?tv.getPaintFlags()|Paint.UNDERLINE_TEXT_FLAG:tv.getPaintFlags()&~Paint.UNDERLINE_TEXT_FLAG);}}});
                 label.setOnKeyListener((v,key,event)->{if(event.getAction()!=KeyEvent.ACTION_DOWN)return false;int delta=key==KeyEvent.KEYCODE_DPAD_RIGHT?1:key==KeyEvent.KEYCODE_DPAD_LEFT?-1:0;if(delta==0)return false;int next=index+delta;if(next<0||next>=rows.size())return true;s.selected=next;bind[0].run();return true;});labels.add(label);
                 s.rowViews.put(index,label);if(index==s.selected)label.post(label::requestFocusFromTouch);
             }
             if(!main){org.json.JSONArray slots=new org.json.JSONArray();for(CurveSlot p:curve.slots())slots.put(Diagnostics.obj("index",p.index(),"center_x",p.x()+p.width()/2f,"center_y",p.y()+23,"rotation_degrees",p.rotation(),"distance_along_guide",p.distance(),"label_width",p.width()));log.event("genre_curve_layout","genre_ui","success",null,Diagnostics.obj("same_path_as_visible_guide",true,"guide_length",curve.length(),"normal_offset",24,"text_size",curve.textSize(),"visible_count",size,"selected_index",s.selected,"slots",slots));}
+            if(providerStudios){org.json.JSONArray slots=new org.json.JSONArray();for(CurveSlot p:curve.slots()){View view=s.rowViews.get(p.index());FrameLayout.LayoutParams actual=(FrameLayout.LayoutParams)view.getLayoutParams();slots.put(Diagnostics.obj("index",p.index(),"center_x",actual.leftMargin+actual.width/2f,"center_y",actual.topMargin+actual.height/2f,"rotation_degrees",view.getRotation(),"distance_along_guide",p.distance(),"label_width",actual.width));}log.event("studio_menu_layout","studio_ui","success",null,Diagnostics.obj("shared_disney_studio_layout",true,"same_path_as_visible_guide",true,"normal_offset",24,"guide_length",curve.length(),"provider_studios",true,"studio_count",rows.size(),"selected_index",s.selected,"visible_count",size,"hero_diameter",340,"content_rail",false,"transparent_logo_preferred",true,"slots",slots));}
             if(!rows.isEmpty()){String url=rows.get(s.selected).info().art().hero();if(!url.isEmpty())images.show(hero,url);else concept(hero,main);}
         };
         if(rows.isEmpty()){counter.setText("Sign in to browse");TextView sign=s.button("Sign in",408,420,144,42,true,actions::account);sign.requestFocusFromTouch();}else bind[0].run();

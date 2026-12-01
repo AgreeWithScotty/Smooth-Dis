@@ -34,9 +34,11 @@ final class CatalogBrowser {
     private static String rowKey(Row row){return row.target()!=null?row.target().kind()+":"+row.target().id():row.play()!=null?String.valueOf(row.play().resourceId())+":"+row.play().deeplinkId():row.label();}
     private final List<Row> rows=new ArrayList<>();
     private int collections,seasons,unavailable,truncated;
+    private boolean studioItems;
 
-    static Page parse(JSONObject root,Ref ref)throws JSONException{
-        CatalogBrowser parser=new CatalogBrowser();
+    static Page parse(JSONObject root,Ref ref)throws JSONException{return parse(root,ref,false);}
+    static Page parse(JSONObject root,Ref ref,boolean studioItems)throws JSONException{
+        CatalogBrowser parser=new CatalogBrowser();parser.studioItems=studioItems;
         JSONObject visuals=root.optJSONObject("visuals");
         String title=label(visuals,"Browse");String description=metadata(visuals);
         UiData.Info info=UiData.read(root,ref.kind());boolean series=false;
@@ -93,7 +95,7 @@ final class CatalogBrowser {
         }
         JSONArray children=node.optJSONArray("items");if(children==null)children=node.optJSONArray("containers");
         if(children!=null){for(int i=0;i<children.length();i++){JSONObject child=children.optJSONObject(i);if(child!=null)visit(child,depth+1);}return;}
-        if(visuals!=null)add(new Row(label(visuals,"Untitled item"),brief(visuals),target(node),playAction(node),UiData.read(node,visuals.has("episodeTitle")?"episode":"title")));
+        if(visuals!=null)add(new Row(label(visuals,"Untitled item"),brief(visuals),target(node),playAction(node),UiData.read(node,studioItems?"studio":visuals.has("episodeTitle")?"episode":"title")));
     }
     private void add(Row row){if(rows.size()>=100){truncated++;return;}rows.add(row);if(row.target()==null)unavailable++;}
     private static Ref target(JSONObject node){

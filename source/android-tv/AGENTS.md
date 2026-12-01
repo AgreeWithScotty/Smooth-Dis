@@ -1,6 +1,11 @@
 # Combined Disney+ / Hulu Android TV app
 
 - This is a separate native Android TV project. Do not modify SMooth Prime or Kodi.
+- Hulu on the main menu opens the provider-returned Studios and Networks collection
+  directly as a circular studio menu. Use transparent provider studio logos when
+  available, names otherwise. Its logos must follow the exact visible guide path
+  and tangent, using the same measured placement as genres. Preserve actual returned
+  studio browse actions, ordering, pagination and Back focus restoration.
 - Long title descriptions must scroll automatically; do not require a Read more
   button. Keep title, metadata and playback controls visible while text scrolls.
 - Genre labels must follow the exact faint guide path beneath the center art,

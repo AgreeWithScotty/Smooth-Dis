@@ -1,14 +1,14 @@
-# Genre-curve UI update — December 1, 2026
+# Hulu studios and guide-aligned logos — December 1, 2026
 
-Version 0.6.1 aligns genre labels to the exact visible curved guide. Positions,
-spacing and rotations come from that same measured path. Actual signed-in genre
-rendering, all returned categories, opening a category and remote Back were
-checked. See evidence/validation.json for the exact signed APK and scope.
+Version 0.6.2 makes Hulu open its actual Studios and Networks collection
+as a circular studio selector. The provider supplies the studio list, ordering,
+artwork and browse actions. Transparent logos follow the same measured visible
+guide used by genres, with a consistent gap and tangent rotation; names are the
+fallback. Every returned studio, representative catalogs and remote Back were
+checked in the real signed-in app. Exact evidence: evidence/validation.json.
 
-This is a UI-only correction. Player, network, profiles, rail behavior, assets
-and dependency versions are unchanged from the actual licensed-playback build
-0.6.0; playback was not rerun or claimed for this update. The package guard checks
-those runtime sources against the previous signed source snapshot.
-
-Development uploads target main and testing. Existing packages, release, Pages,
-workflows and license are preserved. No public distribution promotion.
+No new playback result is claimed. Player, session store, rail and existing
+authentication/playback transport methods retain the prior implementation;
+packaging compares runtime sources with the earlier signed source snapshot.
+The added provider work is studio collection discovery and artwork mapping.
+Development uploads target main and testing; no release promotion.

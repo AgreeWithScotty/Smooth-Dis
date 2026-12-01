@@ -112,6 +112,7 @@ public final class MainActivity extends Activity {
         if(label.equals("Disney+")){showDisneyMenu();return;}
         CatalogBrowser.Row row=menus.destinations().get(label);if(row==null||row.target()==null){status.setText(label+" is not available for this profile.");log.event("landing_destination_unavailable","catalog_navigation","failure",null,Diagnostics.obj("destination",label,"provider_action_present",false));return;}
         log.event("landing_destination_selected","catalog_navigation","started",null,Diagnostics.obj("destination",label,"provider_action_present",true));
+        if(label.equals("Hulu")){run("catalog_hulu_studios",op->auth.huluStudios(currentProfiles.activeId(),row.target(),op),page->{clearBrowser();showBrowser(page,0,0);});return;}
         run("catalog_browse",op->auth.browse(currentProfiles.activeId(),row.target(),op),page->{clearBrowser();CatalogBrowser.Page result=label.equals("Continue Watching")?page.withKind("continue_watching"):page;
             if(label.equals("Watchlist")&&page.rows().size()==1&&page.rows().get(0).target()!=null&&page.rows().get(0).target().kind().equals("set")){openCatalog(page.rows().get(0).target(),0);return;}showBrowser(result,-1,0);
         });
@@ -200,7 +201,7 @@ public final class MainActivity extends Activity {
     private <T> void run(String kind,Job<T> task,Done<T> done){
         if(busy)return;catalogGeneration++;Diagnostics.Operation op=new Diagnostics.Operation(kind);active=op;setBusy(true);
         if(accountHeading!=null&&kind.equals("session_restore"))accountHeading.setText("Checking saved sign-in…");
-        status.setText(switch(kind){case "request_code"->"Requesting a sign-in code…";case "verify_login"->"Verifying with Disney…";case "session_restore"->"Checking saved sign-in with Disney…";case "catalog_genres"->"Loading genres…";case "playback_prepare"->"Starting playback…";case "catalog_home","catalog_browse"->"Loading titles…";default->"Connecting to Disney…";});
+        status.setText(switch(kind){case "request_code"->"Requesting a sign-in code…";case "verify_login"->"Verifying with Disney…";case "session_restore"->"Checking saved sign-in with Disney…";case "catalog_genres"->"Loading genres…";case "catalog_hulu_studios"->"Loading Hulu studios…";case "playback_prepare"->"Starting playback…";case "catalog_home","catalog_browse"->"Loading titles…";default->"Connecting to Disney…";});
         log.event("operation_started",kind,"started",op,Diagnostics.obj());
         executor.execute(()->{
             try{T value=task.call(op);if(value instanceof CatalogBrowser.Page page&&railPage(page)){
@@ -317,7 +318,8 @@ public final class MainActivity extends Activity {
     private void showBrowser(CatalogBrowser.Page page,int restoreFocus,int restoreScroll){
         browserPage=page;postLoginScreen=true;
         String kind=page.info().kind();TvUi.Actions actions=sceneActions();TvUi.Stage stage;
-        if(kind.equals("brands")||kind.equals("categories")||kind.equals("genres"))stage=ui.arc("Disney+",page.rows(),Math.max(0,restoreFocus),false,actions);
+        if(kind.equals("hulu_studios"))stage=ui.studios(page,Math.max(0,restoreFocus),actions);
+        else if(kind.equals("brands")||kind.equals("categories")||kind.equals("genres"))stage=ui.arc("Disney+",page.rows(),Math.max(0,restoreFocus),false,actions);
         else if(kind.equals("series"))stage=ui.episodes(page,null,selectedSeasonId,actions);
         else if(kind.equals("season")){
             CatalogBrowser.Page parent=null;
@@ -330,7 +332,7 @@ public final class MainActivity extends Activity {
         log.event("catalog_page_displayed","catalog_ui","success",null,Diagnostics.obj("screen_kind",kind,"row_count",page.rows().size(),"next_page",page.next()!=null,"history_depth",browserHistory.size(),"restored_position",restoreFocus>=0));
         if(kind.equals("series")&&restoreFocus<0)for(int i=0;i<page.rows().size();i++){CatalogBrowser.Row row=page.rows().get(i);if(row.target()!=null&&row.target().kind().equals("season")){log.event("first_season_requested","catalog_ui","started",null,Diagnostics.obj("returned_season_count",page.rows().size(),"provider_order_preserved",true));openCatalog(row.target(),i);break;}}
     }
-    private static boolean railPage(CatalogBrowser.Page page){return !java.util.Set.of("brands","categories","genres","series","season","movie").contains(page.info().kind());}
+    private static boolean railPage(CatalogBrowser.Page page){return !java.util.Set.of("brands","categories","genres","hulu_studios","series","season","movie").contains(page.info().kind());}
     private void prefetchCatalog(int position){
         if(destroyed||busy||playbackController!=null||currentProfiles==null||browserPage==null||scene==null||scene.rail==null||browserPage.next()==null||catalogPrefetch!=null||position+80<browserPage.rows().size()||SystemClock.elapsedRealtime()<prefetchRetryAt)return;
         CatalogBrowser.Page base=browserPage;CatalogBrowser.Ref next=base.next();TvUi.Stage recipient=scene;int generation=catalogGeneration;

@@ -309,7 +309,8 @@ final class DisneyAuth {
         log.event("profile_selection_verified","profile_select","success",op,Diagnostics.obj("fresh_server_check",true,"pin_submitted",selected.pinProtected(),"kids_mode",selected.kidsMode(),"private_profile_values_omitted",true));
         return confirmed;
     }
-    CatalogBrowser.Page browse(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op)throws Exception{
+    CatalogBrowser.Page browse(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op)throws Exception{return browse(selectedId,target,op,false);}
+    private CatalogBrowser.Page browse(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op,boolean studioItems)throws Exception{
         if(!Set.of("page","set","season","deeplink").contains(target.kind()))throw new Failure("catalog_browse","non_network_reference",0);
         Profiles current=profiles(op);
         if(selectedId==null||!selectedId.equals(current.activeId()))throw new Failure("catalog_browse","profile_changed_choose_again",0);
@@ -345,9 +346,27 @@ final class DisneyAuth {
             }catch(Exception error){op.check();progressUnavailable=true;log.event("optional_watch_progress_unavailable","catalog_user_state","failure",op,Diagnostics.obj("exception",Diagnostics.exception(error),"content_source_unchanged",true));}
         }
         try{
-            CatalogBrowser.Page result=CatalogBrowser.parse(page,resolved);result.structure().put("progress_unavailable",progressUnavailable);check(expected,op);
+            CatalogBrowser.Page result=CatalogBrowser.parse(page,resolved,studioItems);result.structure().put("progress_unavailable",progressUnavailable);check(expected,op);
             log.event("catalog_browse_loaded",stage,"success",op,result.structure());return result;
         }catch(JSONException|IllegalArgumentException error){log.event("catalog_parser_failure",stage,"failure",op,Diagnostics.obj("exception",Diagnostics.exception(error),"response_keys_omitted",true));throw new Failure(stage,"unsupported_catalog_structure",0);}
+    }
+    CatalogBrowser.Page huluStudios(String selectedId,CatalogBrowser.Ref hulu,Diagnostics.Operation op)throws Exception{
+        CatalogBrowser.Page home=browse(selectedId,hulu,op);List<CatalogBrowser.Row> collections=new ArrayList<>();
+        for(CatalogBrowser.Row row:home.rows()){String label=row.label().toLowerCase(Locale.ROOT).replace("&","and").replaceAll("\\s+"," ").trim();if(row.target()!=null&&label.equals("studios and networks"))collections.add(row);}
+        log.event("hulu_studios_collection_discovered","catalog_hulu_studios",collections.size()==1?"success":"failure",op,Diagnostics.obj("returned_hub_rows",home.rows().size(),"matching_collection_count",collections.size(),"from_returned_hulu_hub",true,"guessed_reference",false));
+        if(collections.size()!=1)throw new Failure("catalog_hulu_studios",collections.isEmpty()?"studios_collection_not_returned":"ambiguous_studios_collection",0);
+        CatalogBrowser.Page studios=browse(selectedId,collections.get(0).target(),op,true);int pages=1;
+        while(studios.next()!=null){if(pages>=25)throw new Failure("catalog_hulu_studios","studio_pagination_bound",0);CatalogBrowser.Ref next=studios.next();CatalogBrowser.Page following=browse(selectedId,next,op,true);if(next.equals(following.next()))throw new Failure("catalog_hulu_studios","non_advancing_pagination",0);studios=studios.append(following);pages++;}
+        List<CatalogBrowser.Row> rows=new ArrayList<>();Set<String> seen=new HashSet<>();org.json.JSONArray names=new org.json.JSONArray();int logoCount=0;
+        for(CatalogBrowser.Row row:studios.rows()){
+            if(row.target()==null)throw new Failure("catalog_hulu_studios","studio_without_browse_action",0);
+            String key=row.target().kind()+":"+row.target().id();if(!seen.add(key))continue;
+            rows.add(new CatalogBrowser.Row(row.label(),row.description(),row.target(),null,row.info().withKind("studio")));names.put(row.label());if(!row.info().art().logo().isEmpty())logoCount++;
+        }
+        if(rows.isEmpty())throw new Failure("catalog_hulu_studios","no_studios_returned",0);
+        JSONObject facts=Diagnostics.obj("studio_count",rows.size(),"provider_logo_field_count",logoCount,"pages",pages,"studio_names",names,"provider_order_preserved",true,"provider_browse_actions_preserved",true,"guessed_references",false,"raw_personalized_values_omitted",true);
+        log.event("hulu_studios_loaded","catalog_hulu_studios","success",op,facts);
+        return new CatalogBrowser.Page("Hulu","",List.copyOf(rows),null,"",facts,null,Map.of(),studios.info().withKind("hulu_studios"),null);
     }
     private String exploreEndpoint(String name,String pageId,Diagnostics.Operation op)throws Exception{
         JSONObject spec=configuration(op).getJSONObject("services").getJSONObject("explore").getJSONObject("client").getJSONObject("endpoints").getJSONObject(name);

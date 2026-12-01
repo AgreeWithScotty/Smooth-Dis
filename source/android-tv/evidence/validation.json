@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-01T19:45:45.148524+00:00",
-  "release": "0.6.1-curve-private",
-  "version_code": 9,
+  "verified_utc": "2026-12-01T20:09:32.513326+00:00",
+  "release": "0.6.2-hulu-studios-private",
+  "version_code": 10,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.6.1.apk",
-    "bytes": 5860218,
-    "sha256": "dd4d8b3e8ce7c8443c33c5a159f401a870050633aeedfb2623875874a737adb5",
+    "file": "Disney-Hulu-Login-Private-0.6.2.apk",
+    "bytes": 5861534,
+    "sha256": "d355b63420332f03f6b96c52876a252313d2850228f5d29eace4bbe52cddb0f2",
     "signature_verified": true,
     "debuggable": false
   },
@@ -36,7 +36,8 @@
     "prior_verified": true
   },
   "supplied_wordmark_implemented": true,
-  "public_menu_and_category_ui_verified": true,
+  "hulu_studios_verified": true,
+  "public_menu_and_category_ui_verified": false,
   "provider_playback_verified": false,
   "lint": {
     "debug": {
@@ -50,56 +51,114 @@
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "548b2075-6c5b-4227-b1d8-83d054af28f6",
-    "time_utc": "2026-12-01T19:43:32.631168+00:00",
-    "release": "0.6.1-curve-private",
-    "apk_sha256": "dd4d8b3e8ce7c8443c33c5a159f401a870050633aeedfb2623875874a737adb5",
-    "scope_kind": "genre_curve_ui",
-    "scope": "Actual signed-in genre rendering, all 23 categories with remote focus, guide/tangent geometry, opening a returned category and Back. No playback rerun for this UI-only correction.",
+    "operation_id": "c18c957a-df33-4df2-84ad-61ac895253d0",
+    "time_utc": "2026-12-01T20:06:26.979185+00:00",
+    "release": "0.6.2-hulu-studios-private",
+    "apk_sha256": "d355b63420332f03f6b96c52876a252313d2850228f5d29eace4bbe52cddb0f2",
+    "scope_kind": "hulu_studios",
+    "scope": "Real signed-in Hulu Studios and Networks discovery, transparent logos, every returned studio with D-pad, representative studio catalogs and Back restoration; existing Disney studios navigation. No new playback test.",
     "checks": {
-      "initial_six_genre_labels": true,
-      "actual_genre_titles_populated": true,
-      "back_restored_selected_category": true,
       "signed_in_main_sign_out_button": true,
-      "all_23_categories_navigable": true,
-      "same_visible_guide_path": true,
-      "consistent_normal_offset": true,
-      "labels_follow_guide_tangents": true,
+      "direct_hulu_studios_no_content_rail": true,
+      "all_returned_studios_reachable_in_provider_order": true,
+      "representative_studio_catalogs_and_back": true,
+      "existing_disney_studios_navigation_preserved": true,
+      "native_logos_follow_visible_guide_and_tangent": true,
+      "provider_collection_and_actions_used": true,
+      "shared_disney_studio_layout": true,
+      "every_studio_rendered": true,
+      "actual_transparent_logos_displayed": true,
+      "logo_click_targets_preserved": true,
       "no_uncaught_exception": true
     },
     "logging_failure": false,
-    "account_login_verified": true,
-    "authenticated_catalog_verified": true,
-    "collection_navigation_verified": true,
     "playback_verified": false,
-    "genre_ui_verified": true,
+    "returned_studios": [
+      "A&E",
+      "ABC",
+      "ABC News",
+      "Adult Swim",
+      "Andscape",
+      "Comedy Central",
+      "Disney XD",
+      "FOX",
+      "Freeform",
+      "FX",
+      "FYI",
+      "Hulu Original Series",
+      "Lifetime",
+      "LMN",
+      "MTV",
+      "National Geographic",
+      "Nickelodeon",
+      "Onyx Collective",
+      "Searchlight Pictures",
+      "The HISTORY Channel",
+      "Twentieth Century Studios"
+    ],
+    "provider_logo_field_count": 21,
+    "catalogs": [
+      {
+        "studio": "ABC",
+        "actual_catalog_opened": true,
+        "visible_cards": 3
+      },
+      {
+        "studio": "FX",
+        "actual_catalog_opened": true,
+        "visible_cards": 3
+      },
+      {
+        "studio": "Searchlight Pictures",
+        "actual_catalog_opened": true,
+        "visible_cards": 3
+      }
+    ],
+    "guide_geometry": {
+      "max_native_center_error": 0.6195581855911739,
+      "max_tangent_rotation_error_degrees": 0.01055791492817093
+    },
+    "app_run_id": "7141ade7-5129-4cac-affa-531fa5d91615",
     "complete_report_transfer": {
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 5779606,
+      "bytes": 6881636,
       "declared_bytes_match": true,
-      "valid_json_lines": 11376,
-      "release": "0.6.1-curve-private",
+      "valid_json_lines": 13532,
+      "release": "0.6.2-hulu-studios-private",
       "read_permission_granted": true,
-      "sha256": "4ccbb88bb7dee515b1403b0ae1b8075be26dda45c22eb7c4655cb354613098ff"
+      "sha256": "fe615220c5ece2abd67b87e49be54b8285d3c2cb2d0bfb966dec0d39cd3ddd8e"
     },
-    "app_run_id": "a84b8f32-81e4-4b30-872c-5a794f1f0f89",
-    "layout_events": 41,
-    "max_rendered_center_error": 0.644783852416994,
+    "layout_events": 61,
+    "logo_presentations": {
+      "transparent": 366,
+      "text_fallback": 0
+    },
+    "account_login_verified": true,
+    "authenticated_catalog_verified": true,
+    "collection_navigation_verified": true,
     "outcome": "success",
     "runtime_source_changes": [
+      "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
+      "app/src/main/java/com/scotty/disneyhulutv/CatalogBrowser.java",
+      "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
+      "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
       "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
+      "app/src/main/java/com/scotty/disneyhulutv/UiData.java",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Actual signed-in genre rendering, all 23 categories with remote focus, guide/tangent geometry, opening a returned category and Back. No playback rerun for this UI-only correction.",
-  "ui_only_update": true,
+  "verification_scope": "Real signed-in Hulu Studios and Networks discovery, transparent logos, every returned studio with D-pad, representative studio catalogs and Back restoration; existing Disney studios navigation. No new playback test.",
+  "ui_only_update": false,
+  "hulu_studios_update": true,
   "prior_real_playback_verification": {
     "release": "0.6.0-rail-private",
     "apk_sha256": "880a1244c93edb2b5d9bf9c100dc2ec0fa3a094c5e9f257a2f601d1158eb9e63",
     "playback_verified": true,
-    "player_network_profile_and_rail_source_unchanged": true
+    "player_session_and_rail_source_unchanged": true,
+    "existing_auth_and_playback_transport_methods_unchanged": true,
+    "catalog_addition": "Hulu studio collection discovery and studio artwork parsing"
   },
   "publication": "Development upload authorized for main and testing; no release promotion.",
   "account_login_verified": true,

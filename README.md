@@ -1,21 +1,23 @@
 # Smooth Disney+
 
-## Genre labels aligned to the curved guide
+## Hulu studios with transparent logos
 
-Version **0.6.1-curve-private** uses the visible genre guide for label
-positions, spacing and rotation. Remote navigation covers every returned category.
-The existing borderless main screen, profile popup and continuous left rail remain.
+Version **0.6.2-hulu-studios-private** opens Hulu's actual Studios and Networks
+collection as a circular studio menu. Transparent logos follow the same visible
+curved guide used by genres, with a consistent gap and tangent rotation. Studio
+names are the fallback. Left/Right reaches every returned studio; remote Back
+restores the selected studio after browsing its catalog.
 
-- [Signed APK](packages/android-tv/0.6.1/Disney-Hulu-Login-Private-0.6.1.apk)
+- [Signed APK](packages/android-tv/0.6.2/Disney-Hulu-Login-Private-0.6.2.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Observed UI data and field mappings](source/android-tv/UI_DATA_MAP.md)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-The genre correction was checked in the signed-in TV emulator. Playback/network,
-profiles and rail implementation are unchanged from the 0.6.0 build that passed
-real licensed movie playback. No new streaming result is claimed for this UI-only
-update. Development uploads target main and testing; no release promotion.
+Actual signed-in Hulu studio discovery, transparent artwork, every returned
+studio, sample catalogs and Back were checked. No new streaming result is claimed;
+the prior licensed-playback proof is identified separately in the validation.
+Development uploads target main and testing; no release promotion.
 
 ## Branches
 
@@ -47,5 +49,3 @@ These release URLs stay empty until **Update repository** publishes an APK. Comm
 **Build APK** runs on pushes to `main` and `testing`, and manually. It succeeds with a notice when the branch has no Android project, or when the project has no Gradle wrapper yet.
 
 **Update repository** runs manually from Actions (`workflow_dispatch` on `main`). It publishes the newest `dist/*.apk` on `testing` as the `testing` prerelease (`SmoothDis-testing.apk`, not Latest). When `release` has an APK, it publishes `v<version>` as Latest, including `SmoothDis.apk`.
-
-

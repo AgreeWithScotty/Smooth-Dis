@@ -39,10 +39,32 @@ final class ArtworkLoader {
         preload(address).thenAccept(bitmap->main.post(()->{if(!closed&&address.equals(view.getTag()))presentLogo(view,fallback,address,bitmap);}));
     }
     private void presentLogo(ImageView view,android.widget.TextView fallback,String address,Bitmap bitmap){
-        if(!address.equals(view.getTag()))return;boolean transparent=false;
-        if(bitmap!=null&&bitmap.hasAlpha())outer:for(int y=0;y<bitmap.getHeight();y+=Math.max(1,bitmap.getHeight()/32))for(int x=0;x<bitmap.getWidth();x+=Math.max(1,bitmap.getWidth()/32))if(android.graphics.Color.alpha(bitmap.getPixel(x,y))<32){transparent=true;break outer;}
+        if(!address.equals(view.getTag()))return;boolean transparent=transparent(bitmap);
         if(transparent){view.setImageBitmap(bitmap);view.setVisibility(android.view.View.VISIBLE);fallback.setVisibility(android.view.View.GONE);}
         log.event("title_logo_presented","artwork_logo",transparent?"success":"progress",null,Diagnostics.obj("provider_logo_supplied",true,"transparent_bitmap",transparent,"logo_displayed",transparent,"text_fallback",!transparent));
+    }
+    private static boolean transparent(Bitmap bitmap){
+        if(bitmap!=null&&bitmap.hasAlpha())for(int y=0;y<bitmap.getHeight();y+=Math.max(1,bitmap.getHeight()/32))for(int x=0;x<bitmap.getWidth();x+=Math.max(1,bitmap.getWidth()/32))if(Color.alpha(bitmap.getPixel(x,y))<32)return true;
+        return false;
+    }
+    void showStudioLogo(android.widget.TextView view,UiData.Art art){
+        List<String> candidates=new ArrayList<>();for(String address:List.of(art.logo(),art.thumb(),art.poster()))if(!address.isEmpty()&&!candidates.contains(address))candidates.add(address);
+        Object binding=new Object();view.setTag(binding);view.setForeground(TvUi.control(false));studioLogo(view,binding,candidates,0);
+    }
+    private void studioLogo(android.widget.TextView view,Object binding,List<String> candidates,int index){
+        if(closed||view.getTag()!=binding)return;
+        if(index>=candidates.size()){view.post(()->{if(view.isAttachedToWindow()&&view.getTag()==binding)log.event("studio_logo_presented","artwork_logo","success",null,Diagnostics.obj("candidate_count",candidates.size(),"transparent_bitmap",false,"logo_displayed",false,"text_fallback",true,"click_target_preserved",true));});return;}
+        preload(candidates.get(index),secondary).thenAccept(bitmap->main.post(()->{
+            if(closed||view.getTag()!=binding)return;
+            if(!transparent(bitmap)){studioLogo(view,binding,candidates,index+1);return;}
+            view.setText("");view.setBackground(new StudioLogo(bitmap));
+            view.post(()->{if(view.isAttachedToWindow()&&view.getTag()==binding)log.event("studio_logo_presented","artwork_logo","success",null,Diagnostics.obj("candidate_count",candidates.size(),"candidate_index",index,"transparent_bitmap",true,"logo_displayed",true,"text_fallback",false,"click_target_preserved",true));});
+        }));
+    }
+    private static final class StudioLogo extends Drawable {
+        final Bitmap bitmap;final Paint paint=new Paint(3);StudioLogo(Bitmap bitmap){this.bitmap=bitmap;}
+        @Override public void draw(Canvas canvas){Rect bounds=getBounds();float scale=Math.min(Math.min(70f,bounds.width()-6f)/bitmap.getWidth(),Math.min(34f,bounds.height()-8f)/bitmap.getHeight());float width=bitmap.getWidth()*scale,height=bitmap.getHeight()*scale;canvas.drawBitmap(bitmap,null,new RectF(bounds.exactCenterX()-width/2,bounds.exactCenterY()-height/2,bounds.exactCenterX()+width/2,bounds.exactCenterY()+height/2),paint);}
+        @Override public void setAlpha(int alpha){paint.setAlpha(alpha);}@Override public void setColorFilter(ColorFilter filter){paint.setColorFilter(filter);}@Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
     }
     CompletableFuture<Void> prepare(List<CatalogBrowser.Row> rows,int start,int end,boolean heroes){List<CompletableFuture<Bitmap>> work=new ArrayList<>();for(int i=Math.max(0,start);i<Math.min(rows.size(),end);i++){UiData.Art art=rows.get(i).info().art();work.add(preload(art.poster()));if(heroes){work.add(preload(art.hero(),secondary));work.add(preload(art.logo(),secondary));}}return CompletableFuture.allOf(work.toArray(new CompletableFuture<?>[0]));}
     CompletableFuture<Bitmap> preload(String address){return preload(address,pool);}

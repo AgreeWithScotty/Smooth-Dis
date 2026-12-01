@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.6.1-curve-private** opens to the new profile landing
+provider. Current version **0.6.2-hulu-studios-private** opens to the new profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -16,11 +16,15 @@ Title details, Continue Watching, season tabs and episodes retain their styling.
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
 
-Version 0.6.1 aligns genre labels to the exact visible curved guide, with
-measured spacing, a consistent gap and tangent rotation. Actual signed-in genre
-rendering/navigation is checked for this UI-only update. Native movie/episode
-playback, rail preloading and profile handling retain their verified 0.6.0
-implementation; playback was not rerun for this geometry-only correction.
+Version 0.6.2 makes Hulu open its provider-returned **Studios and Networks**
+collection directly, in the circular studio menu. Transparent studio logos follow
+that same visible curved guide used by the genre screen, with a consistent gap
+and tangent rotation. Missing transparent artwork falls back to the studio name.
+Left/Right reaches every returned studio; Enter follows its actual browse action,
+and remote Back restores the selection. No studio list or collection IDs are guessed.
+Actual native account/catalog/UI checks are recorded for this update; the player,
+session store, existing authentication/transport methods and rail implementation
+retain the prior verified behavior. No new playback test is claimed here.
 The exact APK, complete report and observed scope are in
 `evidence/package-validation.json`. No physical-TV or audible host-audio test
 is claimed from the compatibility emulator.
@@ -35,7 +39,7 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.6.1/Disney-Hulu-Login-Private-0.6.1.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.6.2/Disney-Hulu-Login-Private-0.6.2.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
 
 ## Watch and browse genres
@@ -44,7 +48,8 @@ keeps its signing identity, saved session and diagnostic history.
 2. Complete Disney sign-in. The main screen uses your verified active profile.
    Click its profile picture to choose another profile in a popup. Saved sessions are reverified.
 3. Choose Disney+ on the profile landing screen, then use Left/Right on the curved
-   brand/category selectors and Enter to browse. Use Up/Down on the left content rail.
+   brand/category selectors and Enter to browse. Hulu opens its studio/network selector.
+   Use Up/Down on the left content rail.
    Click the large title circle to open its description and playback actions.
 4. Open a title and choose **Play**, or open a series, season and episode.
 5. Use the remote for pause, seek, audio/subtitles and Back. Leaving stops playback.
@@ -190,12 +195,12 @@ identifiers, cookie values, access/refresh tokens and raw provider messages.
 
 ## Evidence and limits
 
-The signed current APK was checked against Disney's real service on an Android TV
-compatibility emulator. The complete check summary is in `evidence/validation.json`.
-Native menu/genre navigation, real TV-code generation, encrypted pairing and separate-UID diagnostic
-export passed. The user reported login, profiles and all browsing checks passed.
-Actual licensed Disney playback is recorded separately from compilation and
-pairing results; see the validation receipt for the exact observed scope.
+The signed current APK was checked against Disney's real service on the already
+authorized Android TV emulator. Hulu studio discovery, transparent logos, every
+returned studio, representative catalogs and remote Back were checked. The
+complete scope and exact APK hash are in `evidence/validation.json`. Earlier
+TV-code pairing and licensed playback evidence are identified separately; no
+new streaming result is claimed for this studio-menu update.
 
 The public TV configuration and anonymous registration were observed on Disney's
 real services. Login mutation structure was researched from the maintainer's

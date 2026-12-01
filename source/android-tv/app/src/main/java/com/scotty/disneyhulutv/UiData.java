@@ -28,7 +28,7 @@ final class UiData {
         List<String> credits=new ArrayList<>();for(String key:List.of("creator","director","cast")){String credit=display(v.opt(key));if(!credit.isEmpty())credits.add((key.equals("cast")?"With ":key.equals("creator")?"Created by ":"Directed by ")+credit);}
         JSONObject progress=node.optJSONObject("progress");double percentage=progress==null?-1:progress.optDouble("progressPercentage",-1);if(!Double.isFinite(percentage)||percentage<0||percentage>100)percentage=-1;
         long remaining=progress==null?-1:progress.optLong("secondsRemaining",-1);
-        return new Info(art(v),summary,String.join("  ·  ",parts),List.copyOf(genres),badge,service,String.join("\n",credits),v.optInt("episodeNumber",0),duration,percentage,remaining,kind);
+        return new Info(kind.equals("studio")?studioArt(v):art(v),summary,String.join("  ·  ",parts),List.copyOf(genres),badge,service,String.join("\n",credits),v.optInt("episodeNumber",0),duration,percentage,remaining,kind);
     }
     static Info prefer(Info first,Info fallback){
         Art a=first.art(),b=fallback.art();return new Info(new Art(pick(a.hero(),b.hero()),pick(a.poster(),b.poster()),pick(a.thumb(),b.thumb()),pick(a.logo(),b.logo())),pick(first.summary(),fallback.summary()),pick(first.metadata(),fallback.metadata()),first.genres().isEmpty()?fallback.genres():first.genres(),pick(first.badge(),fallback.badge()),pick(first.service(),fallback.service()),pick(first.credits(),fallback.credits()),first.episode()>0?first.episode():fallback.episode(),first.duration()>0?first.duration():fallback.duration(),first.progress()>=0?first.progress():fallback.progress(),first.remaining()>=0?first.remaining():fallback.remaining(),pick(first.kind(),fallback.kind()));
@@ -41,6 +41,19 @@ final class UiData {
         String logo=image(standard,List.of("logo","title_treatment"),List.of("2.00","1.78","3.32","3.00","1.00"),500);
         for(String name:List.of("hero","brand","up_next"))if(hero.isEmpty())hero=image(object(artwork,name),List.of("background","tile"),List.of("1.78","1.00"),1000);
         return new Art(pick(hero,thumb),pick(poster,thumb),pick(thumb,hero),logo);
+    }
+    private static Art studioArt(JSONObject visuals){
+        Art base=art(visuals);JSONObject artwork=object(visuals,"artwork");
+        String logo=base.logo(),hero=base.hero(),thumb=base.thumb();
+        for(String group:List.of("brand","network","hero")){
+            JSONObject art=object(artwork,group);
+            if(logo.isEmpty())logo=image(art,List.of("logo","title_treatment"),List.of("2.00","1.78","3.32","3.00","1.00"),500);
+            if(hero.isEmpty())hero=image(art,List.of("background","tile"),List.of("1.00","1.33","1.78"),1200);
+            if(thumb.isEmpty())thumb=image(art,List.of("tile","thumbnail"),List.of("1.78","1.00","1.33"),480);
+        }
+        if(logo.isEmpty())logo=image(object(object(visuals,"networkAttribution"),"artwork"),List.of("logo"),List.of("2.00","1.78","1.00"),500);
+        if(logo.isEmpty())logo=image(object(object(object(visuals,"networkAttribution"),"artwork"),"brand"),List.of("logo"),List.of("2.00","1.78","1.00"),500);
+        return new Art(pick(hero,thumb),pick(base.poster(),thumb),thumb,logo);
     }
     private static String image(JSONObject standard,List<String> types,List<String> ratios,int width){
         for(String type:types)for(String ratio:ratios){JSONObject image=object(object(standard,type),ratio);String url=first(image,"url","href");if(PlaybackPlan.https(url))return url;

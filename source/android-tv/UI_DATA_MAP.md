@@ -117,3 +117,26 @@ browser observation is summarized in `evidence/brave-ui-data-observation.json`.
 - [Public maintainer packages](https://github.com/matthuisman/slyguy.addons/tree/master/slyguy.disney.plus)
 - [Observed movie page](https://www.disneyplus.com/browse/entity-3bebf497-91b4-4d68-a050-176ffb49b31a)
 - [Observed series page](https://www.disneyplus.com/browse/entity-9ae53bdf-9248-41ac-83df-f5e93a1f04b0)
+
+## Native Hulu studios discovery — December 1, 2026
+
+The authenticated Hulu hub returned a collection labeled Studios and Networks.
+The app follows that returned collection action and all declared pagination,
+retaining studio order and each returned browse action. This account returned
+21 options: A&E, ABC, ABC News, Adult Swim, Andscape, Comedy Central, Disney XD,
+FOX, Freeform, FX, FYI, Hulu Original Series, Lifetime, LMN, MTV, National
+Geographic, Nickelodeon, Onyx Collective, Searchlight Pictures, The HISTORY
+Channel and Twentieth Century Studios. This is an observed list, not a product
+constant or a promise for another region/profile/subscription.
+
+Studio artwork additionally checks artwork.brand/network/hero and network
+attribution logo fields. Explicit logos are tried first, then the returned
+thumbnail/tile variants. A decoded image must have transparent pixels to replace
+the name. Opaque tiles remain artwork; they are not treated as transparent logos.
+This extra studio mapping is isolated from ordinary movie title-logo fallback.
+No raw personalized provider payload or private account identifier is saved.
+
+The native studio menu uses the same visible Bezier guide and PathMeasure as the
+genre screen. Logo centers use a constant normal offset and rotation follows the
+local tangent. Complete actual-run diagnostics record the native view placements,
+transparent-logo outcome, discovered collection structure and browse failures.

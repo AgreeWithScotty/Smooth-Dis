@@ -1,19 +1,19 @@
-# Arc alignment and permanent lock — December 1, 2026
+# Hulu carousel and stable focus — December 1, 2026
 
-Version 0.6.5 retains the existing visible arc line unchanged on every screen.
-Disney studio logos now follow that same measured path and tangent, with a
-consistent gap, instead of an independent ellipse and rotated screenshot crops.
-Actual provider logos are used with name fallback. Selection order and actions
-are preserved, as are the enlarged circle bounds and existing Hulu behavior.
+Version 0.6.6 starts Hulu with five filled slots and focus at the far left.
+Focus moves to center, remains there while the bounded window scrolls, then moves
+right after the last studio occupies the far-right slot. Reverse navigation is
+symmetric and finite. The short coral underline follows the selected logo.
 
-The arc is a hard project rule. tools/verify_arc_lock.py checks protected source
-sections and reference artwork against design/ARC_LAYOUT_LOCK.json. Removing,
-reshaping or relocating the line, or drifting item spacing/rotation, fails the
-check. The lock has no update mode and must not be refreshed to bypass a failure.
-Run it before every build. Packaging and upload preparation also enforce it.
+Physical controls remain attached while their studio contents change, preventing
+rapid scrolling from handing focus to the header. Cached studio marks are shown
+in the same UI pass and logos preload ahead. The actual arc line, its path and
+painting, Disney/genre placement, circle bounds and reference assets are unchanged.
+The arc lock permits only the user's explicitly requested Hulu navigation update.
 
-Actual signed-in checks cover rendered line pixels on all three screen types,
-native item positions/tangents, studio order, catalogs and remote Back. Exact APK
-and scope: evidence/validation.json. Provider transport, native player, session
-store and rail are unchanged; earlier playback evidence is identified separately.
-No new streaming result is claimed. Only main/testing development uploads apply.
+Actual provider checks cover all returned studios, start/center/end phases,
+reverse and rapid remote input, visible underline pixels, catalogs/Back, and the
+same arc on Disney studios, genres and Hulu. See evidence/validation.json for the
+exact tested APK and scope. Provider/authentication, player, session store, rail,
+assets and dependency pins are unchanged. No new playback test is claimed.
+Only main/testing development uploads are authorized.

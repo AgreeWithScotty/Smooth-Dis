@@ -1,23 +1,23 @@
 # Smooth Disney+
 
-## Preserve the line; align the logos to it
+## Hulu carousel with stable focus
 
-Version **0.6.5-arc-lock-private** keeps the existing visible line unchanged on
-Disney studios, genres and Hulu. Studio logos follow that exact measured curve
-and tangent, with a consistent gap. Selection order and browse actions remain.
-The arc is a hard project rule, enforced by a source/reference lock before
-builds, packaging and upload preparation. No automatic baseline updates.
+Version **0.6.6-hulu-scroll-private** fills all five visible studio slots from the
+start. Focus advances from far left to center, remains centered while studios
+scroll, then moves right after the last studio reaches the far-right slot.
+Controls stay attached during scrolling, fixing rapid-input focus loss.
+The faint arc line remains unchanged on every studio and genre screen.
 
-- [Signed APK](packages/android-tv/0.6.5/Disney-Hulu-Login-Private-0.6.5.apk)
+- [Signed APK](packages/android-tv/0.6.6/Disney-Hulu-Login-Private-0.6.6.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Arc layout lock](source/android-tv/design/ARC_LAYOUT_LOCK.json)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-Actual rendered line pixels, item positions/tangents, studio order, real provider
-catalogs and Back were checked. Player and provider transport are unchanged;
-prior licensed playback proof is identified separately. Main/testing development
-upload only; no release promotion.
+Actual provider studios, forward/reverse focus phases, rapid remote input,
+underline pixels, catalogs/Back and arc rendering were checked. Player and
+provider transport remain unchanged; prior licensed playback is identified
+separately. Main/testing development upload only; no release promotion.
 
 ## Branches
 

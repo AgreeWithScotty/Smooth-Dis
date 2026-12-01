@@ -40,10 +40,10 @@ final class ArtworkLoader {
     private void studioCircle(ImageView view,Object binding,List<String> candidates,int candidate,String fallback,int index){
         if(closed||view.getTag()!=binding)return;
         if(candidate<candidates.size()){
-            preload(candidates.get(candidate),secondary).thenAccept(bitmap->main.post(()->{if(closed||view.getTag()!=binding)return;if(transparent(bitmap))view.setImageDrawable(new CircleArt(bitmap,index,true));else studioCircle(view,binding,candidates,candidate+1,fallback,index);}));return;
+            preload(candidates.get(candidate),secondary).thenAccept(bitmap->onMain(()->{if(closed||view.getTag()!=binding)return;if(transparent(bitmap))view.setImageDrawable(new CircleArt(bitmap,index,true));else studioCircle(view,binding,candidates,candidate+1,fallback,index);}));return;
         }
         if(fallback.isEmpty()){view.setImageDrawable(new ColorDrawable(0xff11130f));log.event("studio_circle_art_presented","studio_art","progress",null,Diagnostics.obj("index",index,"artwork_supplied",false));return;}
-        preload(fallback,secondary).thenAccept(bitmap->main.post(()->{if(closed||view.getTag()!=binding)return;if(bitmap!=null)view.setImageDrawable(new CircleArt(bitmap,index,false));else log.event("studio_circle_art_presented","studio_art","failure",null,Diagnostics.obj("index",index,"artwork_supplied",true,"decode_available",false));}));
+        preload(fallback,secondary).thenAccept(bitmap->onMain(()->{if(closed||view.getTag()!=binding)return;if(bitmap!=null)view.setImageDrawable(new CircleArt(bitmap,index,false));else log.event("studio_circle_art_presented","studio_art","failure",null,Diagnostics.obj("index",index,"artwork_supplied",true,"decode_available",false));}));
     }
     private final class CircleArt extends Drawable {
         final Bitmap bitmap;final int index;final boolean logo;final Paint paint=new Paint(3);int lastWidth,lastHeight;
@@ -70,6 +70,13 @@ final class ArtworkLoader {
         if(bitmap!=null&&bitmap.hasAlpha())for(int y=0;y<bitmap.getHeight();y+=Math.max(1,bitmap.getHeight()/32))for(int x=0;x<bitmap.getWidth();x+=Math.max(1,bitmap.getWidth()/32))if(Color.alpha(bitmap.getPixel(x,y))<32)return true;
         return false;
     }
+    private void onMain(Runnable action){if(Looper.myLooper()==Looper.getMainLooper())action.run();else main.post(action);}
+    void warmStudioMarks(List<CatalogBrowser.Row> rows){
+        Diagnostics.Operation op=new Diagnostics.Operation("studio_mark_prefetch");List<CompletableFuture<Bitmap>> tasks=new ArrayList<>();
+        for(CatalogBrowser.Row row:rows){UiData.Art art=row.info().art();String address=!art.logo().isEmpty()?art.logo():!art.thumb().isEmpty()?art.thumb():art.poster();if(!address.isEmpty())tasks.add(preload(address,secondary));}
+        log.event("studio_mark_prefetch","artwork_logo","started",op,Diagnostics.obj("studio_count",rows.size(),"artwork_count",tasks.size(),"credential_headers_sent",false));
+        CompletableFuture.allOf(tasks.toArray(new CompletableFuture<?>[0])).whenComplete((ignored,error)->{int ready=0;for(CompletableFuture<Bitmap> task:tasks)if(!task.isCompletedExceptionally()&&task.getNow(null)!=null)ready++;op.finish(log,closed?"cancel":error!=null||ready<tasks.size()?"failure":"success",Diagnostics.obj("artwork_count",tasks.size(),"ready_count",ready,"credential_headers_sent",false,"exception",error==null?null:Diagnostics.exception(error)));});
+    }
     void showStudioLogo(android.widget.TextView view,UiData.Art art){showStudioLogo(view,art,false);}
     void showStudioLogo(android.widget.TextView view,UiData.Art art,boolean accentSelected){
         List<String> candidates=new ArrayList<>();for(String address:List.of(art.logo(),art.thumb(),art.poster()))if(!address.isEmpty()&&!candidates.contains(address))candidates.add(address);
@@ -78,7 +85,7 @@ final class ArtworkLoader {
     private void studioLogo(android.widget.TextView view,Object binding,List<String> candidates,int index,boolean accentSelected){
         if(closed||view.getTag()!=binding)return;
         if(index>=candidates.size()){view.post(()->{if(view.isAttachedToWindow()&&view.getTag()==binding)log.event("studio_logo_presented","artwork_logo","success",null,Diagnostics.obj("candidate_count",candidates.size(),"transparent_bitmap",false,"logo_displayed",false,"text_fallback",true,"click_target_preserved",true));});return;}
-        preload(candidates.get(index),secondary).thenAccept(bitmap->main.post(()->{
+        preload(candidates.get(index),secondary).thenAccept(bitmap->onMain(()->{
             if(closed||view.getTag()!=binding)return;
             if(!transparent(bitmap)){studioLogo(view,binding,candidates,index+1,accentSelected);return;}
             view.setText("");view.setBackground(new StudioLogo(bitmap,accentSelected));

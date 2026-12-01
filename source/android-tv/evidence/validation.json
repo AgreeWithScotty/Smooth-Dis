@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-01T21:00:03.465920+00:00",
-  "release": "0.6.5-arc-lock-private",
-  "version_code": 13,
+  "verified_utc": "2026-12-01T22:05:49.895760+00:00",
+  "release": "0.6.6-hulu-scroll-private",
+  "version_code": 14,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.6.5.apk",
-    "bytes": 5864110,
-    "sha256": "8fb2acb2371e723b9faf41e73cae13698114cb1dcf643f82cafe239c0d69d954",
+    "file": "Disney-Hulu-Login-Private-0.6.6.apk",
+    "bytes": 5866638,
+    "sha256": "a42c3e64099fffa9365345060b41a2a7c210e21b7e1987d71bbac7d175c42735",
     "signature_verified": true,
     "debuggable": false
   },
@@ -36,10 +36,11 @@
     "prior_verified": true
   },
   "supplied_wordmark_implemented": true,
-  "hulu_studios_verified": false,
+  "hulu_studios_verified": true,
   "studio_presentation_verified": false,
   "disney_circle_size_verified": false,
   "arc_alignment_verified": true,
+  "hulu_carousel_verified": true,
   "public_menu_and_category_ui_verified": true,
   "provider_playback_verified": false,
   "lint": {
@@ -54,197 +55,627 @@
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "af5cb4ea-d441-44aa-b926-a1e9ebf5dffa",
-    "time_utc": "2026-12-01T20:55:23.038903+00:00",
-    "release": "0.6.5-arc-lock-private",
-    "apk_sha256": "8fb2acb2371e723b9faf41e73cae13698114cb1dcf643f82cafe239c0d69d954",
-    "scope_kind": "arc_alignment",
-    "scope": "Actual unchanged visible line on Disney studios, genres and Hulu; studio logos/labels aligned to its measured path and tangent; original selection order, provider catalogs and Back. No playback test.",
+    "operation_id": "31aff9fd-e02b-494e-bf40-4caf51dbf412",
+    "time_utc": "2026-12-01T22:01:36.216258+00:00",
+    "release": "0.6.6-hulu-scroll-private",
+    "apk_sha256": "a42c3e64099fffa9365345060b41a2a7c210e21b7e1987d71bbac7d175c42735",
+    "scope_kind": "hulu_carousel",
+    "scope": "Real Hulu five-slot start/center/end focus, every returned studio, reverse and rapid remote input, marker pixels, Back, and the unchanged arc on Disney studios/genres/Hulu. No playback test.",
     "checks": {
-      "original_disney_studio_order_and_dpad_selection": true,
-      "actual_disney_studio_catalog_and_back": true,
-      "actual_genre_catalog_and_back": true,
-      "line_visible_on_all_three_screen_types": true,
-      "actual_rendered_line_pixels_present": true,
-      "items_follow_same_line_and_tangent": true,
-      "provider_transparent_logos_used": true,
-      "circle_bottom_and_size_preserved": true,
-      "no_uncaught_exception": true
+      "actual_catalog_and_back_restoration": true,
+      "rapid_input_keeps_app_process": true,
+      "disney_and_genre_navigation_preserved": true,
+      "all_provider_studios_in_requested_focus_phases": true,
+      "all_windows_fully_populated": true,
+      "reverse_and_finite_boundaries": true,
+      "cached_window_views_reused": true,
+      "moving_focus_underline_verified": true,
+      "unchanged_arc_on_every_screen_type": true,
+      "no_uncaught_exception": true,
+      "no_focus_assignment_failures": true,
+      "persistent_five_slot_pool": true
     },
-    "screens": [
+    "observations": [
       {
-        "name": "disney-arc-1",
-        "focus": "Disney",
-        "guide_sample_peak": 53,
-        "provider_logo_displayed": true,
-        "circle_bounds": [
-          576,
-          40,
-          1344,
-          808
+        "stage": "initial",
+        "index": 0,
+        "visible_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
         ],
-        "focused_control_bounds": [
-          422,
-          727,
-          598,
-          873
-        ]
+        "focus_slot": 0
       },
       {
-        "name": "disney-arc-2",
-        "focus": "Pixar",
-        "guide_sample_peak": 53,
-        "provider_logo_displayed": true,
-        "circle_bounds": [
-          576,
-          40,
-          1344,
-          808
+        "stage": "initial-rapid-right",
+        "index": 20,
+        "visible_indices": [
+          16,
+          17,
+          18,
+          19,
+          20
         ],
-        "focused_control_bounds": [
-          598,
-          801,
-          770,
-          931
-        ]
+        "focus_slot": 4
       },
       {
-        "name": "disney-arc-6",
-        "focus": "ESPN",
-        "guide_sample_peak": 53,
-        "provider_logo_displayed": true,
-        "circle_bounds": [
-          576,
-          40,
-          1344,
-          808
+        "stage": "initial-rapid-left",
+        "index": 0,
+        "visible_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
         ],
-        "focused_control_bounds": [
-          1322,
-          727,
-          1498,
-          873
-        ]
+        "focus_slot": 0
       },
       {
-        "name": "genre-arc-seasonal",
-        "focus": "Seasonal",
-        "guide_sample_peak": 53,
-        "provider_logo_displayed": false,
-        "circle_bounds": [
-          576,
-          40,
-          1344,
-          808
+        "stage": "forward",
+        "index": 0,
+        "visible_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
         ],
-        "focused_control_bounds": [
-          588,
-          797,
-          758,
-          927
-        ]
+        "focus_slot": 0
       },
       {
-        "name": "genre-arc-comedy",
-        "focus": "Comedy",
-        "guide_sample_peak": 53,
-        "provider_logo_displayed": false,
-        "circle_bounds": [
-          576,
-          40,
-          1344,
-          808
+        "stage": "forward",
+        "index": 1,
+        "visible_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
         ],
-        "focused_control_bounds": [
-          759,
-          842,
-          907,
-          950
-        ]
+        "focus_slot": 1
       },
       {
-        "name": "hulu-arc-first",
-        "focus": "A&E",
-        "guide_sample_peak": 53,
-        "provider_logo_displayed": true,
-        "circle_bounds": [
-          576,
-          40,
-          1344,
-          808
+        "stage": "forward",
+        "index": 2,
+        "visible_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
         ],
-        "focused_control_bounds": [
-          884,
-          858,
-          1036,
-          950
-        ]
+        "focus_slot": 2
       },
       {
-        "name": "hulu-arc-second",
-        "focus": "ABC",
-        "guide_sample_peak": 53,
-        "provider_logo_displayed": true,
-        "circle_bounds": [
-          576,
-          40,
-          1344,
-          808
+        "stage": "forward",
+        "index": 3,
+        "visible_indices": [
+          1,
+          2,
+          3,
+          4,
+          5
         ],
-        "focused_control_bounds": [
-          884,
-          858,
-          1036,
-          950
-        ]
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 4,
+        "visible_indices": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 5,
+        "visible_indices": [
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 6,
+        "visible_indices": [
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 7,
+        "visible_indices": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 8,
+        "visible_indices": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 9,
+        "visible_indices": [
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 10,
+        "visible_indices": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 11,
+        "visible_indices": [
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 12,
+        "visible_indices": [
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 13,
+        "visible_indices": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 14,
+        "visible_indices": [
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 15,
+        "visible_indices": [
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 16,
+        "visible_indices": [
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 17,
+        "visible_indices": [
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 18,
+        "visible_indices": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "forward",
+        "index": 19,
+        "visible_indices": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "focus_slot": 3
+      },
+      {
+        "stage": "forward",
+        "index": 20,
+        "visible_indices": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "focus_slot": 4
+      },
+      {
+        "stage": "right-boundary",
+        "index": 20,
+        "visible_indices": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "focus_slot": 4
+      },
+      {
+        "stage": "back-restored",
+        "index": 20,
+        "visible_indices": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "focus_slot": 4
+      },
+      {
+        "stage": "reverse",
+        "index": 19,
+        "visible_indices": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "focus_slot": 3
+      },
+      {
+        "stage": "reverse",
+        "index": 18,
+        "visible_indices": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "reverse",
+        "index": 10,
+        "visible_indices": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "reverse",
+        "index": 3,
+        "visible_indices": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "reverse",
+        "index": 2,
+        "visible_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "focus_slot": 2
+      },
+      {
+        "stage": "reverse",
+        "index": 1,
+        "visible_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "focus_slot": 1
+      },
+      {
+        "stage": "reverse",
+        "index": 0,
+        "visible_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "focus_slot": 0
+      },
+      {
+        "stage": "left-boundary",
+        "index": 0,
+        "visible_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "focus_slot": 0
+      },
+      {
+        "stage": "rapid-right",
+        "index": 20,
+        "visible_indices": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "focus_slot": 4
+      },
+      {
+        "stage": "rapid-left",
+        "index": 0,
+        "visible_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "focus_slot": 0
+      },
+      {
+        "stage": "final-initial",
+        "index": 0,
+        "visible_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "focus_slot": 0
+      }
+    ],
+    "captures": [
+      {
+        "name": "hulu-initial-0",
+        "index": 0,
+        "line_peak": 53
+      },
+      {
+        "name": "hulu-initial-rapid-right-20",
+        "index": 20,
+        "line_peak": 53
+      },
+      {
+        "name": "hulu-initial-rapid-left-0",
+        "index": 0,
+        "line_peak": 53
+      },
+      {
+        "name": "hulu-forward-0",
+        "index": 0,
+        "line_peak": 53
+      },
+      {
+        "name": "hulu-forward-1",
+        "index": 1,
+        "line_peak": 53
+      },
+      {
+        "name": "hulu-forward-2",
+        "index": 2,
+        "line_peak": 53
+      },
+      {
+        "name": "hulu-forward-3",
+        "index": 3,
+        "line_peak": 53
+      },
+      {
+        "name": "hulu-forward-18",
+        "index": 18,
+        "line_peak": 53
+      },
+      {
+        "name": "hulu-forward-19",
+        "index": 19,
+        "line_peak": 53
+      },
+      {
+        "name": "hulu-forward-20",
+        "index": 20,
+        "line_peak": 53
+      },
+      {
+        "name": "hulu-back-restored-20",
+        "index": 20,
+        "line_peak": 53
+      },
+      {
+        "name": "hulu-reverse-2",
+        "index": 2,
+        "line_peak": 53
+      },
+      {
+        "name": "hulu-reverse-0",
+        "index": 0,
+        "line_peak": 53
+      },
+      {
+        "name": "hulu-rapid-right-20",
+        "index": 20,
+        "line_peak": 53
+      },
+      {
+        "name": "hulu-rapid-left-0",
+        "index": 0,
+        "line_peak": 53
+      },
+      {
+        "name": "disney-arc-regression",
+        "index": null,
+        "line_peak": 53
+      },
+      {
+        "name": "genre-arc-regression",
+        "index": null,
+        "line_peak": 53
       }
     ],
     "logging_failure": false,
     "playback_verified": false,
-    "baseline_studio_order": [
-      "Disney",
-      "Pixar",
-      "Marvel",
-      "Star Wars",
+    "returned_studios": [
+      "A&E",
+      "ABC",
+      "ABC News",
+      "Adult Swim",
+      "Andscape",
+      "Comedy Central",
+      "Disney XD",
+      "FOX",
+      "Freeform",
+      "FX",
+      "FYI",
+      "Hulu Original Series",
+      "Lifetime",
+      "LMN",
+      "MTV",
       "National Geographic",
-      "ESPN"
+      "Nickelodeon",
+      "Onyx Collective",
+      "Searchlight Pictures",
+      "The HISTORY Channel",
+      "Twentieth Century Studios"
     ],
     "account_login_verified": true,
     "authenticated_catalog_verified": true,
     "collection_navigation_verified": true,
     "genre_ui_verified": true,
-    "app_run_id": "2a753cad-fdff-4e4e-a58f-ec08bd56792e",
+    "app_run_id": "0ab2c984-bd26-486c-84d7-e57168d54dec",
     "complete_report_transfer": {
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 8810354,
+      "bytes": 10251769,
       "declared_bytes_match": true,
-      "valid_json_lines": 17093,
-      "release": "0.6.5-arc-lock-private",
+      "valid_json_lines": 19309,
+      "release": "0.6.6-hulu-scroll-private",
       "read_permission_granted": true,
-      "sha256": "d516cd74bf4625ab0704c1976a774220c8ebd5ba3479d78cb6f494de93906d83"
+      "sha256": "936f796021baf7dc348c0fa50ce98d9629a6aa487a4b0713f51867a35dd1a492"
     },
-    "layout_events": 21,
-    "guide_geometry": {
-      "max_native_center_error": 0.6618667721926349,
-      "max_tangent_rotation_error_degrees": 0.011234126656759713
+    "window_events": 122,
+    "geometry": {
+      "max_item_center_error": 0.6195581855911739,
+      "max_tangent_error_degrees": 0.011234126656759713,
+      "max_marker_center_error": 0.5611562622470343
     },
     "outcome": "success",
-    "arc_source_verification": {
-      "visible_line_and_placement_algorithms_unchanged": true,
-      "only_arc_rendering_and_studio_mark_presentation_changed": true,
-      "brand_browse_action_and_provider_transport_unchanged": true,
-      "lock_verified": true
+    "focus_audit": {
+      "verified_utc": "2026-12-01T22:05:45.778342+00:00",
+      "focus_assignment_failures": 0,
+      "pool_sizes": [
+        5
+      ]
+    },
+    "carousel_source_verification": {
+      "line_fingerprint_and_painting_unchanged": true,
+      "disney_and_genre_placement_unchanged": true,
+      "only_authorized_hulu_window_focus_and_prefetch_changed": true,
+      "provider_player_session_and_rail_source_unchanged": true
     },
     "runtime_source_changes": [
       "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
-      "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
       "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Actual unchanged visible line on Disney studios, genres and Hulu; studio logos/labels aligned to its measured path and tangent; original selection order, provider catalogs and Back. No playback test.",
+  "verification_scope": "Real Hulu five-slot start/center/end focus, every returned studio, reverse and rapid remote input, marker pixels, Back, and the unchanged arc on Disney studios/genres/Hulu. No playback test.",
   "ui_only_update": true,
   "hulu_studios_update": false,
   "prior_real_playback_verification": {
@@ -253,8 +684,8 @@
     "playback_verified": true,
     "player_session_and_rail_source_unchanged": true,
     "existing_auth_and_playback_transport_methods_unchanged": true,
-    "catalog_addition": "Disney brand artwork parsing mode",
-    "provider_catalog_source_unchanged": false
+    "catalog_addition": null,
+    "provider_catalog_source_unchanged": true
   },
   "publication": "Development upload authorized for main and testing; no release promotion.",
   "account_login_verified": true,

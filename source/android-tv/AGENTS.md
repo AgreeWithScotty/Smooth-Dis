@@ -20,13 +20,20 @@
 - Latest studio presentation correction: show the whole center artwork/wordmark;
   prefer the transparent studio logo and fit every visible pixel inside the circle.
   Enlarge the Hulu studio circle upward to 384 design pixels at y=20, preserving
-  its previous bottom at y=404 and the existing arc position. Keep the selected
-  studio logo and its selection line centered under that arc at every index.
+  its previous bottom at y=404 and the existing arc position. The newer Hulu
+  scrolling request below supersedes the old always-centered focus behavior.
   Remove the on-screen studio counter. Preserve returned actions and remote Back.
 - Prior circle-only request (later arc-alignment correction takes precedence): enlarge only their center circles upward
   to 384 design pixels at y=20, retaining the bottom at y=404. Do not alter any
   logo/category selection positions, focus, styling, arc or navigation. Keep the
   existing Hulu presentation. Verify the selector stays identical before/after.
+- Latest Hulu scrolling request (user corrected the start to FAR LEFT): fill all
+  five visible slots initially. Focus moves left-to-center without scrolling,
+  remains centered while the bounded window scrolls, then moves center-to-right
+  after the last studio reaches the far-right slot. Reverse symmetrically; never
+  wrap or fabricate studios. The short coral focus underline moves with the
+  selected logo. The faint arc line itself NEVER moves or changes. Keep windows
+  filled, avoid stale/reentrant focus callbacks and artwork flicker, retain Back.
 - Long title descriptions must scroll automatically; do not require a Read more
   button. Keep title, metadata and playback controls visible while text scrolls.
 - Genre labels must follow the exact faint guide path beneath the center art,

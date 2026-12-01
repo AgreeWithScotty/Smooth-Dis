@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.6.5-arc-lock-private** opens to the new profile landing
+provider. Current version **0.6.6-hulu-scroll-private** opens to the new profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -16,16 +16,16 @@ Title details, Continue Watching, season tabs and episodes retain their styling.
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
 
-Version 0.6.5 keeps the existing visible arc line exactly where it is on Disney
-studios, genres and Hulu. Disney studio logos now use the same measured line
-positions and tangents as the guide, with a consistent gap. Transparent provider
-logos replace the pre-rotated screenshot fragments. Studio order, selection
-behavior and browse actions are retained. The enlarged circles keep their bounds.
-The arc is a hard project rule. Builds, packaging and upload preparation verify
-`design/ARC_LAYOUT_LOCK.json`; the lock has no automatic update mode. Actual
-native line pixels, rendered positions/tangents, provider catalogs and remote
-Back are checked. Earlier licensed playback proof is identified separately; no
-new streaming test is claimed for this arc correction.
+Version 0.6.6 starts Hulu studios with five filled slots and focus at the far
+left. Focus advances to the center, stays centered while the bounded window
+scrolls, then moves right after the last studio reaches the far-right slot.
+Reverse navigation is symmetric, with finite ends and no wrapping. The short
+coral underline follows the selected logo. Window views are reused when possible,
+stale/reentrant focus work is rejected and cached studio art is presented in the
+same UI pass. The faint arc line is unchanged on every studio and genre screen.
+Build, package and upload checks enforce its original fingerprint and geometry.
+Actual provider UI, scrolling, rapid remote input, Back and arc rendering checks
+record the observed scope; earlier licensed playback is identified separately.
 The exact APK, complete report and observed scope are in
 `evidence/package-validation.json`. No physical-TV or audible host-audio test
 is claimed from the compatibility emulator.
@@ -40,7 +40,7 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.6.5/Disney-Hulu-Login-Private-0.6.5.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.6.6/Disney-Hulu-Login-Private-0.6.6.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
 
 ## Watch and browse genres
@@ -197,8 +197,8 @@ identifiers, cookie values, access/refresh tokens and raw provider messages.
 ## Evidence and limits
 
 The signed current APK was checked against Disney's real service on the already
-authorized Android TV emulator. The unchanged visible line, measured studio/genre
-alignment, original selection order, provider catalogs and Back were checked. The
+authorized Android TV emulator. Five-slot Hulu focus phases, reverse/rapid input,
+catalog/Back and the unchanged arc on every screen type were checked. The
 complete scope and exact APK hash are in `evidence/validation.json`. Earlier
 TV-code pairing and licensed playback evidence are identified separately; no
 new streaming result is claimed for this studio-menu update.

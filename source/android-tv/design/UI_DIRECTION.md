@@ -157,3 +157,13 @@ rows fit the screen and provider format flags use readable labels. Actual
 account, six-brand/23-category navigation, movie and episode video, native
 Widevine and Back/cleanup checks passed on the TV compatibility emulator.
 Exact scope and complete receipts are in `evidence/releases/0.5.1/`.
+
+## Hulu studio scrolling — December 1
+
+Five fixed slots follow the unchanged arc. Initially show the first five studios
+with focus at the far left. Focus advances to the center; subsequent selections
+scroll a bounded window under it. Once the final studio occupies the far-right
+slot, the window stops and focus advances right to the last studio. Reverse this
+behavior when moving left. Keep actual provider ordering; do not wrap or invent
+content. Move only the short coral underline with the selection. The faint arc
+line remains unchanged and visible throughout.

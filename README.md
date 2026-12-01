@@ -1,21 +1,20 @@
 # Smooth Disney+
 
-## Small studio logo alignment
+## No loading text
 
-Version **0.6.8-arc-logo-center-private** fixes the small ABC mark being offset from
-its red underline. Visible pixels now center in the original arc slot at the
-same size. The red underline, faint arc, large art and scrolling are unchanged.
+Version **0.6.9-no-loading-text-private** removes loading labels from saved sign-in,
+browsing and playback preparation. The buffering/ready banner stays hidden.
+Failures and required sign-in instructions remain visible. Arc, logos and
+scrolling are unchanged.
 
-- [Signed APK](packages/android-tv/0.6.8/Disney-Hulu-Login-Private-0.6.8.apk)
+- [Signed APK](packages/android-tv/0.6.9/Disney-Hulu-Login-Private-0.6.9.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Arc layout lock](source/android-tv/design/ARC_LAYOUT_LOCK.json)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-Actual ABC mark and underline pixels confirm alignment within one screen pixel
-along the arc. Native comparisons preserve the underline, guides on all three
-menu types and large artwork exactly. Rapid bounded focus and filled slots also
-passed. Provider/player source is unchanged; prior playback is recorded separately.
+Actual UI and native player status visibility checks passed. Fresh Widevine,
+first-frame and advancing movie playback plus Back passed on the signed APK.
 Main/testing development upload only; no release promotion.
 
 ## Branches

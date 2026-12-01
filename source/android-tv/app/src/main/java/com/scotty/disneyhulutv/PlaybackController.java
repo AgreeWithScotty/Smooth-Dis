@@ -71,7 +71,7 @@ final class PlaybackController {
         if(video.findViewById(androidx.media3.ui.R.id.exo_progress) instanceof DefaultTimeBar bar){bar.setPlayedColor(TvUi.CORAL);bar.setScrubberColor(TvUi.CORAL);bar.setBufferedColor(TvUi.GRAY);}
         view.addView(video,new FrameLayout.LayoutParams(-1,-1));
         banner=new LinearLayout(context);banner.setOrientation(LinearLayout.VERTICAL);banner.setPadding(16,12,16,12);banner.setBackgroundColor(0xDD080908);
-        status=new TextView(context);status.setTextColor(Color.WHITE);status.setTextSize(17);status.setText("Connecting to stream…");banner.addView(status);
+        status=new TextView(context);status.setTextColor(Color.WHITE);status.setTextSize(17);banner.addView(status);banner.setVisibility(View.GONE);
         LinearLayout actions=new LinearLayout(context);
         actions.addView(button(context,"Diagnostic report",report));
         retry=button(context,"Retry this title",retryAction);retry.setVisibility(View.GONE);actions.addView(retry);banner.addView(actions);
@@ -79,10 +79,9 @@ final class PlaybackController {
         player.addListener(new Player.Listener(){
             @Override public void onPlaybackStateChanged(int state){
                 if(released)return;
-                log.event("player_state","player","progress",op,Diagnostics.obj("state",state));
-                if(state==Player.STATE_BUFFERING){status.setText("Buffering…");if(!rendered)banner.setVisibility(View.VISIBLE);}
-                else if(state==Player.STATE_READY)status.setText("Ready");
+                if(state==Player.STATE_BUFFERING||state==Player.STATE_READY){status.setText("");banner.setVisibility(View.GONE);}
                 else if(state==Player.STATE_ENDED){banner.setVisibility(View.VISIBLE);status.setText("Playback ended");op.finish(log,"success",Diagnostics.obj("ended",true,"video_frame_rendered",rendered));}
+                log.event("player_state","player","progress",op,Diagnostics.obj("state",state,"loading_text_visible",status.length()>0,"status_banner_visible",banner.getVisibility()==View.VISIBLE));
             }
             @Override public void onRenderedFirstFrame(){
                 if(released)return;rendered=true;banner.setVisibility(View.GONE);video.requestFocus();

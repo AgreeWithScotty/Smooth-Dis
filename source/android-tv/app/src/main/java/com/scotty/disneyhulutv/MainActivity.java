@@ -140,7 +140,7 @@ public final class MainActivity extends Activity {
         panel.addView(text("Use the email associated with your Disney+ and Hulu subscriptions. Disney will send your sign-in code by email.",16));
         email=field("MyDisney email",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         code=field("Email verification code",InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_VARIATION_PASSWORD);code.setVisibility(View.GONE);
-        panel.addView(email);panel.addView(code);status=text("Connecting to Disney…",15);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);panel.addView(status);
+        panel.addView(email);panel.addView(code);status=text("",15);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);panel.addView(status);
         primary=button("Send sign-in code",this::submit);panel.addView(primary);
         resend=button("Send another code",this::send);resend.setVisibility(View.GONE);panel.addView(resend);
         otherDevice=button("Sign in using another device",this::pair);panel.addView(otherDevice);
@@ -152,7 +152,7 @@ public final class MainActivity extends Activity {
         primary.requestFocus();
     }
     private void prepare(){run("login_prepare",op->{auth.prepare(op);return null;},ignored->{
-        status.setText("Ready. Enter your MyDisney email.");boolean requested=primary.requestFocus();
+        status.setText("Enter your MyDisney email.");boolean requested=primary.requestFocus();
         log.event("login_ready_focus","login_prepare","success",null,Diagnostics.obj("control","send_code","request_granted",requested,"has_focus",primary.hasFocus()));
     });}
     private void submit(){if(busy)return;if(codeRequested)confirm();else send();}
@@ -182,7 +182,7 @@ public final class MainActivity extends Activity {
         panel.addView(text("Open disneyplus.com/begin and enter the TV code below. Use the MyDisney account for your subscriptions.",16));
         activationCode=text(value,40);activationCode.setSaveEnabled(false);panel.addView(activationCode);
         activationExpiry=text("",15);panel.addView(activationExpiry);
-        status=text("Waiting for Disney sign-in…",16);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);panel.addView(status);
+        status=text("",16);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);panel.addView(status);
         primary=button("Get a new TV code",this::pair);primary.setEnabled(false);panel.addView(primary);
         cancel=button("Cancel / use email instead",this::cancelAttempt);panel.addView(cancel);
         reports=button("Diagnostic report",this::showReport);panel.addView(reports);cancel.requestFocus();
@@ -200,9 +200,8 @@ public final class MainActivity extends Activity {
     private interface Done<T>{void accept(T value);}
     private <T> void run(String kind,Job<T> task,Done<T> done){
         if(busy)return;catalogGeneration++;Diagnostics.Operation op=new Diagnostics.Operation(kind);active=op;setBusy(true);
-        if(accountHeading!=null&&kind.equals("session_restore"))accountHeading.setText("Checking saved sign-in…");
-        status.setText(switch(kind){case "request_code"->"Requesting a sign-in code…";case "verify_login"->"Verifying with Disney…";case "session_restore"->"Checking saved sign-in with Disney…";case "catalog_genres"->"Loading genres…";case "catalog_hulu_studios"->"Loading Hulu studios…";case "playback_prepare"->"Starting playback…";case "catalog_home","catalog_browse"->"Loading titles…";default->"Connecting to Disney…";});
-        log.event("operation_started",kind,"started",op,Diagnostics.obj());
+        status.setText("");
+        log.event("operation_started",kind,"started",op,Diagnostics.obj("loading_text_visible",status.length()>0,"controls_disabled",busy));
         executor.execute(()->{
             try{T value=task.call(op);if(value instanceof CatalogBrowser.Page page&&railPage(page)){
                     artwork.prepare(page.rows(),0,Math.min(8,page.rows().size()),false).get(45,TimeUnit.SECONDS);

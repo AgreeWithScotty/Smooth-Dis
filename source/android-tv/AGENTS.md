@@ -41,6 +41,10 @@
   mark inside its existing arc slot over the unchanged red underline. Keep its
   bitmap scale and every source pixel. The single studio-mark fitting lock update
   covers that drawing correction; the line, slot geometry and scrolling stay fixed.
+- No loading/progress text anywhere in the product UI, including saved session,
+  sign-in requests, browsing and playback connecting/buffering/ready. Keep the
+  current screen while work runs; preserve actionable errors, sign-in instructions,
+  cancellation/completion feedback and complete diagnostics. Never alter the arc.
 - Long title descriptions must scroll automatically; do not require a Read more
   button. Keep title, metadata and playback controls visible while text scrolls.
 - Genre labels must follow the exact faint guide path beneath the center art,

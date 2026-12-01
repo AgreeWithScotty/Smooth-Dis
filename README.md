@@ -1,22 +1,22 @@
 # Smooth Disney+
 
-## Complete genre and card artwork
+## Full-width circular genre artwork
 
-Version **0.6.10-whole-genre-art-private** shows complete genre images and their
-lettering inside the existing circle. Left-hand cards fit complete posters
-and use the available width for wide artwork. The arc, studio logos, scrolling
-and loading-text behavior are unchanged. No new frames are added.
+Version **0.6.11-blended-genre-art-private** extends sharp genre artwork to both sides
+of the circle. There is no side fade; only top and bottom blend into a soft
+fill made from the same image. Lettering stays readable without an inner card
+boundary. The arc, selectors, left-hand cards and scrolling are unchanged.
 
-- [Signed APK](packages/android-tv/0.6.10/Disney-Hulu-Login-Private-0.6.10.apk)
+- [Signed APK](packages/android-tv/0.6.11/Disney-Hulu-Login-Private-0.6.11.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Arc layout lock](source/android-tv/design/ARC_LAYOUT_LOCK.json)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-Actual provider artwork, native image bounds, unchanged genre selector and
-Hulu ABC pixels, scrolling and Back were checked. Player/auth source is unchanged;
-0.6.9 licensed playback proof is recorded separately. Main/testing development
-upload only; no release promotion.
+Actual native screenshots were visually reviewed. Full-width geometry, smooth
+image edges, unchanged selector/Hulu pixels, scrolling and Back passed. Player
+source is unchanged; earlier licensed playback is recorded separately.
+Main/testing development upload only; no release promotion.
 
 ## Branches
 

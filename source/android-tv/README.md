@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.6.10-whole-genre-art-private** opens to the new profile landing
+provider. Current version **0.6.11-blended-genre-art-private** opens to the new profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -15,6 +15,13 @@ title logo (text fallback) plus rating/year/runtime inside its bottom edge.
 Title details, Continue Watching, season tabs and episodes retain their styling. The existing native
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
+
+Version 0.6.11 extends sharp genre artwork to both sides of the existing circle.
+There is no side fade; only the top and bottom blend into a soft fill made from
+the same image. Lettering stays readable and the rectangular card boundary is
+removed. Left-hand poster cards keep the 0.6.10 fitting. The arc, selectors,
+studio logos, scrolling and loading-text policy are unchanged. Actual native
+screenshots and image-edge measurements record the checked result.
 
 Version 0.6.10 fits complete provider genre artwork inside the existing circle,
 keeping image lettering and edges visible. Left-hand cards contain the whole
@@ -65,7 +72,7 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.6.10/Disney-Hulu-Login-Private-0.6.10.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.6.11/Disney-Hulu-Login-Private-0.6.11.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
 
 ## Watch and browse genres
@@ -221,13 +228,13 @@ identifiers, cookie values, access/refresh tokens and raw provider messages.
 
 ## Evidence and limits
 
-The current signed APK was checked on the already authorized Android TV emulator.
-Complete provider genre images now fit inside the existing circle. Native card
-image matrices fit complete posters inside their views. Actual screenshots
-preserve all genre selector pixels and the entire Hulu ABC screen. Scrolling
-and Back were checked; exact scope and hash are in `evidence/validation.json`.
-Player/authentication source is unchanged. The real licensed playback result
-from 0.6.9 is identified separately; no new streaming result is claimed.
+The current signed APK was checked on the authorized Android TV emulator.
+Sharp genre artwork spans the entire circle width with no side fade. Only
+top and bottom transitions blend into a soft fill from the same image. Native
+screenshots were visually reviewed for readable lettering and smooth edges;
+pixel checks preserve the selectors and complete Hulu ABC screen. Exact scope
+and hash are in `evidence/validation.json`. Player/auth source is unchanged;
+0.6.9 licensed playback is recorded separately. No new streaming test is claimed.
 
 The public TV configuration and anonymous registration were observed on Disney's
 real services. Login mutation structure was researched from the maintainer's

@@ -1,17 +1,18 @@
-# Complete genre and card artwork — December 1, 2026
+# Full-width circular genre artwork — December 1, 2026
 
-Version 0.6.10 fits the whole provider genre image inside the existing circle,
-including lettering near its edges. Left-hand cards use the available image
-width and FIT_CENTER to show whole posters at their original aspect ratio.
-There are no new frames. Scrolling, focus and preloading remain unchanged.
+Version 0.6.11 extends sharp genre artwork to both edges of the existing
+circle. Horizontal feathering is zero. Only top and bottom blend into a soft
+cover from the same provider image. Lettering stays readable and there is no
+inner square/card boundary. Left-hand cards retain their prior fitting.
 
-Fitting is configured per genre view outside the protected arc renderer. The
-entire arc lock and all six protected sections remain byte-identical. Native
-screenshots preserve all genre selector pixels and the whole Hulu ABC screen.
-Actual circle draw bounds keep all four bitmap corners inside the circle; card
-image matrices keep full image bounds inside the card. Scrolling and Back passed.
+The final signed APK passed ten native assertions. Seven circle draws span
+both sides, with no side blending. Top/bottom edge measurements are smooth;
+four real screenshots were visually reviewed. Whole genre selector and Hulu
+ABC pixels are unchanged. Ten card draws, scrolling, Back and no-loading-text
+checks passed. The first seamed preview was rejected and never published.
 
-Diagnostics record actual bitmap, drawable and rendered bounds. Provider/auth,
-DRM, playback, loading-text policy and dependency pins are unchanged. The real
-licensed playback result from 0.6.9 is retained separately. No new streaming
-result is claimed. Main/testing development upload only.
+Only the genre-circle drawable and app version changed. All six protected arc
+sections, the entire lock, MainActivity, TvUi, ContentRail, studio logos, assets,
+provider/auth, playback and dependencies are unchanged. Prior 0.6.9 licensed
+playback is retained separately; no new streaming result is claimed.
+Main/testing development upload only. See evidence/validation.json.

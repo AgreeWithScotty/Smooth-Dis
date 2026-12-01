@@ -41,10 +41,12 @@
   mark inside its existing arc slot over the unchanged red underline. Keep its
   bitmap scale and every source pixel. The single studio-mark fitting lock update
   covers that drawing correction; the line, slot geometry and scrolling stay fixed.
-- Fit the complete provider genre artwork inside the existing circle, including
-  baked-in lettering. Left-hand card images use FIT_CENTER and the available
-  width at their original aspect ratio. No cropped image edges or new frames.
-  Configure fitting outside the protected arc renderer; preserve every arc lock.
+- Latest circle-art correction supersedes the inscribed rectangular image:
+  extend sharp genre artwork to the circle's left/right edges with no side fade;
+  blend only the top and bottom into a soft fill from the same provider image.
+  Keep lettering readable and show no inner square/card edge. Review actual
+  screenshots as well as native geometry. Left-hand posters retain FIT_CENTER.
+  Keep fitting outside the protected arc renderer and preserve every arc lock.
 - No loading/progress text anywhere in the product UI, including saved session,
   sign-in requests, browsing and playback connecting/buffering/ready. Keep the
   current screen while work runs; preserve actionable errors, sign-in instructions,

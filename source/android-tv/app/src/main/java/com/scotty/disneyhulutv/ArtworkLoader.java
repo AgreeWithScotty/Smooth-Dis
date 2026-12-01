@@ -47,14 +47,36 @@ final class ArtworkLoader {
         });
     }
     private final class ContainedCircleArt extends Drawable {
-        final Bitmap bitmap;final Paint paint=new Paint(3);final String attempt=UUID.randomUUID().toString();int lastWidth,lastHeight;
-        ContainedCircleArt(Bitmap bitmap){this.bitmap=bitmap;}
+        final Bitmap bitmap,soft;final Paint paint=new Paint(3),mask=new Paint(3);final String attempt=UUID.randomUUID().toString();int lastWidth,lastHeight;
+        final BitmapShader fill;final ColorMatrixColorFilter fillTone;final long started=SystemClock.elapsedRealtime();
+        ContainedCircleArt(Bitmap bitmap){
+            this.bitmap=bitmap;Bitmap background=bitmap;
+            try{background=softEdges(bitmap);}catch(RuntimeException error){log.event("genre_background_blend","genre_art","failure",null,Diagnostics.obj("attempt_id",attempt,"exception",Diagnostics.exception(error),"edge_extension_fallback",true));}
+            soft=background;fill=new BitmapShader(soft,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP);
+            ColorMatrix tone=new ColorMatrix();tone.setSaturation(.7f);ColorMatrix dim=new ColorMatrix(new float[]{.7f,0,0,0,0,0,.7f,0,0,0,0,0,.7f,0,0,0,0,0,1,0});tone.postConcat(dim);fillTone=new ColorMatrixColorFilter(tone);
+            mask.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
+        }
+        private Bitmap softEdges(Bitmap source){
+            float reduction=32f/Math.max(source.getWidth(),source.getHeight());int w=Math.max(1,Math.round(source.getWidth()*reduction)),h=Math.max(1,Math.round(source.getHeight()*reduction));
+            Bitmap small=Bitmap.createScaledBitmap(source,w,h,true);int[] pixels=new int[w*h],temp=new int[w*h];small.getPixels(pixels,0,w,0,0,w,h);
+            for(int pass=0;pass<2;pass++)for(int axis=0;axis<2;axis++){
+                for(int y=0;y<h;y++)for(int x=0;x<w;x++){int a=0,r=0,g=0,b=0;for(int d=-2;d<=2;d++){int xx=axis==0?Math.max(0,Math.min(w-1,x+d)):x,yy=axis==1?Math.max(0,Math.min(h-1,y+d)):y;int c=pixels[yy*w+xx];a+=Color.alpha(c);r+=Color.red(c);g+=Color.green(c);b+=Color.blue(c);}temp[y*w+x]=Color.argb(a/5,r/5,g/5,b/5);}
+                int[] swap=pixels;pixels=temp;temp=swap;
+            }
+            return Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
+        }
         @Override public void draw(Canvas canvas){
-            Rect bounds=getBounds();float diameter=Math.min(bounds.width(),bounds.height()),scale=diameter*.94f/(float)Math.hypot(bitmap.getWidth(),bitmap.getHeight());
+            Rect bounds=getBounds();if(bounds.isEmpty())return;float diameter=Math.min(bounds.width(),bounds.height()),scale=diameter/bitmap.getWidth();
             float width=bitmap.getWidth()*scale,height=bitmap.getHeight()*scale;RectF target=new RectF(bounds.exactCenterX()-width/2,bounds.exactCenterY()-height/2,bounds.exactCenterX()+width/2,bounds.exactCenterY()+height/2);
-            paint.setColor(0xff0d100d);canvas.drawOval(new RectF(bounds),paint);canvas.drawBitmap(bitmap,null,target,paint);
+            paint.setShader(null);paint.setColorFilter(null);paint.setColor(0xff0d100d);canvas.drawOval(new RectF(bounds),paint);
+            float backgroundScale=Math.max(bounds.width()/(float)soft.getWidth(),bounds.height()/(float)soft.getHeight());Matrix mapping=new Matrix();mapping.setScale(backgroundScale,backgroundScale);mapping.postTranslate(bounds.exactCenterX()-soft.getWidth()*backgroundScale/2,bounds.exactCenterY()-soft.getHeight()*backgroundScale/2);fill.setLocalMatrix(mapping);
+            paint.setShader(fill);paint.setColorFilter(fillTone);canvas.drawOval(new RectF(bounds),paint);paint.setShader(null);paint.setColorFilter(null);
+            int layer=canvas.saveLayer(new RectF(bounds),null);canvas.drawBitmap(bitmap,null,target,paint);
+            int[] alpha={Color.TRANSPARENT,Color.WHITE,Color.WHITE,Color.TRANSPARENT};
+            Shader vertical=new LinearGradient(0,target.top,0,target.bottom,alpha,new float[]{0,.10f,.92f,1},Shader.TileMode.CLAMP);
+            mask.setShader(vertical);canvas.drawRect(new RectF(bounds),mask);canvas.restoreToCount(layer);
             if(lastWidth!=bounds.width()||lastHeight!=bounds.height()){
-                lastWidth=bounds.width();lastHeight=bounds.height();log.event("genre_circle_art_presented","genre_art","success",null,Diagnostics.obj("attempt_id",attempt,"bitmap_width",bitmap.getWidth(),"bitmap_height",bitmap.getHeight(),"circle_diameter",diameter,"display_left",target.left,"display_top",target.top,"display_right",target.right,"display_bottom",target.bottom,"whole_source_bitmap",true,"fit_mode","whole_image_inside_circle","cropped",false));
+                lastWidth=bounds.width();lastHeight=bounds.height();log.event("genre_circle_art_presented","genre_art","success",null,Diagnostics.obj("attempt_id",attempt,"elapsed_ms",SystemClock.elapsedRealtime()-started,"bitmap_width",bitmap.getWidth(),"bitmap_height",bitmap.getHeight(),"circle_diameter",diameter,"display_left",target.left,"display_top",target.top,"display_right",target.right,"display_bottom",target.bottom,"fit_mode","full_width_art_with_vertical_blend","background_mode","blurred_cover","background_width",soft.getWidth(),"background_height",soft.getHeight(),"horizontal_feather",0,"vertical_feather",height*.10f,"bottom_feather",height*.08f,"rectangle_border_drawn",false,"outer_clip","existing_circle"));
             }
         }
         @Override public void setAlpha(int alpha){paint.setAlpha(alpha);}@Override public void setColorFilter(ColorFilter filter){paint.setColorFilter(filter);}@Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}

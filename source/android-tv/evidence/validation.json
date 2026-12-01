@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-01T23:23:12.496173+00:00",
-  "release": "0.6.10-whole-genre-art-private",
-  "version_code": 18,
+  "verified_utc": "2026-12-01T23:41:13.234692+00:00",
+  "release": "0.6.11-blended-genre-art-private",
+  "version_code": 19,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.6.10.apk",
-    "bytes": 5869702,
-    "sha256": "ad759f463652960e72eab7e0572ae330b6a9643202875acd9639137b81bb3e44",
+    "file": "Disney-Hulu-Login-Private-0.6.11.apk",
+    "bytes": 5870162,
+    "sha256": "996f534f7c18819bafb5e113396987bc535c60af2aa74a50ba7af9b7bb74a7cf",
     "signature_verified": true,
     "debuggable": false
   },
@@ -44,7 +44,8 @@
   "studio_art_alignment_verified": false,
   "studio_arc_logo_alignment_verified": false,
   "loading_text_removed_verified": false,
-  "whole_genre_art_verified": true,
+  "whole_genre_art_verified": false,
+  "blended_genre_art_verified": true,
   "public_menu_and_category_ui_verified": true,
   "provider_playback_verified": false,
   "lint": {
@@ -59,17 +60,19 @@
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "ee46c6e5-d9f6-4a19-8598-257c00251f16",
-    "time_utc": "2026-12-01T23:20:57.279445+00:00",
-    "release": "0.6.10-whole-genre-art-private",
-    "apk_sha256": "ad759f463652960e72eab7e0572ae330b6a9643202875acd9639137b81bb3e44",
-    "scope_kind": "whole_genre_art",
-    "scope": "Actual provider genre circles and left cards, complete bitmap bounds, full native selector/Hulu pixel preservation, scrolling and Back. No new playback test; player source unchanged.",
+    "operation_id": "372abe00-7e25-4e5f-aa5a-4ff68c308011",
+    "time_utc": "2026-12-01T23:38:48.428893+00:00",
+    "release": "0.6.11-blended-genre-art-private",
+    "apk_sha256": "996f534f7c18819bafb5e113396987bc535c60af2aa74a50ba7af9b7bb74a7cf",
+    "scope_kind": "blended_genre_art",
+    "scope": "Real sharp genre artwork reaching both circle sides, no side blending, soft top/bottom transitions measured in native screenshots, unchanged selectors/Hulu, card fitting, scrolling and Back. No playback test; player source unchanged.",
     "checks": {
       "whole_hulu_abc_screen_pixel_identical": true,
       "genre_arc_and_all_selector_pixels_identical": true,
       "card_scroll_and_genre_back_focus_preserved": true,
-      "all_observed_genre_bitmaps_inside_circle": true,
+      "top_and_bottom_transitions_have_no_sharp_seam": true,
+      "artwork_reaches_circle_sides_without_side_feather": true,
+      "circle_artwork_fills_previous_matte": true,
       "all_observed_card_bitmaps_inside_view": true,
       "original_image_aspects_retained": true,
       "no_new_loading_text": true,
@@ -79,10 +82,10 @@
     "playback_verified": false,
     "captures": [
       "hulu-unchanged",
-      "genre-whole-art-0",
-      "genre-whole-art-1",
-      "genre-whole-art-3",
-      "genre-whole-art-5",
+      "genre-blended-art-0",
+      "genre-blended-art-1",
+      "genre-blended-art-3",
+      "genre-blended-art-5",
       "genre-cards-whole-art",
       "genre-cards-after-scrolling"
     ],
@@ -94,26 +97,30 @@
       "Action/Adventure",
       "Comedy"
     ],
+    "native_edge_transition_mean_rgb_deltas": [
+      2.8211805555555554,
+      0.8342013888888888
+    ],
     "account_login_verified": true,
     "authenticated_catalog_verified": true,
     "collection_navigation_verified": true,
     "genre_ui_verified": true,
-    "app_run_id": "4c45f0f2-fc3d-4184-afe4-67fd000570f3",
+    "app_run_id": "d33ca90c-7894-4f83-869c-b6e5e29e70a5",
     "complete_report_transfer": {
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 12181489,
+      "bytes": 12805511,
       "declared_bytes_match": true,
-      "valid_json_lines": 22397,
-      "release": "0.6.10-whole-genre-art-private",
+      "valid_json_lines": 23556,
+      "release": "0.6.11-blended-genre-art-private",
       "read_permission_granted": true,
-      "sha256": "5b2800e6f5114343fcca5d4f5d2e5df8c8fad2ee66b3721248c59ae78ce6e36f"
+      "sha256": "dc53e220751e9f7a6a1c35d62c024188947541f11334ad7516a4e9c699be1519"
     },
     "complete_report_file": {
-      "file": "complete-report-whole-genre-art.jsonl",
-      "bytes": 12181489,
-      "sha256": "5b2800e6f5114343fcca5d4f5d2e5df8c8fad2ee66b3721248c59ae78ce6e36f"
+      "file": "complete-report-blended-genre-art.jsonl",
+      "bytes": 12805511,
+      "sha256": "dc53e220751e9f7a6a1c35d62c024188947541f11334ad7516a4e9c699be1519"
     },
     "genre_circle_draws": 7,
     "card_draws": 10,
@@ -138,30 +145,53 @@
       ]
     ],
     "outcome": "success",
-    "whole_art_source_verification": {
-      "all_six_arc_sections_and_lock_byte_identical": true,
-      "only_per_view_genre_fit_and_card_image_presentation_changed": true,
-      "studio_logos_profile_art_and_title_orbs_unchanged": true,
-      "provider_player_session_and_rail_behavior_unchanged": true,
-      "card_native_matrix_and_circle_corner_fit_verified": true
+    "visual_review_verified": true,
+    "visual_review": {
+      "method": "Actual emulator screenshot review",
+      "images": [
+        {
+          "file": "genre-blended-art-0.png",
+          "sha256": "d81643cc8d2e647c15bc71f5acbea2941456d35e42bdb2815f0fad4fff0f3a9f"
+        },
+        {
+          "file": "genre-blended-art-1.png",
+          "sha256": "3be9f96154657242ca08b284068409596b7cc5a6d5906679adb9fe516badd7a5"
+        },
+        {
+          "file": "genre-blended-art-3.png",
+          "sha256": "6fb685964d622673d03201eb9bd086bb1f1b00291627823f9859e9c3b33cb133"
+        },
+        {
+          "file": "genre-blended-art-5.png",
+          "sha256": "b41e6c792f92b84e4b74573f9167c41946b0c471cea8000bae09cf8a3fc85e2b"
+        }
+      ],
+      "sharp_art_reaches_sides": true,
+      "no_side_fade": true,
+      "featured_and_seasonal_embedded_lettering_readable": true,
+      "top_bottom_transition_only": true
+    },
+    "circular_art_source_verification": {
+      "only_genre_circle_composite_and_diagnostics_changed": true,
+      "left_cards_main_activity_tv_ui_and_arc_lock_byte_identical": true,
+      "image_spans_circle_width_and_has_no_side_blending": true,
+      "all_six_protected_sections_unchanged": true,
+      "provider_auth_player_and_dependencies_unchanged": true
     },
     "runtime_source_changes": [
       "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
-      "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
-      "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
-      "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Actual provider genre circles and left cards, complete bitmap bounds, full native selector/Hulu pixel preservation, scrolling and Back. No new playback test; player source unchanged.",
+  "verification_scope": "Real sharp genre artwork reaching both circle sides, no side blending, soft top/bottom transitions measured in native screenshots, unchanged selectors/Hulu, card fitting, scrolling and Back. No playback test; player source unchanged.",
   "ui_only_update": true,
   "hulu_studios_update": false,
   "prior_real_playback_verification": {
     "release": "0.6.9-no-loading-text-private",
     "apk_sha256": "ddaed6384d1bad693c3a052cda4ed4fcdfc7340f4aeb61a499afc5da395c5abf",
     "playback_verified": true,
-    "player_session_and_rail_source_unchanged": false,
-    "rail_poster_presentation_only_changed": true,
+    "player_session_and_rail_source_unchanged": true,
+    "rail_poster_presentation_only_changed": false,
     "player_status_presentation_only_changed": false,
     "existing_auth_and_playback_transport_methods_unchanged": true,
     "catalog_addition": null,

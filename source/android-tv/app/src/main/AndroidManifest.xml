@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-feature android:name="android.software.leanback" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-    <application android:label="Smooth Dis" android:theme="@style/AppTheme"
+    <application android:label="Smooth Disney+" android:theme="@style/AppTheme"
         android:icon="@drawable/app_icon" android:banner="@drawable/tv_banner"
         android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/data_extraction_rules"
         android:usesCleartextTraffic="false" android:supportsRtl="true">

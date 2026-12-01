@@ -1,0 +1,9 @@
+{
+  "time_utc": "2026-12-01T18:45:55.548545+00:00",
+  "asset": "app/src/main/assets/branding/wordmark.jpg",
+  "bytes": 176063,
+  "sha256": "e10f80e4a8d06099c1a0413aad464f5baf14c55c9c57ace9d3ed816a5e7eb2d9",
+  "name": "Smooth Disney+",
+  "original_bytes_preserved": true,
+  "presentation": "Native drawable source rectangle removes surrounding empty margin; source image is unchanged."
+}

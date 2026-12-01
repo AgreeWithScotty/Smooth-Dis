@@ -1,5 +1,6 @@
 package com.scotty.disneyhulutv;
 
+import android.content.Context;
 import android.graphics.*;
 import android.graphics.drawable.*;
 import android.os.*;
@@ -13,18 +14,47 @@ import java.util.concurrent.*;
 /** Bounded, credential-free public artwork loader. URLs and image payloads are never logged. */
 final class ArtworkLoader {
     private final Diagnostics log;
-    private final ExecutorService pool=Executors.newFixedThreadPool(3);
+    private final ExecutorService pool=Executors.newFixedThreadPool(6);
+    private final ExecutorService secondary=Executors.newFixedThreadPool(2);
     private final Handler main=new Handler(Looper.getMainLooper());
     private final Set<Diagnostics.Operation> operations=ConcurrentHashMap.newKeySet();
-    private final LruCache<String,Bitmap> cache=new LruCache<>(32*1024*1024){@Override protected int sizeOf(String key,Bitmap b){return b.getAllocationByteCount();}};
+    private final LruCache<String,Bitmap> cache=new LruCache<>(64*1024*1024){@Override protected int sizeOf(String key,Bitmap b){return b.getAllocationByteCount();}};
+    private final ConcurrentHashMap<String,CompletableFuture<Bitmap>> flights=new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String,Long> failures=new ConcurrentHashMap<>();
+    private final File disk;
     private volatile boolean closed;
-    ArtworkLoader(Diagnostics log){this.log=log;}
-    void show(ImageView view,String address){
-        view.setTag(address);view.setImageDrawable(new ColorDrawable(0xff181a18));if(address==null||address.isEmpty())return;
-        Bitmap cached=cache.get(address);if(cached!=null){view.setImageBitmap(cached);return;}
-        pool.execute(()->{
+    ArtworkLoader(Context context,Diagnostics log){this.log=log;disk=new File(context.getCacheDir(),"catalog-art");if(!disk.exists()&&!disk.mkdirs())log.event("artwork_disk_cache","artwork_cache","failure",null,Diagnostics.obj("directory_unavailable",true));}
+    private File file(String address){try{byte[] digest=java.security.MessageDigest.getInstance("SHA-256").digest(address.getBytes(java.nio.charset.StandardCharsets.UTF_8));char[] hex="0123456789abcdef".toCharArray();StringBuilder key=new StringBuilder(64);for(byte b:digest)key.append(hex[(b&255)>>>4]).append(hex[b&15]);return new File(disk,key+".img");}catch(Exception error){throw new IllegalStateException(error);}}
+    Bitmap cached(String address){if(address==null||address.isEmpty())return null;Bitmap result=cache.get(address);if(result!=null)return result;File saved=file(address);if(saved.isFile())try{Bitmap bitmap=read(saved);cache.put(address,bitmap);saved.setLastModified(System.currentTimeMillis());return bitmap;}catch(Exception error){boolean removed=saved.delete();log.event("artwork_disk_read","artwork_cache","failure",null,Diagnostics.obj("exception",Diagnostics.exception(error),"invalid_cache_removed",removed));}return null;}
+    boolean ready(String address){return address==null||address.isEmpty()||cache.get(address)!=null||file(address).isFile()||SystemClock.elapsedRealtime()-failures.getOrDefault(address,Long.MIN_VALUE/2)<30000;}
+    void show(ImageView view,String address){show(view,address,false);}
+    void show(ImageView view,String address,boolean preserve){
+        view.setTag(address);Bitmap bitmap=cached(address);if(bitmap!=null){view.setImageBitmap(bitmap);return;}
+        if(!preserve)view.setImageDrawable(new ColorDrawable(0xff181a18));if(address==null||address.isEmpty())return;
+        preload(address).thenAccept(loaded->main.post(()->{if(!closed&&address.equals(view.getTag())&&loaded!=null)view.setImageBitmap(loaded);}));
+    }
+    void showLogo(ImageView view,android.widget.TextView fallback,String address){
+        view.setTag(address);view.setVisibility(android.view.View.GONE);fallback.setVisibility(android.view.View.VISIBLE);
+        if(address==null||address.isEmpty())return;Bitmap cached=cached(address);if(cached!=null){presentLogo(view,fallback,address,cached);return;}
+        preload(address).thenAccept(bitmap->main.post(()->{if(!closed&&address.equals(view.getTag()))presentLogo(view,fallback,address,bitmap);}));
+    }
+    private void presentLogo(ImageView view,android.widget.TextView fallback,String address,Bitmap bitmap){
+        if(!address.equals(view.getTag()))return;boolean transparent=false;
+        if(bitmap!=null&&bitmap.hasAlpha())outer:for(int y=0;y<bitmap.getHeight();y+=Math.max(1,bitmap.getHeight()/32))for(int x=0;x<bitmap.getWidth();x+=Math.max(1,bitmap.getWidth()/32))if(android.graphics.Color.alpha(bitmap.getPixel(x,y))<32){transparent=true;break outer;}
+        if(transparent){view.setImageBitmap(bitmap);view.setVisibility(android.view.View.VISIBLE);fallback.setVisibility(android.view.View.GONE);}
+        log.event("title_logo_presented","artwork_logo",transparent?"success":"progress",null,Diagnostics.obj("provider_logo_supplied",true,"transparent_bitmap",transparent,"logo_displayed",transparent,"text_fallback",!transparent));
+    }
+    CompletableFuture<Void> prepare(List<CatalogBrowser.Row> rows,int start,int end,boolean heroes){List<CompletableFuture<Bitmap>> work=new ArrayList<>();for(int i=Math.max(0,start);i<Math.min(rows.size(),end);i++){UiData.Art art=rows.get(i).info().art();work.add(preload(art.poster()));if(heroes){work.add(preload(art.hero(),secondary));work.add(preload(art.logo(),secondary));}}return CompletableFuture.allOf(work.toArray(new CompletableFuture<?>[0]));}
+    CompletableFuture<Bitmap> preload(String address){return preload(address,pool);}
+    private CompletableFuture<Bitmap> preload(String address,ExecutorService scheduler){
+        if(closed||address==null||address.isEmpty())return CompletableFuture.completedFuture(null);Bitmap bitmap=cache.get(address);if(bitmap!=null)return CompletableFuture.completedFuture(bitmap);
+        CompletableFuture<Bitmap> existing=flights.get(address);if(existing!=null)return existing;
+        CompletableFuture<Bitmap> result=new CompletableFuture<>();existing=flights.putIfAbsent(address,result);if(existing!=null)return existing;
+        if(SystemClock.elapsedRealtime()-failures.getOrDefault(address,Long.MIN_VALUE/2)<30000){flights.remove(address,result);result.complete(null);return result;}
+        try{scheduler.execute(()->{
             Diagnostics.Operation op=new Diagnostics.Operation("artwork");operations.add(op);long started=SystemClock.elapsedRealtime();
             try{
+                File saved=file(address);if(saved.isFile()){Bitmap loaded=read(saved);cache.put(address,loaded);saved.setLastModified(System.currentTimeMillis());result.complete(loaded);op.finish(log,"success",Diagnostics.obj("cache","disk","credential_headers_sent",false));return;}
                 String url=address;byte[] bytes=null;
                 for(int hop=0;hop<4;hop++){
                     if(!PlaybackPlan.https(url))throw new IOException("Unsupported artwork destination");op.check();HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
@@ -37,13 +67,14 @@ final class ArtworkLoader {
                         bytes=output.toByteArray();break;
                     }finally{op.remove(c);c.disconnect();}
                 }
-                if(bytes==null)throw new IOException("Artwork redirect limit");BitmapFactory.Options options=new BitmapFactory.Options();options.inJustDecodeBounds=true;BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);options.inSampleSize=1;
-                while(options.outWidth/options.inSampleSize>1400||options.outHeight/options.inSampleSize>1400)options.inSampleSize*=2;
-                options.inJustDecodeBounds=false;Bitmap bitmap=BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);if(bitmap==null)throw new IOException("Artwork decode failed");
-                op.check();if(closed)throw new InterruptedIOException("Artwork loader closed");cache.put(address,bitmap);main.post(()->{if(!closed&&address.equals(view.getTag()))view.setImageBitmap(bitmap);});
-                op.finish(log,"success",Diagnostics.obj("bytes",bytes.length,"width",bitmap.getWidth(),"height",bitmap.getHeight(),"credential_headers_sent",false));
-            }catch(Exception error){op.finish(log,op.cancelled?"cancel":"failure",Diagnostics.exception(error));}finally{operations.remove(op);}
-        });
+                if(bytes==null)throw new IOException("Artwork redirect limit");Bitmap loaded=decode(bytes);
+                op.check();if(closed)throw new InterruptedIOException("Artwork loader closed");cache.put(address,loaded);failures.remove(address);try{File temporary=new File(disk,file(address).getName()+".part");java.nio.file.Files.write(temporary.toPath(),bytes);java.nio.file.Files.move(temporary.toPath(),file(address).toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);trimDisk();}catch(Exception error){log.event("artwork_disk_write","artwork_cache","failure",op,Diagnostics.exception(error));}result.complete(loaded);
+                op.finish(log,"success",Diagnostics.obj("bytes",bytes.length,"width",loaded.getWidth(),"height",loaded.getHeight(),"credential_headers_sent",false));
+            }catch(Exception error){failures.put(address,SystemClock.elapsedRealtime());op.finish(log,op.cancelled?"cancel":"failure",Diagnostics.exception(error));result.complete(null);}finally{operations.remove(op);flights.remove(address,result);}
+        });}catch(RejectedExecutionException error){flights.remove(address,result);result.complete(null);log.event("artwork_queue","artwork_cache","cancel",null,Diagnostics.obj("loader_closed",closed,"exception",Diagnostics.exception(error)));}return result;
     }
-    void close(){closed=true;for(Diagnostics.Operation op:operations)op.cancel();pool.shutdownNow();cache.evictAll();}
+    private Bitmap read(File saved)throws IOException{if(saved.length()>6*1024*1024)throw new IOException("Artwork cache exceeds size limit");return decode(java.nio.file.Files.readAllBytes(saved.toPath()));}
+    private Bitmap decode(byte[] bytes)throws IOException{BitmapFactory.Options options=new BitmapFactory.Options();options.inJustDecodeBounds=true;BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);options.inSampleSize=1;while(options.outWidth/options.inSampleSize>1400||options.outHeight/options.inSampleSize>1400)options.inSampleSize*=2;options.inJustDecodeBounds=false;Bitmap b=BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);if(b==null)throw new IOException("Artwork decode failed");return b;}
+    private synchronized void trimDisk(){File[] files=disk.listFiles((d,name)->name.endsWith(".img"));if(files==null)return;long size=0;for(File f:files)size+=f.length();if(size<=128L*1024*1024)return;Arrays.sort(files,Comparator.comparingLong(File::lastModified));for(File f:files){long bytes=f.length();if(f.delete())size-=bytes;if(size<=112L*1024*1024)break;}}
+    void close(){closed=true;for(CompletableFuture<Bitmap> pending:flights.values())pending.complete(null);Thread cleanup=new Thread(()->{for(Diagnostics.Operation op:operations)op.cancel();pool.shutdownNow();secondary.shutdownNow();cache.evictAll();},"ArtworkCleanup");cleanup.start();}
 }

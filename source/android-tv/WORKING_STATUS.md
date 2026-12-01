@@ -1,6 +1,16 @@
 # Current development state — December 1, 2026
 
-Version 0.5.1 implements the supplied circular UI concepts: main-menu Sign in,
+Version 0.6.0 removes app frames and on-screen Back controls. Sign in/Sign out
+and a profile-image chooser popup operate directly from the main screen; the
+intermediate account screen is removed. It uses the user's Smooth Disney+ wordmark and profile-avatar landing
+screen. Disney+ opens the existing brand screen; other destinations retain their
+provider navigation actions. The nearly full-height 500-pixel title circle opens details directly and
+shows a transparent provider title logo (text fallback) and metadata inside it.
+It moves collection and Continue Watching cards into one left-hand
+rail, preloads provider pages and artwork, and appends prepared titles without
+rebuilding the screen or resetting focus. Gallery pagination buttons are removed.
+Finite collections end when the provider declares no more pages. Filled content
+is retained at a slow-network buffer edge. It preserves the supplied circular UI: main-menu Sign in,
 curved brand/category selectors, collection browsing, title details, Continue
 Watching, season tabs and episodes, and matching sign-in/profile/player styling.
 Disney's returned browse/playback actions and artwork drive authenticated screens.

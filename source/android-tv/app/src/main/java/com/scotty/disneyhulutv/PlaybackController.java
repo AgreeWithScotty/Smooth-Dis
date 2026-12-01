@@ -67,13 +67,13 @@ final class PlaybackController {
         player=new ExoPlayer.Builder(context).setMediaSourceFactory(sources).build();
         player.setAudioAttributes(AudioAttributes.DEFAULT,true);player.setHandleAudioBecomingNoisy(true);
         view=new FrameLayout(context);view.setBackgroundColor(Color.BLACK);
-        video=new PlayerView(context);video.setPlayer(player);video.setShowSubtitleButton(true);video.setShowNextButton(false);video.setShowPreviousButton(false);
+        video=new PlayerView(context);TvUi.borderless(video);video.setPlayer(player);video.setShowSubtitleButton(true);video.setShowNextButton(false);video.setShowPreviousButton(false);
         if(video.findViewById(androidx.media3.ui.R.id.exo_progress) instanceof DefaultTimeBar bar){bar.setPlayedColor(TvUi.CORAL);bar.setScrubberColor(TvUi.CORAL);bar.setBufferedColor(TvUi.GRAY);}
         view.addView(video,new FrameLayout.LayoutParams(-1,-1));
         banner=new LinearLayout(context);banner.setOrientation(LinearLayout.VERTICAL);banner.setPadding(16,12,16,12);banner.setBackgroundColor(0xDD080908);
         status=new TextView(context);status.setTextColor(Color.WHITE);status.setTextSize(17);status.setText("Connecting to stream…");banner.addView(status);
         LinearLayout actions=new LinearLayout(context);
-        actions.addView(button(context,"Back",back));actions.addView(button(context,"Diagnostic report",report));
+        actions.addView(button(context,"Diagnostic report",report));
         retry=button(context,"Retry this title",retryAction);retry.setVisibility(View.GONE);actions.addView(retry);banner.addView(actions);
         view.addView(banner,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
         player.addListener(new Player.Listener(){

@@ -3,6 +3,23 @@
 - This is a separate native Android TV project. Do not modify SMooth Prime or Kodi.
 - Long title descriptions must scroll automatically; do not require a Read more
   button. Keep title, metadata and playback controls visible while text scrolls.
+- Latest December 1 correction overrides earlier outlined controls: no frames on
+  any app controls, cards or circles, including focus states. Remove on-screen
+  Back/Main menu buttons; use the remote. The main screen directly offers Sign in
+  or Sign out according to session state; remove the intermediate account screen.
+  Clicking the profile image opens a chooser popup of other account profiles.
+  Enlarge browsing circles to 500 design pixels, profile artwork to 430, details
+  artwork to 420, retaining title/logo and metadata at the bottom inside the circle.
+- Use the supplied Smooth Disney+ wordmark instead of Smooth Dis text branding.
+  Preserve the application ID and signing key for compatible upgrades.
+- Latest December 1 UI changes: post-login first screen uses the supplied main-menu
+  reference with the active profile avatar, no content cards, and a right-hand
+  For You/Disney+/Hulu/ESPN/Watchlist/Continue Watching menu. Disney+ opens the prior
+  curved brand home. Collection/Continue Watching cards use one frameless left
+  rail with automatic provider pagination and preloaded artwork. The larger
+  circle opens title details directly; remove its arrow button. Show title logo
+  (transparent provider image when available, text fallback otherwise) and
+  rating/year/runtime inside the circle at its bottom.
 - Current explicit request December 1: implement the supplied six UI concepts,
   add Sign in to the main menu, finish Disney genres and all functional screens,
   and verify actual movie playback. Keep working beyond a browsing-only milestone.

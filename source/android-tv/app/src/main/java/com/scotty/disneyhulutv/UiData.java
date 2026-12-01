@@ -35,9 +35,9 @@ final class UiData {
     }
     private static Art art(JSONObject v){
         JSONObject artwork=object(v,"artwork"),standard=object(artwork,"standard");
-        String hero=image(standard,List.of("background_details","background","hero_collection","thumbnail","tile"),List.of("1.78","1.33","1.00"),1000);
+        String hero=image(standard,List.of("background_details","background","hero_collection","thumbnail","tile"),List.of("1.00","1.33","1.78"),1200);
         String thumb=image(standard,List.of("thumbnail","tile","watermark"),List.of("1.78","1.33","1.00"),480);
-        String poster=image(standard,List.of("tile","thumbnail","watermark"),List.of("0.71","0.75","0.80","1.00","1.78"),400);
+        String poster=image(standard,List.of("tile","thumbnail","watermark"),List.of("0.71","0.75","0.80","1.00","1.78"),320);
         String logo=image(standard,List.of("logo","title_treatment"),List.of("2.00","1.78","3.32","3.00","1.00"),500);
         for(String name:List.of("hero","brand","up_next"))if(hero.isEmpty())hero=image(object(artwork,name),List.of("background","tile"),List.of("1.78","1.00"),1000);
         return new Art(pick(hero,thumb),pick(poster,thumb),pick(thumb,hero),logo);

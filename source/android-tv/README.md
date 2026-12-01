@@ -1,9 +1,18 @@
-# Smooth Dis — Disney+ / Hulu Android TV
+# Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.5.1-ui-private** implements the supplied circular UI concepts,
-with a Sign in button on the main menu, curved brand/category navigation, title
-details, Continue Watching, season tabs and episodes. The existing native
+provider. Current version **0.6.0-rail-private** opens to the new profile landing
+screen after sign-in. The circle shows the actual active profile avatar; the
+right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
+Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
+Click the profile picture to choose another profile in a popup; there is no
+intermediate account screen. Back navigation uses the remote. Controls have no
+frames, outlines or focus boxes. The supplied Smooth Disney+ logo is used in the app,
+sign-in screens and launcher branding.
+Collections use one frameless left rail with continuous preloaded scrolling.
+The nearly full-height 500-pixel hero circle opens details directly and displays a transparent provider
+title logo (text fallback) plus rating/year/runtime inside its bottom edge.
+Title details, Continue Watching, season tabs and episodes retain their styling. The existing native
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
 
@@ -23,14 +32,17 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.5.1/Disney-Hulu-Login-Private-0.5.1.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.6.0/Disney-Hulu-Login-Private-0.6.0.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
 
 ## Watch and browse genres
 
 1. Open the main menu and choose **Sign in**, or select a brand/category.
-2. Complete Disney sign-in and choose your profile. Saved sessions are reverified.
-3. Use Left/Right on the curved brand/category selectors and Enter to browse.
+2. Complete Disney sign-in. The main screen uses your verified active profile.
+   Click its profile picture to choose another profile in a popup. Saved sessions are reverified.
+3. Choose Disney+ on the profile landing screen, then use Left/Right on the curved
+   brand/category selectors and Enter to browse. Use Up/Down on the left content rail.
+   Click the large title circle to open its description and playback actions.
 4. Open a title and choose **Play**, or open a series, season and episode.
 5. Use the remote for pause, seek, audio/subtitles and Back. Leaving stops playback.
 
@@ -40,7 +52,17 @@ concept's navigation labels; selecting one requires sign-in and actual provider
 availability. Returned categories can vary by profile, region and subscription.
 No fictional titles, fixed progress values or invented stream URLs populate the UI.
 
-Artwork loads without account headers and uses a bounded in-memory cache. Title
+Content cards appear only in the left rail on collection and Continue Watching
+screens. Up/Down scrolls continuously. The next provider page is requested up to
+80 titles ahead; posters warm up to 64 titles ahead and nearby hero art warms
+on a separate download queue, keeping large images out of poster downloads.
+New pages append without screen replacement or focus reset. There
+are no More/Previous buttons or background loading messages. Slow-network buffer
+edges retain the filled viewport until prepared cards arrive. Collections end
+when the provider declares no more pages; titles are not invented or repeated.
+
+Artwork loads without account headers and uses a bounded 64 MiB memory cache
+and a private 128 MiB compressed disk cache. Title
 art, descriptions, metadata and service attribution remain optional provider
 fields. Long descriptions scroll automatically in their own reading area. Continue Watching shows returned progress/remaining time. Missing title
 art uses a restrained placeholder; the generic menu scenes use concept photography.
@@ -63,7 +85,8 @@ No protected Disney playback result is claimed without a real account/device run
 ## Profiles and home-data preview
 
 After sign-in or saved-session verification, the app loads the account's real
-profiles. Select a profile and enter its four-digit PIN on the TV if required.
+profiles and opens the main screen. Clicking its profile picture opens a chooser
+for the other profiles. Select one and enter its four-digit PIN on the TV if required.
 The app submits the selection, encrypts the server's rotated session and makes
 a fresh account/profile query. It proceeds only if Disney confirms the selected
 profile. Profile names, identifiers and PINs never enter reports or artifacts.
@@ -71,9 +94,10 @@ Profile administration and Disney's Junior Mode exit challenge are not
 implemented; an exit-protected Junior profile cannot be switched away from here.
 
 Select **Home**, then open a collection or title with the remote.
-Collections and seasons request up to 40 items at a time. **Next page** appears
-only when Disney returns `pagination.hasMore=true`; missing pagination is shown
-explicitly. Title details show the descriptions, genres, year, maturity rating,
+Collections and seasons request up to 40 items at a time. Collection pages
+preload and append automatically only when Disney returns `pagination.hasMore=true`.
+Season episode lists retain their Next page control; missing pagination is recorded
+in the diagnostic structure. Title details show the descriptions, genres, year, maturity rating,
 runtime, network and format labels actually supplied. Format labels describe
 the title's catalog metadata, not negotiated playback capability.
 

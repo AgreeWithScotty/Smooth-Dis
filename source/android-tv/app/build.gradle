@@ -7,8 +7,8 @@ android {
         applicationId 'com.scotty.disneyhulutv'
         minSdk 26
         targetSdk 37
-        versionCode 7
-        versionName '0.5.1-ui-private'
+        versionCode 8
+        versionName '0.6.0-rail-private'
     }
     buildFeatures { buildConfig true }
     signingConfigs {
@@ -29,6 +29,7 @@ android {
     lint { abortOnError true }
 }
 dependencies {
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'com.squareup.okhttp3:okhttp:5.5.1'
     implementation 'androidx.media3:media3-exoplayer:1.11.1'
     implementation 'androidx.media3:media3-exoplayer-hls:1.11.1'

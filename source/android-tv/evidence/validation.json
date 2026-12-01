@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-01T17:37:39.425289+00:00",
-  "release": "0.5.1-ui-private",
-  "version_code": 7,
+  "verified_utc": "2026-12-01T19:32:29.882656+00:00",
+  "release": "0.6.0-rail-private",
+  "version_code": 8,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.5.1.apk",
-    "bytes": 4813870,
-    "sha256": "ea662213177e0c6cefe91019f538b39b9874a81d1072e6e5e3adb319ced9f91d",
+    "file": "Disney-Hulu-Login-Private-0.6.0.apk",
+    "bytes": 5856362,
+    "sha256": "880a1244c93edb2b5d9bf9c100dc2ec0fa3a094c5e9f257a2f601d1158eb9e63",
     "signature_verified": true,
     "debuggable": false
   },
@@ -17,74 +17,320 @@
   "profiles_and_home_test_release": "0.2.0-profiles-private",
   "collection_navigation_verified": true,
   "title_details_verified": true,
-  "season_episode_navigation_verified": true,
+  "season_episode_navigation_verified": false,
   "user_reported_browsing_success": true,
   "browsing_test_release": "0.3.0-browse-private",
   "player_implemented": true,
   "genres_implemented": true,
   "circular_ui_implemented": true,
+  "profile_landing_implemented": true,
+  "continuous_left_rail_verified": true,
+  "continuous_scrolling_check": {
+    "operation_id": "b44d0a27-920b-4b9a-8dde-634bd6c10b1b",
+    "time_utc": "2026-12-01T19:21:12.725737+00:00",
+    "release": "0.6.0-rail-private",
+    "apk_sha256": "880a1244c93edb2b5d9bf9c100dc2ec0fa3a094c5e9f257a2f601d1158eb9e63",
+    "scope": "real signed-in TV remote scrolling across returned collection pages, rendered poster pixels and retained focus",
+    "checks": {
+      "left_only_rendered_posters": true,
+      "continuous_scroll_beyond_first_40": true,
+      "automatic_provider_page_append": true,
+      "prefetch_before_boundary": true,
+      "same_screen_and_focus_retained": true,
+      "all_focused_posters_prepared": true,
+      "no_buffer_edge_in_observed_run": true,
+      "no_uncaught_exception": true
+    },
+    "samples": [
+      {
+        "down_keys_sent": 0,
+        "visible_cards_left_only": 3,
+        "rendered_nonblank_posters": 3,
+        "single_focused_card": true,
+        "loading_message": false,
+        "page_buttons": false
+      },
+      {
+        "down_keys_sent": 20,
+        "visible_cards_left_only": 3,
+        "rendered_nonblank_posters": 3,
+        "single_focused_card": true,
+        "loading_message": false,
+        "page_buttons": false
+      },
+      {
+        "down_keys_sent": 45,
+        "visible_cards_left_only": 3,
+        "rendered_nonblank_posters": 3,
+        "single_focused_card": true,
+        "loading_message": false,
+        "page_buttons": false
+      },
+      {
+        "down_keys_sent": 65,
+        "visible_cards_left_only": 3,
+        "rendered_nonblank_posters": 3,
+        "single_focused_card": true,
+        "loading_message": false,
+        "page_buttons": false
+      },
+      {
+        "down_keys_sent": 85,
+        "visible_cards_left_only": 3,
+        "rendered_nonblank_posters": 3,
+        "single_focused_card": true,
+        "loading_message": false,
+        "page_buttons": false
+      }
+    ],
+    "logging_failure": false,
+    "stage": "actual_continuous_scroll_verified",
+    "app_run_id": "f424c84a-2c9b-49ca-aaa3-e95cc851eaf9",
+    "complete_report_transfer": {
+      "actual_content_uri_read": true,
+      "received_file_saved": true,
+      "filename": "diagnostic-report.jsonl",
+      "bytes": 5237519,
+      "declared_bytes_match": true,
+      "valid_json_lines": 10344,
+      "release": "0.6.0-rail-private",
+      "read_permission_granted": true,
+      "sha256": "0a50a4ec8629301c28b072779f3c9aa60a7b2c4325e9404031e54ba2c1a7c063"
+    },
+    "page_appends": [
+      {
+        "previous_rows": 40,
+        "loaded_rows": 80,
+        "appended_rows": 40,
+        "selected_index": 0,
+        "same_screen": true,
+        "focus_preserved": true,
+        "history_depth": 1,
+        "next_page": true
+      },
+      {
+        "previous_rows": 80,
+        "loaded_rows": 120,
+        "appended_rows": 40,
+        "selected_index": 0,
+        "same_screen": true,
+        "focus_preserved": true,
+        "history_depth": 1,
+        "next_page": true
+      },
+      {
+        "previous_rows": 120,
+        "loaded_rows": 160,
+        "appended_rows": 40,
+        "selected_index": 45,
+        "same_screen": true,
+        "focus_preserved": true,
+        "history_depth": 1,
+        "next_page": true
+      },
+      {
+        "previous_rows": 160,
+        "loaded_rows": 200,
+        "appended_rows": 40,
+        "selected_index": 84,
+        "same_screen": true,
+        "focus_preserved": true,
+        "history_depth": 1,
+        "next_page": true
+      }
+    ],
+    "prefetch_starts": [
+      {
+        "selected_index": 2,
+        "loaded_rows": 40,
+        "rows_ahead": 37,
+        "request_offset": 40,
+        "request_kind": "set",
+        "foreground_blocked": false
+      },
+      {
+        "selected_index": 0,
+        "loaded_rows": 80,
+        "rows_ahead": 79,
+        "request_offset": 80,
+        "request_kind": "set",
+        "foreground_blocked": false
+      },
+      {
+        "selected_index": 40,
+        "loaded_rows": 120,
+        "rows_ahead": 79,
+        "request_offset": 120,
+        "request_kind": "set",
+        "foreground_blocked": false
+      },
+      {
+        "selected_index": 80,
+        "loaded_rows": 160,
+        "rows_ahead": 79,
+        "request_offset": 160,
+        "request_kind": "set",
+        "foreground_blocked": false
+      }
+    ],
+    "highest_focused_index": 85,
+    "buffer_edge_count": 0,
+    "outcome": "success"
+  },
+  "landing_destinations_check": {
+    "operation_id": "3e369889-e676-499b-9650-d0ffface4452",
+    "time_utc": "2026-12-01T19:19:48.340348+00:00",
+    "release": "0.6.0-rail-private",
+    "apk_sha256": "880a1244c93edb2b5d9bf9c100dc2ec0fa3a094c5e9f257a2f601d1158eb9e63",
+    "scope": "real provider landing avatar, supplied logo and read-only For You/Hulu/ESPN/Watchlist/Continue Watching navigation",
+    "destinations": [
+      {
+        "destination": "For You",
+        "actual_catalog_screen": true,
+        "visible_left_cards": 3,
+        "private_titles_and_account_values_omitted": true
+      },
+      {
+        "destination": "Hulu",
+        "actual_catalog_screen": true,
+        "visible_left_cards": 3,
+        "private_titles_and_account_values_omitted": true
+      },
+      {
+        "destination": "ESPN",
+        "actual_catalog_screen": true,
+        "visible_left_cards": 3,
+        "private_titles_and_account_values_omitted": true
+      },
+      {
+        "destination": "Watchlist",
+        "actual_catalog_screen": true,
+        "visible_left_cards": 3,
+        "private_titles_and_account_values_omitted": true
+      },
+      {
+        "destination": "Continue Watching",
+        "actual_catalog_screen": true,
+        "visible_left_cards": 1,
+        "private_titles_and_account_values_omitted": true
+      }
+    ],
+    "checks": {
+      "supplied_wordmark_view": true,
+      "signed_in_main_sign_out_button": true,
+      "no_on_screen_back_or_account_page": true,
+      "profile_popup_back_keeps_main": true,
+      "no_content_cards_on_landing": true,
+      "real_profile_avatar_resolved": true,
+      "real_profile_avatar_presented": true,
+      "supplied_wordmark_loaded": true,
+      "provider_navigation_loaded": true,
+      "all_five_destination_catalogs": true,
+      "no_uncaught_exception": true
+    },
+    "logging_failure": false,
+    "app_run_id": "3abab57e-b017-457c-94bb-3844192cf935",
+    "complete_report_transfer": {
+      "actual_content_uri_read": true,
+      "received_file_saved": true,
+      "filename": "diagnostic-report.jsonl",
+      "bytes": 4943707,
+      "declared_bytes_match": true,
+      "valid_json_lines": 9656,
+      "release": "0.6.0-rail-private",
+      "read_permission_granted": true,
+      "sha256": "34997da8e8e0e2785159165c2caed21aa35b399e53e981dcc87e7411effc1644"
+    },
+    "outcome": "success"
+  },
+  "supplied_wordmark_implemented": true,
   "public_menu_and_category_ui_verified": true,
   "provider_playback_verified": true,
   "lint": {
     "debug": {
       "errors": 0,
-      "warnings": 31
+      "warnings": 36
     },
     "release": {
       "errors": 0,
-      "warnings": 31
+      "warnings": 36
     }
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "6c6767f3-d17b-435b-b4a2-2bd89628874b",
-    "verified_utc": "2026-12-01T17:36:48.613831+00:00",
-    "release": "0.5.1-ui-private",
-    "scope": "actual signed upgrade and authorized-account restoration; native main/genres, real movie and episode playback, automatic descriptions, season/episode state, Back/cleanup and complete report export; fresh TV-code sign-in separately observed in 0.5.0",
-    "apk_sha256": "ea662213177e0c6cefe91019f538b39b9874a81d1072e6e5e3adb319ced9f91d",
-    "app_run_id": "38e9c647-ca95-40a9-8629-848e48d9a2f7",
+    "operation_id": "51edbb5c-dd6a-4661-93d7-3397ede7197a",
+    "time_utc": "2026-12-01T19:32:06.867627+00:00",
+    "release": "0.6.0-rail-private",
+    "apk_sha256": "880a1244c93edb2b5d9bf9c100dc2ec0fa3a094c5e9f257a2f601d1158eb9e63",
+    "scope": "Combined actual exact-APK checks: borderless main screen, direct Sign out, profile chooser popup/remote Back, real hubs, 85-card continuous scrolling, larger-circle details and licensed Luca playback. No new pairing or sign-out attempt.",
     "checks": {
-      "main_sign_in_button": true,
+      "signed_in_main_sign_out_button": true,
+      "main_sign_in_button": false,
+      "profile_landing_destinations": true,
+      "landing_without_content_cards": true,
+      "disney_destination_opens_brand_screen": true,
       "main_dpad_right_to_pixar": true,
       "genre_mockup_labels": true,
       "seasonal_focus": true,
       "genre_dpad_right_to_stories": true,
       "actual_genre_titles_populated": true,
-      "automatic_description_scroll": true,
-      "first_season_auto_loaded": true,
-      "selected_season_and_episode_restored": true,
-      "widevine_keys_accepted": true,
-      "video_frames_and_advancing_playback": true,
-      "back_without_restart": true,
+      "left_only_rendered_posters": true,
+      "continuous_scroll_beyond_first_40": true,
+      "automatic_provider_page_append": true,
+      "prefetch_before_boundary": true,
+      "same_screen_and_focus_retained": true,
+      "all_focused_posters_prepared": true,
+      "no_buffer_edge_in_observed_run": true,
+      "no_uncaught_exception": true,
+      "supplied_wordmark_view": true,
+      "no_on_screen_back_or_account_page": true,
+      "profile_popup_back_keeps_main": true,
+      "no_content_cards_on_landing": true,
+      "real_profile_avatar_resolved": true,
+      "real_profile_avatar_presented": true,
+      "supplied_wordmark_loaded": true,
+      "provider_navigation_loaded": true,
+      "all_five_destination_catalogs": true,
+      "drm_keys_accepted": true,
+      "license_http_200": true,
+      "first_video_frame": true,
+      "advancing_rendered_heartbeats": 9,
+      "pause_observed": true,
+      "back_restored_movie_without_restart": true,
       "background_transport_cleanup": true,
-      "complete_report_transfer": {
-        "actual_content_uri_read": true,
-        "received_file_saved": true,
-        "filename": "diagnostic-report.jsonl",
-        "bytes": 1786841,
-        "declared_bytes_match": true,
-        "valid_json_lines": 3261,
-        "release": "0.5.1-ui-private",
-        "read_permission_granted": true,
-        "sha256": "837b7a71120d6121be16f4b535a679914071b647bd285e6ad1456c6ef9857a0c"
-      },
-      "brand_count": 6,
-      "category_count": 23,
-      "continue_watching_returned_rows": 1
+      "no_player_error": true
     },
+    "contributing_operations": {
+      "ui_traversal": "40684327-f8b8-4a73-b511-0c6a64c1aeee",
+      "continuous_rail": "b44d0a27-920b-4b9a-8dde-634bd6c10b1b",
+      "landing_destinations": "3e369889-e676-499b-9650-d0ffface4452",
+      "licensed_movie": "655c9348-814e-4385-81e8-3ee5e693f2e2"
+    },
+    "ui_harness_correction": "The traversal tried a disabled prior-screen control during collection loading. Its failed receipt is preserved. The helper now waits for enabled controls; direct circle opening and licensed playback were verified afterward on the same APK.",
     "account_login_verified": true,
-    "active_profile_verified": true,
     "authenticated_catalog_verified": true,
     "collection_navigation_verified": true,
     "title_details_verified": true,
-    "season_episode_navigation_verified": true,
     "playback_verified": true,
     "profile_selection_verified": false,
-    "profile_selection_note": "Actual profile selection verified in 0.5.0; this exact build reverified/restored the active profile.",
-    "pause_resume_verified_in_prior_same_player_code": "0.5.1 candidate b1be07e8a85621b5920951a10a0c0631d35e79edf4c02534e63e499fa36a435c",
-    "fresh_pairing_check_reference": "evidence/releases/0.5.0/runtime-check/actual-pairing-check.json",
-    "outcome": "success",
-    "logging_failure": false
+    "profile_popup_verified": true,
+    "sign_out_button_verified": true,
+    "actual_sign_out_performed": false,
+    "season_episode_navigation_verified": false,
+    "prior_season_episode_verification": "0.5.1 actual signed APK; episode browsing/player implementation retained",
+    "complete_report_transfer": {
+      "actual_content_uri_read": true,
+      "received_file_saved": true,
+      "filename": "diagnostic-report.jsonl",
+      "bytes": 5544258,
+      "declared_bytes_match": true,
+      "valid_json_lines": 10921,
+      "release": "0.6.0-rail-private",
+      "read_permission_granted": true,
+      "sha256": "723dcc4eed43db2379eeb2ae190a83d8f5ea96e285e62569d695d42457ae6a36"
+    },
+    "logging_failure": false,
+    "outcome": "success"
   },
   "publication": "Development upload authorized for main and testing; no release promotion.",
   "account_login_verified": true,

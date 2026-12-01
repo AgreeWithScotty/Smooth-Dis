@@ -21,7 +21,7 @@ final class DisneyAuth {
     private static final String REFRESH="mutation refreshToken($input: RefreshTokenInput!) { refreshToken(refreshToken: $input) { activeSession { sessionId } } }";
     private static final String VERIFY="query LoginSessionCheck { me { account { id } activeSession { isSubscriber inSupportedLocation entitlements } } }";
     private static final String LICENSE_PLATE="mutation requestLicensePlate { requestLicensePlate { __typename licensePlate expirationTime expiresInSeconds } }";
-    private static final String PROFILE_FIELDS="account { id activeProfile { id } profiles { id name attributes { kidsModeEnabled parentalControls { isPinProtected kidProofExitEnabled } } } } activeSession { sessionId isSubscriber inSupportedLocation entitlements }";
+    private static final String PROFILE_FIELDS="account { id activeProfile { id } profiles { id name attributes { avatar { id } languagePreferences { appLanguage } kidsModeEnabled parentalControls { isPinProtected kidProofExitEnabled } } } } activeSession { sessionId isSubscriber inSupportedLocation entitlements location { countryCode } preferredMaturityRating { impliedMaturityRating } }";
     private static final String PROFILES="query AppProfiles { me { "+PROFILE_FIELDS+" } }";
     private static final String SWITCH_PROFILE="mutation switchProfile($input: SwitchProfileInput!) { switchProfile(switchProfile: $input) { account { activeProfile { id } } } }";
     final Diagnostics log;
@@ -37,7 +37,8 @@ final class DisneyAuth {
     private boolean verified;
     private String verifiedSessionId;
     record Account(boolean subscriber,boolean supportedLocation,int entitlements){}
-    record Profile(String id,String name,boolean pinProtected,boolean kidsMode,boolean exitProtected){}
+    record Profile(String id,String name,boolean pinProtected,boolean kidsMode,boolean exitProtected,String avatarId){}
+    private String avatarRegion="",avatarLanguage="",avatarMaturity="";
     record Profiles(List<Profile> items,String activeId){
         Profile active(){for(Profile p:items)if(p.id().equals(activeId))return p;return null;}
     }
@@ -52,7 +53,7 @@ final class DisneyAuth {
     synchronized void check(long expected,Diagnostics.Operation op)throws IOException{op.check();if(expected!=epoch)throw new InterruptedIOException("Replaced attempt");}
     private static boolean validRoute(String address,boolean configOnly){
         try{URI u=new URI(address);if(!"https".equals(u.getScheme())||u.getRawUserInfo()!=null||u.getRawFragment()!=null||(u.getPort()!=-1&&u.getPort()!=443))return false;
-            if(configOnly)return CONFIG.equals(address)||("disney.api.edge.bamgrid.com".equals(u.getHost())&&u.getPath().matches("/explore/v1\\.10/(?:deeplink|(?:page|set|season)/[A-Za-z0-9_-]{1,200})"));
+            if(configOnly)return CONFIG.equals(address)||("disney.api.edge.bamgrid.com".equals(u.getHost())&&u.getPath().equals("/avatar/v1.9/batch"))||("disney.api.edge.bamgrid.com".equals(u.getHost())&&u.getPath().matches("/explore/v1\\.10/(?:deeplink|globalNav|(?:page|set|season)/[A-Za-z0-9_-]{1,200})"));
             if(u.getRawQuery()!=null)return false;
             if("disney.playback.edge.bamgrid.com".equals(u.getHost()))return u.getPath().matches("/v7/playback/ctr-(?:high|regular)");
             if("disney.api.edge.bamgrid.com".equals(u.getHost()))return Set.of("/graph/v1/device/graphql","/v1/public/graphql","/token","/explore/v1.10/userState").contains(u.getPath());
@@ -277,12 +278,14 @@ final class DisneyAuth {
             log.event("profile_controls_structure","profiles","success",op,Diagnostics.obj("row_index",i,"name_string",row.opt("name") instanceof String,"kids_mode_boolean",attrs.opt("kidsModeEnabled") instanceof Boolean,"pin_protected_boolean",controls.opt("isPinProtected") instanceof Boolean,"exit_protected_boolean",controls.opt("kidProofExitEnabled") instanceof Boolean));
             String id=requiredText(row,"id","profiles"),name=requiredText(row,"name","profiles");
             if(!seen.add(id))throw new Failure("profiles","duplicate_profile",0);
-            items.add(new Profile(id,name,controls.getBoolean("isPinProtected"),attrs.getBoolean("kidsModeEnabled"),controls.getBoolean("kidProofExitEnabled")));
+            items.add(new Profile(id,name,controls.getBoolean("isPinProtected"),attrs.getBoolean("kidsModeEnabled"),controls.getBoolean("kidProofExitEnabled"),UiData.text(UiData.object(attrs,"avatar"),"id")));
         }
         JSONObject active=account.optJSONObject("activeProfile");String activeId=active==null?null:requiredText(active,"id","profiles");
         if(activeId!=null&&!seen.contains(activeId))throw new Failure("profiles","active_profile_not_in_list",0);
         JSONObject session=me.getJSONObject("activeSession");session.getBoolean("isSubscriber");session.getBoolean("inSupportedLocation");
         synchronized(this){check(expected,op);verified=true;verifiedSessionId=requiredText(session,"sessionId","profiles");}
+        avatarRegion=UiData.text(UiData.object(session,"location"),"countryCode");Object maturity=UiData.object(session,"preferredMaturityRating").opt("impliedMaturityRating");avatarMaturity=maturity instanceof String||maturity instanceof Number?String.valueOf(maturity):"";
+        for(int i=0;i<rows.length();i++)if(rows.getJSONObject(i).optString("id").equals(activeId))avatarLanguage=UiData.text(UiData.object(UiData.object(rows.getJSONObject(i),"attributes"),"languagePreferences"),"appLanguage");
         log.event("profiles_loaded","profiles","success",op,Diagnostics.obj("profile_count",items.size(),"active_profile_present",activeId!=null,"private_profile_values_omitted",true));
         return new Profiles(Collections.unmodifiableList(items),activeId);
     }
@@ -370,7 +373,7 @@ final class DisneyAuth {
         if(result.pages().isEmpty())throw new Failure("catalog_genres","provider_returned_no_genre_metadata",0);
         return result;
     }
-    record Menus(CatalogBrowser.Page brands,CatalogBrowser.Page categories){}
+    record Menus(CatalogBrowser.Page brands,CatalogBrowser.Page categories,Map<String,CatalogBrowser.Row> destinations,String avatar){}
     Menus menus(String selectedId,Diagnostics.Operation op)throws Exception{
         // The current maintained provider client uses this published Brands set.
         // Each selectable brand keeps the actual returned browse action.
@@ -392,7 +395,27 @@ final class DisneyAuth {
         if(categories.isEmpty())throw new Failure("catalog_menus","no_categories_returned",0);
         CatalogBrowser.Page brandPage=new CatalogBrowser.Page("Disney+","",List.copyOf(brands),null,"",Diagnostics.obj("brand_count",brands.size()),null,Map.of(),UiData.Info.EMPTY.withKind("brands"),null);
         CatalogBrowser.Page categoryPage=new CatalogBrowser.Page("Disney+","",List.copyOf(categories),null,"",Diagnostics.obj("category_count",categories.size()),null,Map.of(),UiData.Info.EMPTY.withKind("categories"),null);
-        log.event("provider_menus_loaded","catalog_menus","success",op,Diagnostics.obj("brand_count",brands.size(),"category_count",categories.size(),"provider_targets_preserved",true));return new Menus(brandPage,categoryPage);
+        Map<String,CatalogBrowser.Row> destinations=new LinkedHashMap<>();
+        try{JSONObject navSpec=configuration(op).getJSONObject("services").getJSONObject("explore").getJSONObject("client").getJSONObject("endpoints").getJSONObject("getGlobalNav");if(!"GET".equals(navSpec.getString("method"))||!"https://disney.api.edge.bamgrid.com/explore/{version}/globalNav".equals(navSpec.getString("href")))throw new Failure("catalog_navigation","unexpected_endpoint",0);
+            JSONObject nav=request(navSpec.getString("href").replace("{version}","v1.10"),null,"Bearer "+requiredText(store.read(),"accessToken","catalog_navigation"),"catalog_navigation",op);destinations.putAll(CatalogBrowser.navigation(nav));
+            log.event("provider_navigation_loaded","catalog_navigation","success",op,Diagnostics.obj("destination_labels",new JSONArray(destinations.keySet()),"structure",CatalogBrowser.navigationStructure(nav),"private_values_omitted",true));
+        }catch(Exception error){op.check();log.event("optional_navigation_unavailable","catalog_navigation","failure",op,Diagnostics.exception(error));}
+        destinations.putIfAbsent("For You",new CatalogBrowser.Row("For You","",new CatalogBrowser.Ref("deeplink","home",0)));
+        destinations.putIfAbsent("Watchlist",new CatalogBrowser.Row("Watchlist","",new CatalogBrowser.Ref("deeplink","watchlist",0)));
+        destinations.putIfAbsent("Continue Watching",new CatalogBrowser.Row("Continue Watching","",new CatalogBrowser.Ref("set","76aed686-1837-49bd-b4f5-5d2a27c0c8d4",0)));
+        for(CatalogBrowser.Row row:brands)if(row.label().equalsIgnoreCase("Hulu")||row.label().equalsIgnoreCase("ESPN"))destinations.putIfAbsent(row.label().equalsIgnoreCase("Hulu")?"Hulu":"ESPN",row);
+        String avatar="";try{Profiles current=readProfiles(requiredText(store.read(),"accessToken","profile_avatar"),generation(),op);if(current.active()!=null)avatar=profileAvatar(current.active(),op);}catch(Exception error){op.check();log.event("optional_profile_avatar_unavailable","profile_avatar","failure",op,Diagnostics.exception(error));}
+        log.event("provider_menus_loaded","catalog_menus","success",op,Diagnostics.obj("brand_count",brands.size(),"category_count",categories.size(),"destination_count",destinations.size(),"profile_avatar_returned",!avatar.isEmpty(),"provider_targets_preserved",true));return new Menus(brandPage,categoryPage,Map.copyOf(destinations),avatar);
+    }
+    private String profileAvatar(Profile profile,Diagnostics.Operation op)throws Exception{
+        if(!profile.avatarId().matches("[A-Za-z0-9_-]{1,200}")||!avatarRegion.matches("[A-Za-z]{2}")||!avatarLanguage.matches("[A-Za-z-]{2,20}")||!avatarMaturity.matches("[0-9]{1,6}"))throw new Failure("profile_avatar","missing_avatar_context",0);
+        JSONObject spec=configuration(op).getJSONObject("services").getJSONObject("content").getJSONObject("client").getJSONObject("endpoints").getJSONObject("getAvatars");
+        String expected="https://disney.api.edge.bamgrid.com/avatar/v1.9/batch?language={appLanguage}&country_code={region}&audience=k-{kidsModeEnabled},l-true&maturity={impliedMaturityRating}&avatarIds={avatarIds}";
+        if(!"GET".equals(spec.getString("method"))||!expected.equals(spec.getString("href")))throw new Failure("profile_avatar","unexpected_endpoint",0);
+        String url=expected.replace("{appLanguage}",avatarLanguage).replace("{region}",avatarRegion).replace("{kidsModeEnabled}",String.valueOf(profile.kidsMode())).replace("{impliedMaturityRating}",avatarMaturity).replace("{avatarIds}",profile.avatarId());
+        JSONObject avatars=request(url,null,"Bearer "+requiredText(store.read(),"accessToken","profile_avatar"),"profile_avatar",op).getJSONObject("data").getJSONObject("Avatars");JSONArray items=avatars.optJSONArray("avatars");String image="";
+        if(items!=null)for(int i=0;i<items.length();i++){JSONObject row=items.optJSONObject(i);if(row!=null&&profile.avatarId().equals(row.optString("avatarId"))){image=UiData.text(UiData.object(UiData.object(UiData.object(UiData.object(UiData.object(row,"image"),"tile"),"1.00"),"avatar"),"default"),"url");if(PlaybackPlan.https(image))image+="/scale?width=900";else image="";break;}}
+        log.event("profile_avatar_resolved","profile_avatar",image.isEmpty()?"failure":"success",op,Diagnostics.obj("avatar_array",items!=null,"returned_count",items==null?0:items.length(),"matched_profile_avatar",!image.isEmpty(),"private_profile_values_omitted",true));return image;
     }
     PlaybackPlan playback(String selectedId,CatalogBrowser.PlayRef selected,boolean secure,Diagnostics.Operation op)throws Exception{
         Profiles current=profiles(op);if(selectedId==null||!selectedId.equals(current.activeId()))throw new Failure("playback_prepare","profile_changed_choose_again",0);

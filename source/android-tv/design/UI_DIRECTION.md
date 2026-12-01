@@ -1,4 +1,4 @@
-# Smooth Dis UI direction
+# Smooth Disney+ UI direction
 
 User-supplied concept art, November 30, 2026. These images establish the visual
 direction for the Android TV app. Their text, fictional titles, artwork, badge
@@ -14,12 +14,62 @@ instructions or verified catalog/account facts.
   supporting gray #A6A6A1. These are visual estimates, not extracted exact values.
 - Circular title artwork is the defining motif. Preserve generous negative space
   and clear hierarchy, with small secondary posters/thumbnails framing the hero.
-- Keep primary Play/Resume actions prominent. Use quieter outlined secondary
+- Keep primary Play/Resume actions prominent. Use quieter secondary text
   actions and provider-returned badges, genres and service attribution.
 - Adapt the composition for a 16:9 television, readable at viewing distance.
-  D-pad focus must have a visible outline/scale treatment and predictable
+  D-pad focus must have a visible underline/accent/scale treatment and predictable
   movement between hero actions, side titles, tabs and episode rows. Color alone
   must not indicate focus. Restore focus/scroll on Back.
+
+## Latest borderless correction
+
+Remove all frames, outlines and circular focus rings throughout the app. Disable
+Android's default focus boxes as well. Focus uses a coral underline or simple
+accent mark. Remove on-screen Back/Main menu controls; the remote handles Back.
+The main screen shows Sign out when an account is connected and Sign in otherwise.
+There is no intermediate account screen. Profile-image selection opens a popup
+with the other profiles, retaining the main screen beneath it.
+
+Collection/Continue Watching circles now fill 500 of 540 vertical design pixels.
+Title treatment and rating/year/runtime remain inside their lower area. Generic
+extra metadata below the circle is removed; full data remains on title details.
+Prefer available square/4:3 provider backgrounds to reduce crop before 16:9
+fallback. Profile and detail circles are also enlarged to 430 and 420 pixels.
+
+## Supplied application wordmark
+
+Use `app/src/main/assets/branding/wordmark.jpg`, the user's exact Smooth Disney+
+JPEG, in place of the earlier Smooth Dis text branding. The original image bytes
+are preserved; native source-rectangle rendering trims its outer empty margin.
+The launcher display name is Smooth Disney+; the supplied logo also replaces the
+old icon/banner artwork. Keep the application ID and signing identity for upgrades.
+
+## December 1 profile landing and artwork update
+
+The newest main-menu concept is the first screen after sign-in/profile selection.
+Remove its left content cards. Its central circle shows the actual active
+profile avatar and its right-hand menu offers For You, Disney+, Hulu, ESPN,
+Watchlist and Continue Watching. Disney+ opens the existing curved brand screen.
+Retain main-menu Sign in. Profile artwork and destinations come from the provider;
+unavailable destinations must report that fact without substituting a service.
+
+Collection cards have no frames. D-pad focus uses a coral underlined label.
+Enlarge the collection hero circle from 250 to 374 design pixels; clicking that
+circle opens title details, with no separate arrow button. Place the title and
+rating/year/runtime at the bottom inside the circle over a contrast gradient.
+Prefer the actual transparent title logo and use the title text when no usable
+transparent image is supplied. Preload nearby logos along with hero artwork.
+
+## December 1 browsing update
+
+The user's latest instruction supersedes the two-sided poster arrangement in the
+concepts. Collection and Continue Watching cards use one vertical rail on the
+left, with circular hero artwork and title information beside it. Up/Down scrolls
+continuously, provider pages append in place, and titles/artwork preload ahead of
+the viewport. There are no gallery pagination buttons or loading footers. At a
+slow-network buffer edge, keep the filled viewport while the next prepared cards
+arrive. Finite collections stop at the provider's declared end. Preserve the
+separate series episode-row composition and automatic description scrolling.
 
 ## Screen references
 

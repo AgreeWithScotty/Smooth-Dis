@@ -1,17 +1,29 @@
-# Smooth Dis
+# Smooth Disney+
 
-## Android TV app — circular Disney+ / Hulu UI
+## Android TV app — Smooth Disney+
 
-Combined Disney+/Hulu app, version **0.5.1-ui-private**, using Disney+ as the
-initial provider and the supplied circular UI concepts.
+Combined Disney+/Hulu app, version **0.6.0-rail-private**, using Disney+ as the
+initial provider and the supplied circular UI concepts. Content cards now use
+one frameless left-hand rail, with provider pages and artwork preloaded ahead
+of scrolling. Finite collections stop at their actual provider end.
 
-- [Signed UI APK](packages/android-tv/0.5.1/Disney-Hulu-Login-Private-0.5.1.apk)
+- [Signed UI APK](packages/android-tv/0.6.0/Disney-Hulu-Login-Private-0.6.0.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Observed UI data and field mappings](source/android-tv/UI_DATA_MAP.md)
 - [Real-service verification summary](source/android-tv/evidence/validation.json)
 
-The main menu includes Sign in, circular artwork and curved brand navigation.
+Collection and Continue Watching cards appear only on the left. Up/Down scrolls
+continuously without gallery page buttons; new pages append without focus resets.
+All app controls and focus states are borderless, and remote Back replaces
+on-screen Back buttons. The supplied Smooth Disney+ wordmark replaces the earlier app branding. The
+first screen after sign-in shows the actual active profile avatar and a right-hand
+For You/Disney+/Hulu/ESPN/Watchlist/Continue Watching menu without content cards.
+Disney+ opens the curved brand screen. The nearly full-height browsing circle opens details
+and shows the actual transparent title logo (text fallback) and metadata inside
+its bottom edge; no arrow button is needed. The main screen directly shows Sign in or Sign out according to session state.
+The profile image opens a chooser popup. There is no intermediate account screen,
+no on-screen Back button and no control frames or focus boxes.
 Disney categories, collection/title details, Continue Watching, season tabs and
 episodes share the new styling. Play uses provider actions and Android's native
 Widevine CDM through Media3. Optional trailer, Watchlist and progress controls
@@ -51,3 +63,4 @@ These release URLs stay empty until **Update repository** publishes an APK. Comm
 **Build APK** runs on pushes to `main` and `testing`, and manually. It succeeds with a notice when the branch has no Android project, or when the project has no Gradle wrapper yet.
 
 **Update repository** runs manually from Actions (`workflow_dispatch` on `main`). It publishes the newest `dist/*.apk` on `testing` as the `testing` prerelease (`SmoothDis-testing.apk`, not Latest). When `release` has an APK, it publishes `v<version>` as Latest, including `SmoothDis.apk`.
+

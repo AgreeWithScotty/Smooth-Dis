@@ -34,6 +34,9 @@
   wrap or fabricate studios. The short coral focus underline moves with the
   selected logo. The faint arc line itself NEVER moves or changes. Keep windows
   filled, avoid stale/reentrant focus callbacks and artwork flicker, retain Back.
+- Center-circle studio art must center its visible nonzero-alpha bounds, retaining
+  the existing pixel scale and every source pixel. Provider transparent padding
+  must not offset a mark such as ABC. This never authorizes selector or arc edits.
 - Long title descriptions must scroll automatically; do not require a Read more
   button. Keep title, metadata and playback controls visible while text scrolls.
 - Genre labels must follow the exact faint guide path beneath the center art,

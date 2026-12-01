@@ -1,23 +1,22 @@
 # Smooth Disney+
 
-## Hulu carousel with stable focus
+## Centered studio artwork
 
-Version **0.6.6-hulu-scroll-private** fills all five visible studio slots from the
-start. Focus advances from far left to center, remains centered while studios
-scroll, then moves right after the last studio reaches the far-right slot.
-Controls stay attached during scrolling, fixing rapid-input focus loss.
-The faint arc line remains unchanged on every studio and genre screen.
+Version **0.6.7-studio-art-center-private** fixes ABC's large artwork being offset by
+asymmetric transparent padding. Visible artwork is centered at its existing
+size. Circle bounds, smaller marks, the faint arc and Hulu scrolling are unchanged.
 
-- [Signed APK](packages/android-tv/0.6.6/Disney-Hulu-Login-Private-0.6.6.apk)
+- [Signed APK](packages/android-tv/0.6.7/Disney-Hulu-Login-Private-0.6.7.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Arc layout lock](source/android-tv/design/ARC_LAYOUT_LOCK.json)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-Actual provider studios, forward/reverse focus phases, rapid remote input,
-underline pixels, catalogs/Back and arc rendering were checked. Player and
-provider transport remain unchanged; prior licensed playback is identified
-separately. Main/testing development upload only; no release promotion.
+Actual native ABC pixels confirm the corrected center and retained size. Entire
+selector regions on Hulu, Disney studios and genres match the prior build pixel
+for pixel. Rapid bounded focus and filled slots also passed. Provider/player
+source is unchanged; earlier licensed playback is recorded separately.
+Main/testing development upload only; no release promotion.
 
 ## Branches
 

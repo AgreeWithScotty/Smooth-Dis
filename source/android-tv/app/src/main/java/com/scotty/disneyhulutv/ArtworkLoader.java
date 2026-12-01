@@ -46,13 +46,27 @@ final class ArtworkLoader {
         preload(fallback,secondary).thenAccept(bitmap->onMain(()->{if(closed||view.getTag()!=binding)return;if(bitmap!=null)view.setImageDrawable(new CircleArt(bitmap,index,false));else log.event("studio_circle_art_presented","studio_art","failure",null,Diagnostics.obj("index",index,"artwork_supplied",true,"decode_available",false));}));
     }
     private final class CircleArt extends Drawable {
-        final Bitmap bitmap;final int index;final boolean logo;final Paint paint=new Paint(3);int lastWidth,lastHeight;
-        CircleArt(Bitmap bitmap,int index,boolean logo){this.bitmap=bitmap;this.index=index;this.logo=logo;}
+        private static final Map<Bitmap,Rect> LOGO_BOUNDS=new WeakHashMap<>();
+        final Bitmap bitmap;final int index;final boolean logo;final Rect visible;final Paint paint=new Paint(3);int lastWidth,lastHeight;
+        CircleArt(Bitmap bitmap,int index,boolean logo){
+            this.bitmap=bitmap;this.index=index;this.logo=logo;Rect content=new Rect(0,0,bitmap.getWidth(),bitmap.getHeight());
+            if(logo)try{content=visibleLogoBounds(bitmap);}catch(RuntimeException error){log.event("studio_circle_content_bounds","studio_art","failure",null,Diagnostics.obj("index",index,"exception",Diagnostics.exception(error),"full_bitmap_fallback",true));}
+            visible=content;
+        }
+        private static Rect visibleLogoBounds(Bitmap bitmap){
+            Rect cached=LOGO_BOUNDS.get(bitmap);if(cached!=null)return cached;
+            int width=bitmap.getWidth(),height=bitmap.getHeight(),left=width,top=height,right=0,bottom=0;int[] row=new int[width];
+            for(int y=0;y<height;y++){bitmap.getPixels(row,0,width,0,y,width,1);for(int x=0;x<width;x++)if(Color.alpha(row[x])!=0){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x+1);bottom=y+1;}}
+            Rect content=right>left&&bottom>top?new Rect(left,top,right,bottom):new Rect(0,0,width,height);LOGO_BOUNDS.put(bitmap,content);return content;
+        }
         @Override public void draw(Canvas canvas){
             Rect bounds=getBounds();float diameter=Math.min(bounds.width(),bounds.height()),scale=diameter*.94f/(float)Math.hypot(bitmap.getWidth(),bitmap.getHeight());
-            float width=bitmap.getWidth()*scale,height=bitmap.getHeight()*scale;RectF target=new RectF(bounds.exactCenterX()-width/2,bounds.exactCenterY()-height/2,bounds.exactCenterX()+width/2,bounds.exactCenterY()+height/2);
+            // Center the visible mark, retaining its existing size and every source pixel.
+            // Provider logos can contain asymmetric transparent padding (for example ABC).
+            float left=bounds.exactCenterX()-visible.exactCenterX()*scale,top=bounds.exactCenterY()-visible.exactCenterY()*scale;
+            RectF target=new RectF(left,top,left+bitmap.getWidth()*scale,top+bitmap.getHeight()*scale);
             paint.setColor(0xff0d100d);canvas.drawOval(new RectF(bounds),paint);canvas.drawBitmap(bitmap,null,target,paint);
-            if(lastWidth!=bounds.width()||lastHeight!=bounds.height()){lastWidth=bounds.width();lastHeight=bounds.height();log.event("studio_circle_art_presented","studio_art","success",null,Diagnostics.obj("index",index,"artwork_supplied",true,"whole_bitmap",true,"bitmap_width",bitmap.getWidth(),"bitmap_height",bitmap.getHeight(),"circle_diameter",diameter,"display_left",target.left,"display_top",target.top,"display_right",target.right,"display_bottom",target.bottom,"fit_mode","inside_circle","transparent_studio_logo",logo,"cropped",false));}
+            if(lastWidth!=bounds.width()||lastHeight!=bounds.height()){lastWidth=bounds.width();lastHeight=bounds.height();log.event("studio_circle_art_presented","studio_art","success",null,Diagnostics.obj("index",index,"artwork_supplied",true,"whole_bitmap",true,"bitmap_width",bitmap.getWidth(),"bitmap_height",bitmap.getHeight(),"circle_diameter",diameter,"display_left",target.left,"display_top",target.top,"display_right",target.right,"display_bottom",target.bottom,"visible_source_left",visible.left,"visible_source_top",visible.top,"visible_source_right",visible.right,"visible_source_bottom",visible.bottom,"visible_display_left",left+visible.left*scale,"visible_display_top",top+visible.top*scale,"visible_display_right",left+visible.right*scale,"visible_display_bottom",top+visible.bottom*scale,"fit_mode","visible_content_centered_inside_circle","pixel_scale_unchanged",true,"transparent_studio_logo",logo,"cropped",false));}
         }
         @Override public void setAlpha(int alpha){paint.setAlpha(alpha);}@Override public void setColorFilter(ColorFilter filter){paint.setColorFilter(filter);}@Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
     }

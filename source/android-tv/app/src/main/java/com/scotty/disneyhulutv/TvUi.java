@@ -95,7 +95,8 @@ final class TvUi {
     Stage studios(CatalogBrowser.Page page,int selected,Actions actions){return arc(page.title(),page.rows(),selected,true,true,actions);}
     private Stage arc(String heading,List<CatalogBrowser.Row> rows,int selected,boolean main,boolean providerStudios,Actions actions){
         Stage s=new Stage();header(s,heading,actions,main);s.selected=Math.max(0,Math.min(selected,Math.max(0,rows.size()-1)));
-        ImageView hero=image(s,providerStudios?288:310,providerStudios?20:64,providerStudios?384:340,providerStudios?384:340,true,"",main);
+        ImageView hero=image(s,288,20,384,384,true,"",main);
+        FrameLayout.LayoutParams circle=(FrameLayout.LayoutParams)hero.getLayoutParams();log.event("arc_circle_layout","circle_ui","success",null,Diagnostics.obj("provider_studios",providerStudios,"studio_menu",main,"diameter",circle.width,"top",circle.topMargin,"bottom",circle.topMargin+circle.height,"center_x",circle.leftMargin+circle.width/2f));
         TextView counter=text("",13,false);counter.setTextColor(GRAY);counter.setGravity(Gravity.CENTER);if(!providerStudios)s.put(counter,315,466,330,25);
         View studioMarker=new View(context);if(providerStudios){studioMarker.setBackgroundColor(CORAL);studioMarker.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);s.put(studioMarker,462,473,36,2);}
         TextView enter=s.button("Browse",414,456,132,32,false,()->{if(!rows.isEmpty())actions.open(rows.get(s.selected),s.selected);});enter.setVisibility(View.GONE);

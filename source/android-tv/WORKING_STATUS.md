@@ -1,15 +1,17 @@
-# Studio presentation update — December 1, 2026
+# Disney circle-size update — December 1, 2026
 
-Version 0.6.3 enlarges the Hulu studio circle upward to 384 design pixels,
-keeping its bottom at y=404 and its arc unchanged. Complete transparent studio
-wordmarks fit inside the circle; full artwork is the fallback. The selected
-studio logo stays at the guide midpoint with a centered underline. The counter
-is removed. Neighboring logos still follow the visible guide and its tangent.
+Version 0.6.4 enlarges the Disney+ studio and genre circles from 340 to 384
+design pixels. They grow upward to y=20, retaining their previous bottom y=404.
+Logo/category selection, positions, focus, styling, arc and navigation are unchanged.
+Hulu retains its existing circle and selector presentation.
 
-Actual signed-in UI checks cover every returned studio, native artwork bounds,
-circle geometry, centered selection, absent counter and catalog/Back restoration.
-See evidence/validation.json for the exact tested APK and observed scope.
-Provider/authentication requests, player, session store, rail, assets and dependency
-pins are unchanged from 0.6.2. The earlier licensed-playback proof is identified
-separately; no new streaming result is claimed. Development uploads target main
-and testing only, with no release promotion.
+Actual native before/after snapshots compare all visible controls and focus,
+confirm the circle bounds and exercise populated genre browsing and remote Back.
+Packaging additionally requires the entire prior UI source to match after
+restoring the one circle geometry line and removing its diagnostic record.
+Only TvUi.java and app-version metadata may differ among runtime/build files.
+See evidence/validation.json for the exact signed APK and observed scope.
+
+Provider/auth requests, artwork loader, player, session store, rail, assets and
+dependency pins are unchanged. Prior licensed playback is identified separately;
+no new streaming result is claimed. Uploads target main and testing only.

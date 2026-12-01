@@ -1,22 +1,22 @@
 # Smooth Disney+
 
-## Whole studio artwork and centered selection
+## Bigger Disney circles, unchanged selectors
 
-Version **0.6.3-studio-layout-private** makes the Hulu studio circle larger upward,
-keeping its bottom edge and the guide in place. Complete transparent wordmarks
-fit inside the circle. The selected studio logo stays centered beneath the arc
-with an underline directly below it. The studio counter is removed.
+Version **0.6.4-disney-circles-private** enlarges the Disney+ studio and genre
+circles upward while keeping their bottom edges fixed. Logo and category
+selection, positions, focus, styling, arc and navigation remain unchanged.
+Hulu retains its existing presentation.
 
-- [Signed APK](packages/android-tv/0.6.3/Disney-Hulu-Login-Private-0.6.3.apk)
+- [Signed APK](packages/android-tv/0.6.4/Disney-Hulu-Login-Private-0.6.4.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Observed UI data and field mappings](source/android-tv/UI_DATA_MAP.md)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-Actual signed-in artwork containment, circle geometry, every returned studio
-selection, absent counter and catalog/Back were checked. Provider/auth requests,
-player and rail implementation remain unchanged. Earlier real licensed playback
-is identified separately; no new streaming result is claimed for this UI update.
+Actual native before/after controls, focus, circle bounds, populated genre and
+Back were checked. The source guard permits only the circle geometry line and
+its diagnostic record, plus app version metadata. Provider/player behavior is
+unchanged; prior licensed playback evidence is identified separately.
 Development uploads target main and testing; no release promotion.
 
 ## Branches

@@ -12,6 +12,10 @@
   its previous bottom at y=404 and the existing arc position. Keep the selected
   studio logo and its selection line centered under that arc at every index.
   Remove the on-screen studio counter. Preserve returned actions and remote Back.
+- Latest Disney studio/genre request: enlarge only their center circles upward
+  to 384 design pixels at y=20, retaining the bottom at y=404. Do not alter any
+  logo/category selection positions, focus, styling, arc or navigation. Keep the
+  existing Hulu presentation. Verify the selector stays identical before/after.
 - Long title descriptions must scroll automatically; do not require a Read more
   button. Keep title, metadata and playback controls visible while text scrolls.
 - Genre labels must follow the exact faint guide path beneath the center art,

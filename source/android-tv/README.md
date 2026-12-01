@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.6.3-studio-layout-private** opens to the new profile landing
+provider. Current version **0.6.4-disney-circles-private** opens to the new profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -16,16 +16,15 @@ Title details, Continue Watching, season tabs and episodes retain their styling.
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
 
-Version 0.6.3 enlarges the Hulu studio circle upward, retaining its previous
-bottom edge and the guide position. The whole studio wordmark fits inside the
-circle, using transparent provider logos where available and contained artwork
-otherwise. Left/Right keeps the selected studio logo centered beneath the arc,
-with a fixed selection line directly below it. The studio counter is removed.
-Neighboring logos still follow the actual guide and its tangent. Studio ordering,
-browse actions and Back restoration retain the provider-driven 0.6.2 behavior.
-Actual account/UI/catalog checks identify the exact observed scope. The player,
-session store, provider requests and rail implementation are unchanged, with
-prior licensed playback evidence retained separately. No new playback is claimed.
+Version 0.6.4 enlarges the Disney+ studio and genre circles to match the
+384-pixel Hulu circle. They grow upward from y=64 to y=20, keeping the bottom
+at y=404. Logo and category selection, positions, focus, guide and navigation
+are preserved exactly. Hulu retains its existing presentation. Actual native
+before/after checks compare the full set of visible selector controls and focus,
+confirm the enlarged circle bounds, and check populated genre browsing and Back.
+The player, authentication/provider requests, assets and dependency versions are
+unchanged. Earlier licensed playback evidence is identified separately; no new
+streaming test is claimed for this circle-only update.
 The exact APK, complete report and observed scope are in
 `evidence/package-validation.json`. No physical-TV or audible host-audio test
 is claimed from the compatibility emulator.
@@ -40,7 +39,7 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.6.3/Disney-Hulu-Login-Private-0.6.3.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.6.4/Disney-Hulu-Login-Private-0.6.4.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
 
 ## Watch and browse genres
@@ -197,8 +196,8 @@ identifiers, cookie values, access/refresh tokens and raw provider messages.
 ## Evidence and limits
 
 The signed current APK was checked against Disney's real service on the already
-authorized Android TV emulator. The larger studio circle, whole wordmarks, every
-centered studio selection, absent counter and catalog/Back were checked. The
+authorized Android TV emulator. Disney studio and genre circles were enlarged;
+native before/after controls, focus, genre catalog and Back were checked. The
 complete scope and exact APK hash are in `evidence/validation.json`. Earlier
 TV-code pairing and licensed playback evidence are identified separately; no
 new streaming result is claimed for this studio-menu update.

@@ -29,11 +29,13 @@ final class TvUi {
     TextView text(String value,float size,boolean serif){TextView t=new TextView(context);t.setDefaultFocusHighlightEnabled(false);t.setText(value);t.setTextSize(TypedValue.COMPLEX_UNIT_PX,size);t.setTextColor(IVORY);t.setTypeface(serif?Typeface.create("serif",Typeface.NORMAL):Typeface.create("sans-serif",Typeface.NORMAL));t.setIncludeFontPadding(false);t.setSaveEnabled(false);return t;}
     final class Stage extends FrameLayout {
         final FrameLayout canvas;final TextView status;final List<View> controls=new ArrayList<>();final Map<Integer,View> rowViews=new HashMap<>();ScrollView scroller;ContentRail rail;int selected;
+        ImageView circleArtwork;
         Stage(){super(context);setBackgroundColor(BLACK);canvas=new FrameLayout(context);canvas.setBackground(new GradientDrawable(GradientDrawable.Orientation.TR_BL,new int[]{0xff141613,BLACK,0xff050605}));addView(canvas);status=text("",13,false);status.setTextColor(GRAY);status.setGravity(Gravity.CENTER);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);put(status,190,507,580,22);}
         void put(View v,int x,int y,int w,int h){FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(w,h);p.leftMargin=x;p.topMargin=y;canvas.addView(v,p);borderless(v);}
         void busy(boolean value){if(rail!=null)rail.controlsEnabled(!value);for(View v:controls)if(!"back".equals(v.getTag())&&!"report".equals(v.getTag()))v.setEnabled(!value);}
         int scrollValue(){return rail!=null?rail.scrollValue():scroller==null?0:scroller.getScrollY();}
         void updatePage(CatalogBrowser.Page page){if(rail!=null)rail.update(page);}
+        void containCircleArt(){if(circleArtwork!=null)images.containCircleArt(circleArtwork);}
         void restorePosition(int index,int scroll){if(index<0)return;if(rail!=null){post(()->rail.restore(index,scroll));return;}post(()->{View view=rowViews.get(index);if(view!=null)view.requestFocusFromTouch();if(scroller!=null)scroller.scrollTo(0,scroll);});}
         TextView button(String label,int x,int y,int w,int h,boolean primary,Runnable action){TextView b=text(label,17,false);b.setGravity(Gravity.CENTER);b.setClickable(true);b.setFocusable(true);b.setBackground(control(primary));b.setOnClickListener(v->action.run());controls.add(b);put(b,x,y,w,h);return b;}
         @Override protected void onMeasure(int widthSpec,int heightSpec){int w=MeasureSpec.getSize(widthSpec),h=MeasureSpec.getSize(heightSpec);setMeasuredDimension(w,h);canvas.measure(MeasureSpec.makeMeasureSpec(960,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(540,MeasureSpec.EXACTLY));}
@@ -42,7 +44,7 @@ final class TvUi {
     private void header(Stage s,String title,Actions actions,boolean main){if(title.equals("Smooth Disney+")){s.put(wordmark(),40,23,250,59);String label=actions.signedIn()?"Sign out":"Sign in";TextView account=s.button(label,795,25,105,34,false,actions::account);account.setContentDescription(label);}else{TextView heading=text(title,20,false);heading.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));s.put(heading,40,32,700,30);}TextView report=s.button("⋯",911,25,33,34,false,actions::report);report.setTag("report");report.setContentDescription("Diagnostic report");}
     private ImageView image(Stage s,int x,int y,int w,int h,boolean circle,String url,boolean mainConcept){
         ImageView v=new ImageView(context);v.setScaleType(ImageView.ScaleType.CENTER_CROP);if(circle){v.setClipToOutline(true);v.setOutlineProvider(new ViewOutlineProvider(){@Override public void getOutline(View view,Outline outline){outline.setOval(0,0,view.getWidth(),view.getHeight());}});}
-        s.put(v,x,y,w,h);if(url!=null&&!url.isEmpty())images.show(v,url);else if(mainConcept)concept(v,true);else placeholder(v);return v;
+        if(circle)s.circleArtwork=v;s.put(v,x,y,w,h);if(url!=null&&!url.isEmpty())images.show(v,url);else if(mainConcept)concept(v,true);else placeholder(v);return v;
     }
     ImageView wordmark(){ImageView image=new ImageView(context);image.setContentDescription("Smooth Disney+");image.setScaleType(ImageView.ScaleType.FIT_CENTER);if(wordmarkArt!=null)image.setImageDrawable(new Crop(wordmarkArt,new Rect(363,390,1434,637)));return image;}
     private void placeholder(ImageView view){view.setTag("");view.setImageDrawable(new ColorDrawable(0xff171a17));}

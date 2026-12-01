@@ -7,8 +7,8 @@ android {
         applicationId 'com.scotty.disneyhulutv'
         minSdk 26
         targetSdk 37
-        versionCode 17
-        versionName '0.6.9-no-loading-text-private'
+        versionCode 18
+        versionName '0.6.10-whole-genre-art-private'
     }
     buildFeatures { buildConfig true }
     signingConfigs {

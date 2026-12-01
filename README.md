@@ -1,21 +1,22 @@
 # Smooth Disney+
 
-## No loading text
+## Complete genre and card artwork
 
-Version **0.6.9-no-loading-text-private** removes loading labels from saved sign-in,
-browsing and playback preparation. The buffering/ready banner stays hidden.
-Failures and required sign-in instructions remain visible. Arc, logos and
-scrolling are unchanged.
+Version **0.6.10-whole-genre-art-private** shows complete genre images and their
+lettering inside the existing circle. Left-hand cards fit complete posters
+and use the available width for wide artwork. The arc, studio logos, scrolling
+and loading-text behavior are unchanged. No new frames are added.
 
-- [Signed APK](packages/android-tv/0.6.9/Disney-Hulu-Login-Private-0.6.9.apk)
+- [Signed APK](packages/android-tv/0.6.10/Disney-Hulu-Login-Private-0.6.10.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Arc layout lock](source/android-tv/design/ARC_LAYOUT_LOCK.json)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-Actual UI and native player status visibility checks passed. Fresh Widevine,
-first-frame and advancing movie playback plus Back passed on the signed APK.
-Main/testing development upload only; no release promotion.
+Actual provider artwork, native image bounds, unchanged genre selector and
+Hulu ABC pixels, scrolling and Back were checked. Player/auth source is unchanged;
+0.6.9 licensed playback proof is recorded separately. Main/testing development
+upload only; no release promotion.
 
 ## Branches
 

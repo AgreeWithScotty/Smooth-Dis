@@ -21,6 +21,7 @@ final class ArtworkLoader {
     private final LruCache<String,Bitmap> cache=new LruCache<>(64*1024*1024){@Override protected int sizeOf(String key,Bitmap b){return b.getAllocationByteCount();}};
     private final ConcurrentHashMap<String,CompletableFuture<Bitmap>> flights=new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String,Long> failures=new ConcurrentHashMap<>();
+    private final Set<ImageView> wholeCircleArt=Collections.newSetFromMap(new WeakHashMap<>());
     private final File disk;
     private volatile boolean closed;
     ArtworkLoader(Context context,Diagnostics log){this.log=log;disk=new File(context.getCacheDir(),"catalog-art");if(!disk.exists()&&!disk.mkdirs())log.event("artwork_disk_cache","artwork_cache","failure",null,Diagnostics.obj("directory_unavailable",true));}
@@ -29,9 +30,34 @@ final class ArtworkLoader {
     boolean ready(String address){return address==null||address.isEmpty()||cache.get(address)!=null||file(address).isFile()||SystemClock.elapsedRealtime()-failures.getOrDefault(address,Long.MIN_VALUE/2)<30000;}
     void show(ImageView view,String address){show(view,address,false);}
     void show(ImageView view,String address,boolean preserve){
-        view.setTag(address);Bitmap bitmap=cached(address);if(bitmap!=null){view.setImageBitmap(bitmap);return;}
+        view.setTag(address);Bitmap bitmap=cached(address);if(bitmap!=null){present(view,bitmap);return;}
         if(!preserve)view.setImageDrawable(new ColorDrawable(0xff181a18));if(address==null||address.isEmpty())return;
-        preload(address).thenAccept(loaded->main.post(()->{if(!closed&&address.equals(view.getTag())&&loaded!=null)view.setImageBitmap(loaded);}));
+        preload(address).thenAccept(loaded->main.post(()->{if(!closed&&address.equals(view.getTag())&&loaded!=null)present(view,loaded);}));
+    }
+    void containCircleArt(ImageView view){
+        wholeCircleArt.add(view);if(view.getDrawable() instanceof BitmapDrawable current)present(view,current.getBitmap());
+    }
+    private void present(ImageView view,Bitmap bitmap){
+        if(wholeCircleArt.contains(view)){view.setImageDrawable(new ContainedCircleArt(bitmap));return;}
+        view.setImageBitmap(bitmap);
+        if(view.getScaleType()==ImageView.ScaleType.FIT_CENTER)view.post(()->{
+            if(!view.isAttachedToWindow()||!(view.getDrawable() instanceof BitmapDrawable current)||current.getBitmap()!=bitmap){log.event("contained_card_art_presented","card_art","cancel",null,Diagnostics.obj("binding_changed_or_detached",true));return;}
+            RectF target=new RectF(current.getBounds());view.getImageMatrix().mapRect(target);
+            log.event("contained_card_art_presented","card_art","success",null,Diagnostics.obj("bitmap_width",bitmap.getWidth(),"bitmap_height",bitmap.getHeight(),"drawable_width",current.getBounds().width(),"drawable_height",current.getBounds().height(),"view_width",view.getWidth(),"view_height",view.getHeight(),"display_left",target.left,"display_top",target.top,"display_right",target.right,"display_bottom",target.bottom,"fit_mode","fit_center","cropped",false));
+        });
+    }
+    private final class ContainedCircleArt extends Drawable {
+        final Bitmap bitmap;final Paint paint=new Paint(3);final String attempt=UUID.randomUUID().toString();int lastWidth,lastHeight;
+        ContainedCircleArt(Bitmap bitmap){this.bitmap=bitmap;}
+        @Override public void draw(Canvas canvas){
+            Rect bounds=getBounds();float diameter=Math.min(bounds.width(),bounds.height()),scale=diameter*.94f/(float)Math.hypot(bitmap.getWidth(),bitmap.getHeight());
+            float width=bitmap.getWidth()*scale,height=bitmap.getHeight()*scale;RectF target=new RectF(bounds.exactCenterX()-width/2,bounds.exactCenterY()-height/2,bounds.exactCenterX()+width/2,bounds.exactCenterY()+height/2);
+            paint.setColor(0xff0d100d);canvas.drawOval(new RectF(bounds),paint);canvas.drawBitmap(bitmap,null,target,paint);
+            if(lastWidth!=bounds.width()||lastHeight!=bounds.height()){
+                lastWidth=bounds.width();lastHeight=bounds.height();log.event("genre_circle_art_presented","genre_art","success",null,Diagnostics.obj("attempt_id",attempt,"bitmap_width",bitmap.getWidth(),"bitmap_height",bitmap.getHeight(),"circle_diameter",diameter,"display_left",target.left,"display_top",target.top,"display_right",target.right,"display_bottom",target.bottom,"whole_source_bitmap",true,"fit_mode","whole_image_inside_circle","cropped",false));
+            }
+        }
+        @Override public void setAlpha(int alpha){paint.setAlpha(alpha);}@Override public void setColorFilter(ColorFilter filter){paint.setColorFilter(filter);}@Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
     }
     void showStudioArt(ImageView view,UiData.Art art,int index){
         List<String> candidates=new ArrayList<>();for(String address:List.of(art.logo(),art.thumb(),art.poster()))if(!address.isEmpty()&&!candidates.contains(address))candidates.add(address);

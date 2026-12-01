@@ -318,7 +318,7 @@ public final class MainActivity extends Activity {
         browserPage=page;postLoginScreen=true;
         String kind=page.info().kind();TvUi.Actions actions=sceneActions();TvUi.Stage stage;
         if(kind.equals("hulu_studios"))stage=ui.studios(page,Math.max(0,restoreFocus),actions);
-        else if(kind.equals("brands")||kind.equals("categories")||kind.equals("genres"))stage=ui.arc("Disney+",page.rows(),Math.max(0,restoreFocus),false,actions);
+        else if(kind.equals("brands")||kind.equals("categories")||kind.equals("genres")){stage=ui.arc("Disney+",page.rows(),Math.max(0,restoreFocus),false,actions);stage.containCircleArt();}
         else if(kind.equals("series"))stage=ui.episodes(page,null,selectedSeasonId,actions);
         else if(kind.equals("season")){
             CatalogBrowser.Page parent=null;

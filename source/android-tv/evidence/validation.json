@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-01T23:10:47.036837+00:00",
-  "release": "0.6.9-no-loading-text-private",
-  "version_code": 17,
+  "verified_utc": "2026-12-01T23:23:12.496173+00:00",
+  "release": "0.6.10-whole-genre-art-private",
+  "version_code": 18,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.6.9.apk",
-    "bytes": 5868726,
-    "sha256": "ddaed6384d1bad693c3a052cda4ed4fcdfc7340f4aeb61a499afc5da395c5abf",
+    "file": "Disney-Hulu-Login-Private-0.6.10.apk",
+    "bytes": 5869702,
+    "sha256": "ad759f463652960e72eab7e0572ae330b6a9643202875acd9639137b81bb3e44",
     "signature_verified": true,
     "debuggable": false
   },
@@ -16,7 +16,7 @@
   "user_reported_profiles_and_home_success": true,
   "profiles_and_home_test_release": "0.2.0-profiles-private",
   "collection_navigation_verified": true,
-  "title_details_verified": true,
+  "title_details_verified": false,
   "season_episode_navigation_verified": false,
   "user_reported_browsing_success": true,
   "browsing_test_release": "0.3.0-browse-private",
@@ -27,12 +27,12 @@
   "continuous_left_rail_verified": false,
   "continuous_scrolling_check": {
     "outcome": "not_retested",
-    "prior_release": "0.6.0-rail-private",
-    "prior_verified": true
+    "prior_release": "0.6.9-no-loading-text-private",
+    "prior_verified": false
   },
   "landing_destinations_check": {
     "outcome": "not_retested",
-    "prior_release": "0.6.0-rail-private",
+    "prior_release": "0.6.9-no-loading-text-private",
     "prior_verified": true
   },
   "supplied_wordmark_implemented": true,
@@ -43,9 +43,10 @@
   "hulu_carousel_verified": false,
   "studio_art_alignment_verified": false,
   "studio_arc_logo_alignment_verified": false,
-  "loading_text_removed_verified": true,
+  "loading_text_removed_verified": false,
+  "whole_genre_art_verified": true,
   "public_menu_and_category_ui_verified": true,
-  "provider_playback_verified": true,
+  "provider_playback_verified": false,
   "lint": {
     "debug": {
       "errors": 0,
@@ -58,179 +59,116 @@
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "34a1fb05-894d-486b-822d-2e2cd3243dc7",
-    "time_utc": "2026-12-01T23:08:25.251088+00:00",
-    "release": "0.6.9-no-loading-text-private",
-    "apk_sha256": "ddaed6384d1bad693c3a052cda4ed4fcdfc7340f4aeb61a499afc5da395c5abf",
-    "scope_kind": "no_loading_text",
-    "scope": "Actual saved-session restore, Hulu studios, Disney genres, returned Pixar movie, native operation/player UI flags, Widevine keys, first frame, advancing playback and Back. Email/code sign-in screens inspected in source only; existing account preserved.",
+    "operation_id": "ee46c6e5-d9f6-4a19-8598-257c00251f16",
+    "time_utc": "2026-12-01T23:20:57.279445+00:00",
+    "release": "0.6.10-whole-genre-art-private",
+    "apk_sha256": "ad759f463652960e72eab7e0572ae330b6a9643202875acd9639137b81bb3e44",
+    "scope_kind": "whole_genre_art",
+    "scope": "Actual provider genre circles and left cards, complete bitmap bounds, full native selector/Hulu pixel preservation, scrolling and Back. No new playback test; player source unchanged.",
     "checks": {
-      "back_without_process_restart": true,
-      "no_loading_text_in_actual_ui_samples": true,
-      "operations_show_no_loading_text": true,
-      "buffering_and_ready_banner_hidden": true,
-      "drm_keys_accepted": true,
-      "first_frame_rendered": true,
-      "advancing_rendered_playback": true,
-      "player_released_cleanly": true,
-      "no_player_or_uncaught_failure": true
+      "whole_hulu_abc_screen_pixel_identical": true,
+      "genre_arc_and_all_selector_pixels_identical": true,
+      "card_scroll_and_genre_back_focus_preserved": true,
+      "all_observed_genre_bitmaps_inside_circle": true,
+      "all_observed_card_bitmaps_inside_view": true,
+      "original_image_aspects_retained": true,
+      "no_new_loading_text": true,
+      "no_uncaught_exception": true
     },
-    "ui_samples": [
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": true
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": true
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      },
-      {
-        "loading_text_matches": 0,
-        "busy_controls_seen": false
-      }
-    ],
     "logging_failure": false,
-    "outcome": "success",
+    "playback_verified": false,
+    "captures": [
+      "hulu-unchanged",
+      "genre-whole-art-0",
+      "genre-whole-art-1",
+      "genre-whole-art-3",
+      "genre-whole-art-5",
+      "genre-cards-whole-art",
+      "genre-cards-after-scrolling"
+    ],
+    "genre_labels_checked": [
+      "Featured",
+      "Seasonal",
+      "Stories Matter",
+      "Animation",
+      "Action/Adventure",
+      "Comedy"
+    ],
     "account_login_verified": true,
     "authenticated_catalog_verified": true,
     "collection_navigation_verified": true,
-    "title_details_verified": true,
     "genre_ui_verified": true,
-    "playback_verified": true,
-    "observed_operation_kinds": [
-      "catalog_browse",
-      "catalog_hulu_studios",
-      "catalog_menus",
-      "playback_prepare",
-      "profiles",
-      "session_restore"
-    ],
-    "native_player_states": [
-      {
-        "state": 2,
-        "loading_text_visible": false,
-        "status_banner_visible": false
-      },
-      {
-        "state": 3,
-        "loading_text_visible": false,
-        "status_banner_visible": false
-      }
-    ],
-    "advancing_heartbeat_count": 3,
-    "app_run_id": "eefadea7-2aff-4963-a02b-7c74eec9b989",
+    "app_run_id": "4c45f0f2-fc3d-4184-afe4-67fd000570f3",
     "complete_report_transfer": {
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 11757187,
+      "bytes": 12181489,
       "declared_bytes_match": true,
-      "valid_json_lines": 21646,
-      "release": "0.6.9-no-loading-text-private",
+      "valid_json_lines": 22397,
+      "release": "0.6.10-whole-genre-art-private",
       "read_permission_granted": true,
-      "sha256": "3da70d3cad0a9ae4dbb5a7424b6ff9b253d2f3e6b4683d09efaeab53d05d7d31"
+      "sha256": "5b2800e6f5114343fcca5d4f5d2e5df8c8fad2ee66b3721248c59ae78ce6e36f"
     },
     "complete_report_file": {
-      "file": "complete-report-no-loading-text.jsonl",
-      "bytes": 11757187,
-      "sha256": "3da70d3cad0a9ae4dbb5a7424b6ff9b253d2f3e6b4683d09efaeab53d05d7d31"
+      "file": "complete-report-whole-genre-art.jsonl",
+      "bytes": 12181489,
+      "sha256": "5b2800e6f5114343fcca5d4f5d2e5df8c8fad2ee66b3721248c59ae78ce6e36f"
     },
-    "loading_text_source_verification": {
-      "only_status_text_banner_visibility_and_diagnostics_changed": true,
-      "auth_jobs_player_transport_drm_and_error_paths_unchanged": true,
-      "all_arc_ui_logo_artwork_and_lock_bytes_unchanged": true,
-      "real_buffering_ready_and_movie_playback_verified": true,
-      "sign_in_forms_not_reauthorized": true
+    "genre_circle_draws": 7,
+    "card_draws": 10,
+    "genre_source_sizes": [
+      [
+        1200,
+        675
+      ],
+      [
+        1200,
+        900
+      ]
+    ],
+    "card_source_sizes": [
+      [
+        320,
+        180
+      ],
+      [
+        320,
+        451
+      ]
+    ],
+    "outcome": "success",
+    "whole_art_source_verification": {
+      "all_six_arc_sections_and_lock_byte_identical": true,
+      "only_per_view_genre_fit_and_card_image_presentation_changed": true,
+      "studio_logos_profile_art_and_title_orbs_unchanged": true,
+      "provider_player_session_and_rail_behavior_unchanged": true,
+      "card_native_matrix_and_circle_corner_fit_verified": true
     },
     "runtime_source_changes": [
+      "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
+      "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
       "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
-      "app/src/main/java/com/scotty/disneyhulutv/PlaybackController.java",
+      "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Actual saved-session restore, Hulu studios, Disney genres, returned Pixar movie, native operation/player UI flags, Widevine keys, first frame, advancing playback and Back. Email/code sign-in screens inspected in source only; existing account preserved.",
+  "verification_scope": "Actual provider genre circles and left cards, complete bitmap bounds, full native selector/Hulu pixel preservation, scrolling and Back. No new playback test; player source unchanged.",
   "ui_only_update": true,
   "hulu_studios_update": false,
   "prior_real_playback_verification": {
-    "release": "0.6.0-rail-private",
-    "apk_sha256": "880a1244c93edb2b5d9bf9c100dc2ec0fa3a094c5e9f257a2f601d1158eb9e63",
+    "release": "0.6.9-no-loading-text-private",
+    "apk_sha256": "ddaed6384d1bad693c3a052cda4ed4fcdfc7340f4aeb61a499afc5da395c5abf",
     "playback_verified": true,
     "player_session_and_rail_source_unchanged": false,
-    "player_status_presentation_only_changed": true,
+    "rail_poster_presentation_only_changed": true,
+    "player_status_presentation_only_changed": false,
     "existing_auth_and_playback_transport_methods_unchanged": true,
     "catalog_addition": null,
     "provider_catalog_source_unchanged": true
   },
   "publication": "Development upload authorized for main and testing; no release promotion.",
   "account_login_verified": true,
-  "playback_verified": true,
+  "playback_verified": false,
   "evidence_scope": "Recorded actual signed APK run; not a new test performed during upload."
 }

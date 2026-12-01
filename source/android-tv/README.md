@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.6.0-rail-private** opens to the new profile landing
+provider. Current version **0.6.1-curve-private** opens to the new profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -16,8 +16,11 @@ Title details, Continue Watching, season tabs and episodes retain their styling.
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
 
-Real signed-in emulator checks verified six brands, 23 categories, actual movie
-and episode video through native Widevine, season switching and Back restoration.
+Version 0.6.1 aligns genre labels to the exact visible curved guide, with
+measured spacing, a consistent gap and tangent rotation. Actual signed-in genre
+rendering/navigation is checked for this UI-only update. Native movie/episode
+playback, rail preloading and profile handling retain their verified 0.6.0
+implementation; playback was not rerun for this geometry-only correction.
 The exact APK, complete report and observed scope are in
 `evidence/package-validation.json`. No physical-TV or audible host-audio test
 is claimed from the compatibility emulator.
@@ -32,7 +35,7 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.6.0/Disney-Hulu-Login-Private-0.6.0.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.6.1/Disney-Hulu-Login-Private-0.6.1.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
 
 ## Watch and browse genres

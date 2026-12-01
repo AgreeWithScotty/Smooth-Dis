@@ -21,6 +21,14 @@ instructions or verified catalog/account facts.
   movement between hero actions, side titles, tabs and episode rows. Color alone
   must not indicate focus. Restore focus/scroll on Back.
 
+## Genre-guide alignment correction
+
+Genre labels must follow the faint guide under the central artwork. Derive their
+positions and rotation from that same quadratic path, with equal clear space from
+the line and measured text spacing along it. Do not position the labels with a
+separate ellipse or fixed angle table. Preserve remote focus, full provider labels
+for accessibility, and access to every returned category. Keep controls frameless.
+
 ## Latest borderless correction
 
 Remove all frames, outlines and circular focus rings throughout the app. Disable

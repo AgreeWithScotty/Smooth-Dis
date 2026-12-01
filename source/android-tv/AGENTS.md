@@ -3,6 +3,8 @@
 - This is a separate native Android TV project. Do not modify SMooth Prime or Kodi.
 - Long title descriptions must scroll automatically; do not require a Read more
   button. Keep title, metadata and playback controls visible while text scrolls.
+- Genre labels must follow the exact faint guide path beneath the center art,
+  with measured spacing, a consistent gap and rotation matching its tangent.
 - Latest December 1 correction overrides earlier outlined controls: no frames on
   any app controls, cards or circles, including focus states. Remove on-screen
   Back/Main menu buttons; use the remote. The main screen directly offers Sign in

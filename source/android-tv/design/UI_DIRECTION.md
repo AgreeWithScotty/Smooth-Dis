@@ -1,5 +1,20 @@
 # Smooth Disney+ UI direction
 
+## Hard rule: preserve the arc
+
+The arc is a fixed design constraint. Circle resizing and unrelated changes must
+not move, flatten, rotate, re-space or otherwise disturb any existing selector.
+The visible line itself must never be removed, reshaped or relocated. Every
+studio logo and genre label must follow that exact line, using its measured
+position, tangent and a consistent gap. Never use an independent ellipse, fixed
+angle table or already-rotated screenshot fragments for studio logos.
+
+The protected source sections and reference artwork are recorded in
+ARC_LAYOUT_LOCK.json. Build and packaging must verify that lock. Do not update
+its expected hashes without an explicit user request to change the arc and a
+visual check against the reference. Native control bounds are useful evidence,
+but they do not detect a line painted through otherwise unchanged controls.
+
 User-supplied concept art, November 30, 2026. These images establish the visual
 direction for the Android TV app. Their text, fictional titles, artwork, badge
 values and subscription labels are illustrative content, not implementation

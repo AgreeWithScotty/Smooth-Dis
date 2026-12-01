@@ -1,0 +1,24 @@
+{
+  "created_utc": "2026-12-01T20:49:26.230643+00:00",
+  "rule": "The existing visible arc line is immutable: never remove, reshape or relocate it. All studio logos and genre labels follow this exact line with measured position, tangent and consistent gap. No automatic baseline refresh.",
+  "reference": "User-supplied studio logo-and-dash and genre faint-guide concepts; user hard rule December 1, 2026.",
+  "guide_visibility": {
+    "disney_studios": "always visible; content follows the unchanged measured guide",
+    "genres": "always visible; content follows the unchanged measured guide",
+    "hulu_studios": "always visible; content follows the unchanged measured guide"
+  },
+  "protected_source_sha256": {
+    "arc_path_and_placement": "71dee68b8c4c88c92ccc33f3344f06bfa5f8db1df34501a2a228cdc5bd197680",
+    "arc_renderer_except_circle_dimensions": "301a84460bd6b4a7186b6e22516c54ad5a72a6c96aa72733ef72ed3644265bff",
+    "guide_and_disney_mark_drawing": "a0973d9b0df59180e0b3acca081b555fe97ba52629db09f97d84e972947c4c4b",
+    "stage_measurement_and_scaling": "8aae263ca28283ccf36434e6ae2a77797a30bfef2b502897095ff81f1e64bd81",
+    "selector_text_factory": "5ca0982049cf47ec96ecd203eb2f3e136acca9f81b0dd4567976448b04cd3a87",
+    "hulu_studio_mark_fitting": "5d8626e5188f46f962fabaf5b6ece22c68df5eafedd38c8ebd686ed35d51a14a"
+  },
+  "reference_assets_sha256": {
+    "app/src/main/assets/concepts/menu.jpg": "a2d3c7c4bf0fee02035fecaa935d4c630b7ec8922fb1cdaf57ad60240ca47485",
+    "app/src/main/assets/concepts/genres.jpg": "68bc7b01c60ffe2b3635cb3dadcb58f612ed7abd61a8ccdadf447a76521ec996"
+  },
+  "user_correction": "December 1: Do not remove the line; it is the arc the logos must follow.",
+  "locked_visible_line_sha256": "cdf771bf713d07cf2f72cc21a5e76c3c57a28514e637cf8a64d2483657e6d86d"
+}

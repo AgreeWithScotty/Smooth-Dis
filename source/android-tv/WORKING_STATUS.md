@@ -1,17 +1,19 @@
-# Disney circle-size update — December 1, 2026
+# Arc alignment and permanent lock — December 1, 2026
 
-Version 0.6.4 enlarges the Disney+ studio and genre circles from 340 to 384
-design pixels. They grow upward to y=20, retaining their previous bottom y=404.
-Logo/category selection, positions, focus, styling, arc and navigation are unchanged.
-Hulu retains its existing circle and selector presentation.
+Version 0.6.5 retains the existing visible arc line unchanged on every screen.
+Disney studio logos now follow that same measured path and tangent, with a
+consistent gap, instead of an independent ellipse and rotated screenshot crops.
+Actual provider logos are used with name fallback. Selection order and actions
+are preserved, as are the enlarged circle bounds and existing Hulu behavior.
 
-Actual native before/after snapshots compare all visible controls and focus,
-confirm the circle bounds and exercise populated genre browsing and remote Back.
-Packaging additionally requires the entire prior UI source to match after
-restoring the one circle geometry line and removing its diagnostic record.
-Only TvUi.java and app-version metadata may differ among runtime/build files.
-See evidence/validation.json for the exact signed APK and observed scope.
+The arc is a hard project rule. tools/verify_arc_lock.py checks protected source
+sections and reference artwork against design/ARC_LAYOUT_LOCK.json. Removing,
+reshaping or relocating the line, or drifting item spacing/rotation, fails the
+check. The lock has no update mode and must not be refreshed to bypass a failure.
+Run it before every build. Packaging and upload preparation also enforce it.
 
-Provider/auth requests, artwork loader, player, session store, rail, assets and
-dependency pins are unchanged. Prior licensed playback is identified separately;
-no new streaming result is claimed. Uploads target main and testing only.
+Actual signed-in checks cover rendered line pixels on all three screen types,
+native item positions/tangents, studio order, catalogs and remote Back. Exact APK
+and scope: evidence/validation.json. Provider transport, native player, session
+store and rail are unchanged; earlier playback evidence is identified separately.
+No new streaming result is claimed. Only main/testing development uploads apply.

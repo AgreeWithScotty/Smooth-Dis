@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-01T20:42:33.109992+00:00",
-  "release": "0.6.4-disney-circles-private",
-  "version_code": 12,
+  "verified_utc": "2026-12-01T21:00:03.465920+00:00",
+  "release": "0.6.5-arc-lock-private",
+  "version_code": 13,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.6.4.apk",
-    "bytes": 5863554,
-    "sha256": "384db691cfa6c3a8ab3ee50a8161b9fd1c3f2c53e4fd54e6549b44e78172a2f0",
+    "file": "Disney-Hulu-Login-Private-0.6.5.apk",
+    "bytes": 5864110,
+    "sha256": "8fb2acb2371e723b9faf41e73cae13698114cb1dcf643f82cafe239c0d69d954",
     "signature_verified": true,
     "debuggable": false
   },
@@ -38,7 +38,8 @@
   "supplied_wordmark_implemented": true,
   "hulu_studios_verified": false,
   "studio_presentation_verified": false,
-  "disney_circle_size_verified": true,
+  "disney_circle_size_verified": false,
+  "arc_alignment_verified": true,
   "public_menu_and_category_ui_verified": true,
   "provider_playback_verified": false,
   "lint": {
@@ -53,852 +54,197 @@
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "d8d906f9-f2db-4d85-aa8d-2513eda79492",
-    "time_utc": "2026-12-01T20:40:55.778917+00:00",
-    "release": "0.6.4-disney-circles-private",
-    "apk_sha256": "384db691cfa6c3a8ab3ee50a8161b9fd1c3f2c53e4fd54e6549b44e78172a2f0",
-    "mode": "after",
-    "scope_kind": "disney_circle_size",
-    "scope": "Actual native before/after comparison of Disney studio and genre circles, unchanged selector controls/focus, populated genre and Back. No new playback test.",
+    "operation_id": "af5cb4ea-d441-44aa-b926-a1e9ebf5dffa",
+    "time_utc": "2026-12-01T20:55:23.038903+00:00",
+    "release": "0.6.5-arc-lock-private",
+    "apk_sha256": "8fb2acb2371e723b9faf41e73cae13698114cb1dcf643f82cafe239c0d69d954",
+    "scope_kind": "arc_alignment",
+    "scope": "Actual unchanged visible line on Disney studios, genres and Hulu; studio logos/labels aligned to its measured path and tangent; original selection order, provider catalogs and Back. No playback test.",
     "checks": {
-      "circle_bottom_fixed": true,
-      "expected_circle_size_on_both_screens": true,
-      "real_genre_titles_populated": true,
-      "remote_navigation_and_back": true,
-      "no_uncaught_exception": true,
-      "all_selector_controls_and_focus_identical_to_before": true,
-      "native_circle_diagnostics_match": true
+      "original_disney_studio_order_and_dpad_selection": true,
+      "actual_disney_studio_catalog_and_back": true,
+      "actual_genre_catalog_and_back": true,
+      "line_visible_on_all_three_screen_types": true,
+      "actual_rendered_line_pixels_present": true,
+      "items_follow_same_line_and_tangent": true,
+      "provider_transparent_logos_used": true,
+      "circle_bottom_and_size_preserved": true,
+      "no_uncaught_exception": true
     },
     "screens": [
       {
-        "name": "disney-initial",
-        "controls": [
-          {
-            "label": "Diagnostic report",
-            "bounds": [
-              1822,
-              50,
-              1888,
-              118
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Disney",
-            "bounds": [
-              468,
-              622,
-              728,
-              758
-            ],
-            "focused": true,
-            "enabled": true,
-            "selected": true
-          },
-          {
-            "label": "ESPN",
-            "bounds": [
-              1188,
-              575,
-              1452,
-              801
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Genres",
-            "bounds": [
-              774,
-              960,
-              940,
-              1018
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Home",
-            "bounds": [
-              974,
-              960,
-              1140,
-              1018
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Marvel",
-            "bounds": [
-              746,
-              778,
-              1006,
-              914
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "National Geographic",
-            "bounds": [
-              1068,
-              724,
-              1328,
-              860
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Pixar",
-            "bounds": [
-              590,
-              724,
-              850,
-              860
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Star Wars",
-            "bounds": [
-              912,
-              778,
-              1172,
-              914
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          }
-        ],
-        "hero_bounds": [
+        "name": "disney-arc-1",
+        "focus": "Disney",
+        "guide_sample_peak": 53,
+        "provider_logo_displayed": true,
+        "circle_bounds": [
           576,
           40,
           1344,
           808
         ],
-        "scale": 2.0
+        "focused_control_bounds": [
+          422,
+          727,
+          598,
+          873
+        ]
       },
       {
-        "name": "disney-pixar",
-        "controls": [
-          {
-            "label": "Diagnostic report",
-            "bounds": [
-              1822,
-              50,
-              1888,
-              118
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Disney",
-            "bounds": [
-              468,
-              622,
-              728,
-              758
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "ESPN",
-            "bounds": [
-              1188,
-              575,
-              1452,
-              801
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Genres",
-            "bounds": [
-              774,
-              960,
-              940,
-              1018
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Home",
-            "bounds": [
-              974,
-              960,
-              1140,
-              1018
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Marvel",
-            "bounds": [
-              746,
-              778,
-              1006,
-              914
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "National Geographic",
-            "bounds": [
-              1068,
-              724,
-              1328,
-              860
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Pixar",
-            "bounds": [
-              590,
-              724,
-              850,
-              860
-            ],
-            "focused": true,
-            "enabled": true,
-            "selected": true
-          },
-          {
-            "label": "Star Wars",
-            "bounds": [
-              912,
-              778,
-              1172,
-              914
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          }
-        ],
-        "hero_bounds": [
+        "name": "disney-arc-2",
+        "focus": "Pixar",
+        "guide_sample_peak": 53,
+        "provider_logo_displayed": true,
+        "circle_bounds": [
           576,
           40,
           1344,
           808
         ],
-        "scale": 2.0
+        "focused_control_bounds": [
+          598,
+          801,
+          770,
+          931
+        ]
       },
       {
-        "name": "genres-initial",
-        "controls": [
-          {
-            "label": "Action/Adventure",
-            "bounds": [
-              1207,
-              790,
-              1347,
-              914
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Animation",
-            "bounds": [
-              1014,
-              833,
-              1204,
-              951
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Comedy",
-            "bounds": [
-              1335,
-              727,
-              1499,
-              869
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Diagnostic report",
-            "bounds": [
-              1822,
-              50,
-              1888,
-              118
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Featured",
-            "bounds": [
-              422,
-              727,
-              598,
-              873
-            ],
-            "focused": true,
-            "enabled": true,
-            "selected": true
-          },
-          {
-            "label": "Home",
-            "bounds": [
-              160,
-              946,
-              330,
-              1006
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Seasonal",
-            "bounds": [
-              588,
-              797,
-              758,
-              927
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Stories Matter",
-            "bounds": [
-              767,
-              845,
-              997,
-              955
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          }
-        ],
-        "hero_bounds": [
+        "name": "disney-arc-6",
+        "focus": "ESPN",
+        "guide_sample_peak": 53,
+        "provider_logo_displayed": true,
+        "circle_bounds": [
           576,
           40,
           1344,
           808
         ],
-        "scale": 2.0
+        "focused_control_bounds": [
+          1322,
+          727,
+          1498,
+          873
+        ]
       },
       {
-        "name": "genres-seasonal",
-        "controls": [
-          {
-            "label": "Action/Adventure",
-            "bounds": [
-              1207,
-              790,
-              1347,
-              914
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Animation",
-            "bounds": [
-              1014,
-              833,
-              1204,
-              951
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Comedy",
-            "bounds": [
-              1335,
-              727,
-              1499,
-              869
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Diagnostic report",
-            "bounds": [
-              1822,
-              50,
-              1888,
-              118
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Featured",
-            "bounds": [
-              422,
-              727,
-              598,
-              873
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Home",
-            "bounds": [
-              160,
-              946,
-              330,
-              1006
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Seasonal",
-            "bounds": [
-              588,
-              797,
-              758,
-              927
-            ],
-            "focused": true,
-            "enabled": true,
-            "selected": true
-          },
-          {
-            "label": "Stories Matter",
-            "bounds": [
-              767,
-              845,
-              997,
-              955
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          }
-        ],
-        "hero_bounds": [
+        "name": "genre-arc-seasonal",
+        "focus": "Seasonal",
+        "guide_sample_peak": 53,
+        "provider_logo_displayed": false,
+        "circle_bounds": [
           576,
           40,
           1344,
           808
         ],
-        "scale": 2.0
+        "focused_control_bounds": [
+          588,
+          797,
+          758,
+          927
+        ]
       },
       {
-        "name": "genres-comedy",
-        "controls": [
-          {
-            "label": "Action/Adventure",
-            "bounds": [
-              614,
-              806,
-              752,
-              926
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Animation",
-            "bounds": [
-              421,
-              728,
-              621,
-              884
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Audio Description",
-            "bounds": [
-              1071,
-              789,
-              1371,
-              951
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Comedy",
-            "bounds": [
-              759,
-              842,
-              907,
-              950
-            ],
-            "focused": true,
-            "enabled": true,
-            "selected": true
-          },
-          {
-            "label": "Crime",
-            "bounds": [
-              1362,
-              727,
-              1500,
-              857
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Diagnostic report",
-            "bounds": [
-              1822,
-              50,
-              1888,
-              118
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Genres",
-            "bounds": [
-              925,
-              856,
-              1053,
-              952
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Home",
-            "bounds": [
-              160,
-              946,
-              330,
-              1006
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          }
-        ],
-        "hero_bounds": [
+        "name": "genre-arc-comedy",
+        "focus": "Comedy",
+        "guide_sample_peak": 53,
+        "provider_logo_displayed": false,
+        "circle_bounds": [
           576,
           40,
           1344,
           808
         ],
-        "scale": 2.0
+        "focused_control_bounds": [
+          759,
+          842,
+          907,
+          950
+        ]
       },
       {
-        "name": "genres-back",
-        "controls": [
-          {
-            "label": "Action/Adventure",
-            "bounds": [
-              614,
-              806,
-              752,
-              926
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Animation",
-            "bounds": [
-              421,
-              728,
-              621,
-              884
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Audio Description",
-            "bounds": [
-              1071,
-              789,
-              1371,
-              951
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Comedy",
-            "bounds": [
-              759,
-              842,
-              907,
-              950
-            ],
-            "focused": true,
-            "enabled": true,
-            "selected": true
-          },
-          {
-            "label": "Crime",
-            "bounds": [
-              1362,
-              727,
-              1500,
-              857
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Diagnostic report",
-            "bounds": [
-              1822,
-              50,
-              1888,
-              118
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Genres",
-            "bounds": [
-              925,
-              856,
-              1053,
-              952
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Home",
-            "bounds": [
-              160,
-              946,
-              330,
-              1006
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          }
-        ],
-        "hero_bounds": [
+        "name": "hulu-arc-first",
+        "focus": "A&E",
+        "guide_sample_peak": 53,
+        "provider_logo_displayed": true,
+        "circle_bounds": [
           576,
           40,
           1344,
           808
         ],
-        "scale": 2.0
+        "focused_control_bounds": [
+          884,
+          858,
+          1036,
+          950
+        ]
       },
       {
-        "name": "disney-back",
-        "controls": [
-          {
-            "label": "Diagnostic report",
-            "bounds": [
-              1822,
-              50,
-              1888,
-              118
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Disney",
-            "bounds": [
-              468,
-              622,
-              728,
-              758
-            ],
-            "focused": true,
-            "enabled": true,
-            "selected": true
-          },
-          {
-            "label": "ESPN",
-            "bounds": [
-              1188,
-              575,
-              1452,
-              801
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Genres",
-            "bounds": [
-              774,
-              960,
-              940,
-              1018
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Home",
-            "bounds": [
-              974,
-              960,
-              1140,
-              1018
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Marvel",
-            "bounds": [
-              746,
-              778,
-              1006,
-              914
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "National Geographic",
-            "bounds": [
-              1068,
-              724,
-              1328,
-              860
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Pixar",
-            "bounds": [
-              590,
-              724,
-              850,
-              860
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          },
-          {
-            "label": "Star Wars",
-            "bounds": [
-              912,
-              778,
-              1172,
-              914
-            ],
-            "focused": false,
-            "enabled": true,
-            "selected": false
-          }
-        ],
-        "hero_bounds": [
+        "name": "hulu-arc-second",
+        "focus": "ABC",
+        "guide_sample_peak": 53,
+        "provider_logo_displayed": true,
+        "circle_bounds": [
           576,
           40,
           1344,
           808
         ],
-        "scale": 2.0
+        "focused_control_bounds": [
+          884,
+          858,
+          1036,
+          950
+        ]
       }
     ],
     "logging_failure": false,
     "playback_verified": false,
-    "app_run_id": "901d0338-276e-4f07-b7f3-7056d08d17cd",
-    "complete_report_transfer": {
-      "actual_content_uri_read": true,
-      "received_file_saved": true,
-      "filename": "diagnostic-report.jsonl",
-      "bytes": 8259946,
-      "declared_bytes_match": true,
-      "valid_json_lines": 16068,
-      "release": "0.6.4-disney-circles-private",
-      "read_permission_granted": true,
-      "sha256": "a5202b8242f0256f1f979f3648422f0cd0c924e1d848dd678ef4c93c61c5840f"
-    },
+    "baseline_studio_order": [
+      "Disney",
+      "Pixar",
+      "Marvel",
+      "Star Wars",
+      "National Geographic",
+      "ESPN"
+    ],
     "account_login_verified": true,
     "authenticated_catalog_verified": true,
     "collection_navigation_verified": true,
     "genre_ui_verified": true,
-    "baseline": {
-      "release": "0.6.3-studio-layout-private",
-      "apk_sha256": "b3ad5fa19090f58cbf424fb372715e476760ae2dbc0eab6fbf5bb772e08d7a33",
-      "compared_screens": 7
+    "app_run_id": "2a753cad-fdff-4e4e-a58f-ec08bd56792e",
+    "complete_report_transfer": {
+      "actual_content_uri_read": true,
+      "received_file_saved": true,
+      "filename": "diagnostic-report.jsonl",
+      "bytes": 8810354,
+      "declared_bytes_match": true,
+      "valid_json_lines": 17093,
+      "release": "0.6.5-arc-lock-private",
+      "read_permission_granted": true,
+      "sha256": "d516cd74bf4625ab0704c1976a774220c8ebd5ba3479d78cb6f494de93906d83"
+    },
+    "layout_events": 21,
+    "guide_geometry": {
+      "max_native_center_error": 0.6618667721926349,
+      "max_tangent_rotation_error_degrees": 0.011234126656759713
     },
     "outcome": "success",
-    "circle_only_source_verification": {
-      "baseline_release": "0.6.3-studio-layout-private",
-      "only_geometry_and_diagnostic_added": true,
-      "selector_and_all_other_ui_source_unchanged": true,
-      "hulu_geometry_unchanged": true
+    "arc_source_verification": {
+      "visible_line_and_placement_algorithms_unchanged": true,
+      "only_arc_rendering_and_studio_mark_presentation_changed": true,
+      "brand_browse_action_and_provider_transport_unchanged": true,
+      "lock_verified": true
     },
     "runtime_source_changes": [
+      "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
+      "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
       "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Actual native before/after comparison of Disney studio and genre circles, unchanged selector controls/focus, populated genre and Back. No new playback test.",
+  "verification_scope": "Actual unchanged visible line on Disney studios, genres and Hulu; studio logos/labels aligned to its measured path and tangent; original selection order, provider catalogs and Back. No playback test.",
   "ui_only_update": true,
   "hulu_studios_update": false,
   "prior_real_playback_verification": {
@@ -907,8 +253,8 @@
     "playback_verified": true,
     "player_session_and_rail_source_unchanged": true,
     "existing_auth_and_playback_transport_methods_unchanged": true,
-    "catalog_addition": null,
-    "provider_catalog_source_unchanged": true
+    "catalog_addition": "Disney brand artwork parsing mode",
+    "provider_catalog_source_unchanged": false
   },
   "publication": "Development upload authorized for main and testing; no release promotion.",
   "account_login_verified": true,

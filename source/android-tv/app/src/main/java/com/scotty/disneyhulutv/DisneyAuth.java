@@ -396,7 +396,7 @@ final class DisneyAuth {
     Menus menus(String selectedId,Diagnostics.Operation op)throws Exception{
         // The current maintained provider client uses this published Brands set.
         // Each selectable brand keeps the actual returned browse action.
-        CatalogBrowser.Page brandSource=browse(selectedId,new CatalogBrowser.Ref("set","552e2219-3eba-4bbd-94df-e99fca24553a",0),op);
+        CatalogBrowser.Page brandSource=browse(selectedId,new CatalogBrowser.Ref("set","552e2219-3eba-4bbd-94df-e99fca24553a",0),op,true);
         List<CatalogBrowser.Page> categorySources=new ArrayList<>();
         try{categorySources.add(browse(selectedId,new CatalogBrowser.Ref("page","page-bceb41c9-cfa9-41e3-b6d7-d547362ea1cd",0),op));}
         catch(Exception error){op.check();log.event("optional_collections_page_unavailable","catalog_menus","failure",op,Diagnostics.obj("exception",Diagnostics.exception(error),"remaining_menu_sources","returned_movies_collections"));}

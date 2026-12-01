@@ -1,6 +1,17 @@
 # Combined Disney+ / Hulu Android TV app
 
 - This is a separate native Android TV project. Do not modify SMooth Prime or Kodi.
+- HARD RULE: preserve the arc. Never change its path, logo/text spacing, tangent
+  rotation, selection placement, guide visibility or reference assets as a side
+  effect of other work. Circle-size and artwork changes do not authorize arc edits.
+  The existing visible line must NEVER be removed, reshaped or relocated. Every
+  studio logo and genre label follows that exact line with a consistent gap and
+  tangent rotation. Never use a separate ellipse, fixed angles or pre-rotated
+  screenshot fragments. Preserve selection order, focus behavior and actions. Read design/ARC_LAYOUT_LOCK.json
+  and run tools/verify_arc_lock.py before building or packaging. Never regenerate
+  the lock to make a failure pass. Updating it requires an explicit user request
+  to change that arc and visual verification against the supplied references.
+  Unchanged control bounds alone do not prove the rendered arc is correct.
 - Hulu on the main menu opens the provider-returned Studios and Networks collection
   directly as a circular studio menu. Use transparent provider studio logos when
   available, names otherwise. Its logos must follow the exact visible guide path
@@ -12,7 +23,7 @@
   its previous bottom at y=404 and the existing arc position. Keep the selected
   studio logo and its selection line centered under that arc at every index.
   Remove the on-screen studio counter. Preserve returned actions and remote Back.
-- Latest Disney studio/genre request: enlarge only their center circles upward
+- Prior circle-only request (later arc-alignment correction takes precedence): enlarge only their center circles upward
   to 384 design pixels at y=20, retaining the bottom at y=404. Do not alter any
   logo/category selection positions, focus, styling, arc or navigation. Keep the
   existing Hulu presentation. Verify the selector stays identical before/after.

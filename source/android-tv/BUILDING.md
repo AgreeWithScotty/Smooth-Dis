@@ -11,6 +11,7 @@ Install those tools, set JAVA_HOME to JDK 27 and ANDROID_HOME to the Android SDK
 and put Gradle 9.9.3 on PATH. In this directory run:
 
 ```powershell
+python tools/verify_arc_lock.py
 gradle --version
 gradle :app:assembleDebug :app:lintDebug
 ```
@@ -18,6 +19,9 @@ gradle :app:assembleDebug :app:lintDebug
 The debug APK is in `app/build/outputs/apk/debug/`. No browser cookies, account
 credentials or original private signing key are needed to compile. Signing keys,
 machine paths, downloaded toolchains and build caches are excluded from this source.
+
+The arc lock check is mandatory before any build. Never rewrite its expected
+hashes to make a failure pass; the visible line stays fixed and content follows it.
 
 For your own release build, create `private-signing/disney-hulu-test.jks` with
 alias `private-test` and a matching `private-signing/signing.properties` containing

@@ -1,23 +1,23 @@
 # Smooth Disney+
 
-## Bigger Disney circles, unchanged selectors
+## Preserve the line; align the logos to it
 
-Version **0.6.4-disney-circles-private** enlarges the Disney+ studio and genre
-circles upward while keeping their bottom edges fixed. Logo and category
-selection, positions, focus, styling, arc and navigation remain unchanged.
-Hulu retains its existing presentation.
+Version **0.6.5-arc-lock-private** keeps the existing visible line unchanged on
+Disney studios, genres and Hulu. Studio logos follow that exact measured curve
+and tangent, with a consistent gap. Selection order and browse actions remain.
+The arc is a hard project rule, enforced by a source/reference lock before
+builds, packaging and upload preparation. No automatic baseline updates.
 
-- [Signed APK](packages/android-tv/0.6.4/Disney-Hulu-Login-Private-0.6.4.apk)
+- [Signed APK](packages/android-tv/0.6.5/Disney-Hulu-Login-Private-0.6.5.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
-- [Observed UI data and field mappings](source/android-tv/UI_DATA_MAP.md)
+- [Arc layout lock](source/android-tv/design/ARC_LAYOUT_LOCK.json)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-Actual native before/after controls, focus, circle bounds, populated genre and
-Back were checked. The source guard permits only the circle geometry line and
-its diagnostic record, plus app version metadata. Provider/player behavior is
-unchanged; prior licensed playback evidence is identified separately.
-Development uploads target main and testing; no release promotion.
+Actual rendered line pixels, item positions/tangents, studio order, real provider
+catalogs and Back were checked. Player and provider transport are unchanged;
+prior licensed playback proof is identified separately. Main/testing development
+upload only; no release promotion.
 
 ## Branches
 

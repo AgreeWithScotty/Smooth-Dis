@@ -1,121 +1,93 @@
 {
-  "verified_utc": "2026-11-30T15:38:09.252599+00:00",
-  "release": "0.4.0-player-private",
-  "version_code": 5,
+  "verified_utc": "2026-12-01T17:37:39.425289+00:00",
+  "release": "0.5.1-ui-private",
+  "version_code": 7,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.4.0.apk",
-    "bytes": 4471872,
-    "sha256": "055958025eeec6a2466a984063b1ecfa388d18eeacce0d2aac772da430147fce",
+    "file": "Disney-Hulu-Login-Private-0.5.1.apk",
+    "bytes": 4813870,
+    "sha256": "ea662213177e0c6cefe91019f538b39b9874a81d1072e6e5e3adb319ced9f91d",
     "signature_verified": true,
     "debuggable": false
   },
   "user_reported_login_success": true,
   "user_test_release": "0.1.1-login-private",
   "profile_selection_verified": false,
-  "authenticated_catalog_verified": false,
+  "authenticated_catalog_verified": true,
   "user_reported_profiles_and_home_success": true,
   "profiles_and_home_test_release": "0.2.0-profiles-private",
-  "collection_navigation_verified": false,
-  "title_details_verified": false,
-  "season_episode_navigation_verified": false,
+  "collection_navigation_verified": true,
+  "title_details_verified": true,
+  "season_episode_navigation_verified": true,
   "user_reported_browsing_success": true,
   "browsing_test_release": "0.3.0-browse-private",
   "player_implemented": true,
   "genres_implemented": true,
-  "provider_playback_verified": false,
+  "circular_ui_implemented": true,
+  "public_menu_and_category_ui_verified": true,
+  "provider_playback_verified": true,
   "lint": {
     "debug": {
       "errors": 0,
-      "warnings": 25
+      "warnings": 31
     },
     "release": {
       "errors": 0,
-      "warnings": 25
+      "warnings": 31
     }
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "6ad36f1b-df0c-49f6-b60c-b1c490f3e73c",
-    "time_utc": "2026-11-30T15:36:07.303628+00:00",
-    "scope": "real signed APK on existing Android TV compatibility emulator",
+    "operation_id": "6c6767f3-d17b-435b-b4a2-2bd89628874b",
+    "verified_utc": "2026-12-01T17:36:48.613831+00:00",
+    "release": "0.5.1-ui-private",
+    "scope": "actual signed upgrade and authorized-account restoration; native main/genres, real movie and episode playback, automatic descriptions, season/episode state, Back/cleanup and complete report export; fresh TV-code sign-in separately observed in 0.5.0",
+    "apk_sha256": "ea662213177e0c6cefe91019f538b39b9874a81d1072e6e5e3adb319ced9f91d",
+    "app_run_id": "38e9c647-ca95-40a9-8629-848e48d9a2f7",
     "checks": {
-      "prior_version_code": 4,
-      "in_place_signed_upgrade_installed": true,
-      "android_launch_reported_ok": true,
-      "installed_apk_sha256": "055958025eeec6a2466a984063b1ecfa388d18eeacce0d2aac772da430147fce",
-      "ready_initial_focus": [
-        "Send sign-in code"
-      ],
-      "real_activation_code_displayed": true,
-      "activation_code_length": 8,
-      "expiry_displayed": true,
-      "cancel_focused": true,
-      "remote_cancel_returned_to_email": true,
-      "app_run_id": "d635fe9b-0745-4315-b77a-3ad4394f7446",
+      "main_sign_in_button": true,
+      "main_dpad_right_to_pixar": true,
+      "genre_mockup_labels": true,
+      "seasonal_focus": true,
+      "genre_dpad_right_to_stories": true,
+      "actual_genre_titles_populated": true,
+      "automatic_description_scroll": true,
+      "first_season_auto_loaded": true,
+      "selected_season_and_episode_restored": true,
+      "widevine_keys_accepted": true,
+      "video_frames_and_advancing_playback": true,
+      "back_without_restart": true,
+      "background_transport_cleanup": true,
       "complete_report_transfer": {
         "actual_content_uri_read": true,
         "received_file_saved": true,
         "filename": "diagnostic-report.jsonl",
-        "bytes": 73775,
+        "bytes": 1786841,
         "declared_bytes_match": true,
-        "valid_json_lines": 148,
-        "release": "0.4.0-player-private",
+        "valid_json_lines": 3261,
+        "release": "0.5.1-ui-private",
         "read_permission_granted": true,
-        "sha256": "c3a2f8a48c0f326a1cbd9efe83853e0fd6f699c6752f3c14f58319eefaf067ba"
+        "sha256": "837b7a71120d6121be16f4b535a679914071b647bd285e6ad1456c6ef9857a0c"
       },
-      "activation_code_excluded_from_report": true,
-      "prior_diagnostic_history_retained": true,
-      "handshake_verified": true,
-      "socket_http_101": true,
-      "account_never_marked_verified": true,
-      "http_stages": [
-        {
-          "stage": "configuration",
-          "http_status": 200,
-          "elapsed_ms": 363
-        },
-        {
-          "stage": "device_registration",
-          "http_status": 200,
-          "elapsed_ms": 141
-        },
-        {
-          "stage": "device_registration",
-          "http_status": 200,
-          "elapsed_ms": 147
-        },
-        {
-          "stage": "activation_code",
-          "http_status": 200,
-          "elapsed_ms": 84
-        },
-        {
-          "stage": "pairing_setup",
-          "http_status": 201,
-          "elapsed_ms": 85
-        }
-      ],
-      "widevine_environment": [
-        {
-          "outcome": "success",
-          "details": {
-            "security_level": "L3",
-            "secure_playback_capability": false,
-            "media3_release": "1.11.1"
-          }
-        }
-      ]
+      "brand_count": 6,
+      "category_count": 23,
+      "continue_watching_returned_rows": 1
     },
-    "account_login_verified": false,
-    "playback_verified": false,
-    "logging_failure": false,
-    "apk_sha256": "055958025eeec6a2466a984063b1ecfa388d18eeacce0d2aac772da430147fce",
+    "account_login_verified": true,
+    "active_profile_verified": true,
+    "authenticated_catalog_verified": true,
+    "collection_navigation_verified": true,
+    "title_details_verified": true,
+    "season_episode_navigation_verified": true,
+    "playback_verified": true,
+    "profile_selection_verified": false,
+    "profile_selection_note": "Actual profile selection verified in 0.5.0; this exact build reverified/restored the active profile.",
+    "pause_resume_verified_in_prior_same_player_code": "0.5.1 candidate b1be07e8a85621b5920951a10a0c0631d35e79edf4c02534e63e499fa36a435c",
+    "fresh_pairing_check_reference": "evidence/releases/0.5.0/runtime-check/actual-pairing-check.json",
     "outcome": "success",
-    "provider_playback_verified": false,
-    "genres_verified": false
+    "logging_failure": false
   },
   "publication": "Development upload authorized for main and testing; no release promotion.",
-  "account_login_verified": false,
-  "playback_verified": false,
+  "account_login_verified": true,
+  "playback_verified": true,
   "evidence_scope": "Recorded actual signed APK run; not a new test performed during upload."
 }

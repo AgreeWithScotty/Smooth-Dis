@@ -14,6 +14,7 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener;
 import androidx.media3.exoplayer.drm.DefaultDrmSessionManagerProvider;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.ui.PlayerView;
+import androidx.media3.ui.DefaultTimeBar;
 import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -34,6 +35,8 @@ final class PlaybackController {
     private final OkHttpClient streams,licenses;
     final FrameLayout view;
     private boolean rendered,released;
+    private final android.os.Handler proofTimer=new android.os.Handler(android.os.Looper.getMainLooper());
+    private long priorPosition;
     private static final class RequestTrace {final String id=UUID.randomUUID().toString();final AtomicInteger hop=new AtomicInteger();}
 
     static void recordEnvironment(Diagnostics log){
@@ -65,8 +68,9 @@ final class PlaybackController {
         player.setAudioAttributes(AudioAttributes.DEFAULT,true);player.setHandleAudioBecomingNoisy(true);
         view=new FrameLayout(context);view.setBackgroundColor(Color.BLACK);
         video=new PlayerView(context);video.setPlayer(player);video.setShowSubtitleButton(true);video.setShowNextButton(false);video.setShowPreviousButton(false);
+        if(video.findViewById(androidx.media3.ui.R.id.exo_progress) instanceof DefaultTimeBar bar){bar.setPlayedColor(TvUi.CORAL);bar.setScrubberColor(TvUi.CORAL);bar.setBufferedColor(TvUi.GRAY);}
         view.addView(video,new FrameLayout.LayoutParams(-1,-1));
-        banner=new LinearLayout(context);banner.setOrientation(LinearLayout.VERTICAL);banner.setPadding(16,12,16,12);banner.setBackgroundColor(0xDD101820);
+        banner=new LinearLayout(context);banner.setOrientation(LinearLayout.VERTICAL);banner.setPadding(16,12,16,12);banner.setBackgroundColor(0xDD080908);
         status=new TextView(context);status.setTextColor(Color.WHITE);status.setTextSize(17);status.setText("Connecting to stream…");banner.addView(status);
         LinearLayout actions=new LinearLayout(context);
         actions.addView(button(context,"Back",back));actions.addView(button(context,"Diagnostic report",report));
@@ -98,12 +102,13 @@ final class PlaybackController {
         });
         String path=android.net.Uri.parse(plan.manifest).getPath();
         String mime=path!=null&&path.endsWith(".mpd")?MimeTypes.APPLICATION_MPD:MimeTypes.APPLICATION_M3U8;
-        MediaItem.DrmConfiguration protection=new MediaItem.DrmConfiguration.Builder(C.WIDEVINE_UUID).setLicenseUri(plan.license).setForceDefaultLicenseUri(true).setLicenseRequestHeaders(Map.of("Authorization","Bearer "+plan.access)).setMultiSession(true).build();
+        MediaItem.DrmConfiguration protection=new MediaItem.DrmConfiguration.Builder(C.WIDEVINE_UUID).setLicenseUri(plan.license).setForceDefaultLicenseUri(true).setLicenseRequestHeaders(Map.of("Authorization","Bearer "+plan.access,"X-DSS-Edge-Accept","vnd.dss.edge+json; version=2","X-Application-Version",BuildConfig.VERSION_NAME)).setMultiSession(true).build();
         player.setMediaItem(new MediaItem.Builder().setUri(plan.manifest).setMimeType(mime).setDrmConfiguration(protection).build());
         if(plan.position>0)player.seekTo(plan.position);
         player.prepare();player.play();video.requestFocus();
+        proofTimer.postDelayed(new Runnable(){@Override public void run(){if(released)return;long position=player.getCurrentPosition();androidx.media3.exoplayer.DecoderCounters counters=player.getVideoDecoderCounters();if(counters!=null)counters.ensureUpdated();log.event("playback_heartbeat","player",player.isPlaying()&&rendered&&position>priorPosition?"success":"progress",op,Diagnostics.obj("is_playing",player.isPlaying(),"position_advanced",position>priorPosition,"video_frame_rendered",rendered,"rendered_output_buffers",counters==null?0:counters.renderedOutputBufferCount));priorPosition=position;proofTimer.postDelayed(this,10000);}},10000);
     }
-    private Button button(Context context,String label,Runnable action){Button b=new Button(context);b.setText(label);b.setAllCaps(false);b.setSaveEnabled(false);b.setOnClickListener(v->action.run());return b;}
+    private Button button(Context context,String label,Runnable action){Button b=new Button(context);b.setText(label);TvUi.style(b);b.setSaveEnabled(false);b.setOnClickListener(v->action.run());return b;}
     void focusControls(){if(!released){video.requestFocus();video.showController();}}
     private OkHttpClient client(String stage,String license,boolean redirects){
         return new OkHttpClient.Builder().connectTimeout(15,TimeUnit.SECONDS).readTimeout(25,TimeUnit.SECONDS).followRedirects(redirects).followSslRedirects(false)
@@ -127,7 +132,10 @@ final class PlaybackController {
     }
     void release(String reason){
         if(released)return;released=true;
-        op.cancel();streams.dispatcher().cancelAll();licenses.dispatcher().cancelAll();video.setPlayer(null);player.release();streams.connectionPool().evictAll();licenses.connectionPool().evictAll();
-        log.event("player_released","player",rendered?"success":"cancel",op,Diagnostics.obj("reason",reason,"video_frame_rendered",rendered));op.finish(log,rendered?"success":"cancel",Diagnostics.obj("reason",reason,"video_frame_rendered",rendered));
+        proofTimer.removeCallbacksAndMessages(null);
+        op.cancelled=true;video.setPlayer(null);player.release();
+        // TLS socket closure may write a close-notify frame. Keep it off Android's UI thread.
+        Thread cleanup=new Thread(()->{long began=SystemClock.elapsedRealtime();try{op.cancel();streams.dispatcher().cancelAll();licenses.dispatcher().cancelAll();streams.connectionPool().evictAll();licenses.connectionPool().evictAll();streams.dispatcher().executorService().shutdown();licenses.dispatcher().executorService().shutdown();log.event("player_transport_cleanup","player_cleanup","success",op,Diagnostics.obj("background_thread",true,"elapsed_ms",SystemClock.elapsedRealtime()-began));}catch(Exception error){log.event("player_transport_cleanup","player_cleanup","failure",op,Diagnostics.obj("background_thread",true,"elapsed_ms",SystemClock.elapsedRealtime()-began,"exception",Diagnostics.exception(error)));}},"DisneyMediaCleanup");cleanup.start();
+        log.event("player_released","player",rendered?"success":"cancel",op,Diagnostics.obj("reason",reason,"video_frame_rendered",rendered,"transport_cleanup_queued",true));op.finish(log,rendered?"success":"cancel",Diagnostics.obj("reason",reason,"video_frame_rendered",rendered));
     }
 }

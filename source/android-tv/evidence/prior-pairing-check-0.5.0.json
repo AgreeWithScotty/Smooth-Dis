@@ -1,0 +1,46 @@
+{
+  "operation_id": "2bd64cc7-2bb2-4c12-8caa-047c74292b86",
+  "time_utc": "2026-12-01T15:27:21.571507+00:00",
+  "scope": "actual signed upgrade, native public UI, genuine provider pairing, complete report export; account authorization pending",
+  "apk_sha256": "cdf59eba8a74f6fd4cf677ebb3ce171d4f4b8404103a234daffaa79f13e70abc",
+  "checks": {
+    "main_sign_in_button": true,
+    "installed_apk_sha256": "cdf59eba8a74f6fd4cf677ebb3ce171d4f4b8404103a234daffaa79f13e70abc",
+    "main_dpad_right_to_pixar": true,
+    "genre_mockup_labels": true,
+    "seasonal_focus": true,
+    "genre_dpad_right_to_stories": true,
+    "genre_selection_opens_real_sign_in": true,
+    "login_back_to_main": true,
+    "real_code_displayed": true,
+    "activation_code_length": 8,
+    "pairing_remained_available_seconds": 52,
+    "app_run_id": "3c07325b-c57c-4e05-86b6-1159197325e0",
+    "complete_report_transfer": {
+      "actual_content_uri_read": true,
+      "received_file_saved": true,
+      "filename": "diagnostic-report.jsonl",
+      "bytes": 115145,
+      "declared_bytes_match": true,
+      "valid_json_lines": 237,
+      "release": "0.5.0-ui-private",
+      "read_permission_granted": true,
+      "sha256": "477d3a6d50b186a1140912ae39e873fb820f4bbadd4dda26521c0505b0af3a28"
+    },
+    "activation_code_excluded_from_report": true,
+    "handshake_verified": true,
+    "socket_http_101": true,
+    "widevine_environment": [
+      {
+        "security_level": "L3",
+        "secure_playback_capability": false,
+        "media3_release": "1.11.1"
+      }
+    ]
+  },
+  "account_login_verified": false,
+  "playback_verified": false,
+  "logging_failure": false,
+  "stage": "ui_and_pairing_checked_awaiting_user_authorization",
+  "outcome": "success"
+}

@@ -1,23 +1,25 @@
 # Smooth Dis
 
-## Android TV app — player and genres
+## Android TV app — circular Disney+ / Hulu UI
 
-Combined Disney+/Hulu app, version **0.4.0-player-private**, using Disney+ as the
-initial provider. The final UI is being designed separately.
+Combined Disney+/Hulu app, version **0.5.1-ui-private**, using Disney+ as the
+initial provider and the supplied circular UI concepts.
 
-- [Signed player APK](packages/android-tv/0.4.0/Disney-Hulu-Login-Private-0.4.0.apk)
+- [Signed UI APK](packages/android-tv/0.5.1/Disney-Hulu-Login-Private-0.5.1.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Observed UI data and field mappings](source/android-tv/UI_DATA_MAP.md)
 - [Real-service verification summary](source/android-tv/evidence/validation.json)
 
-TV-code generation, encrypted pairing, remote Cancel and diagnostic export were
-verified. The user reported all login/profile/browsing checks passed. This build
-adds Play for provider-returned title/episode actions using Media3 and Android
-Widevine, plus Genres populated from returned movie/series metadata. Native
-pause/seek/audio/subtitles and Back are available. Licensed Disney playback
-results are recorded separately from compilation and pairing checks.
-Development uploads target `main` and `testing`; no release promotion is included.
+The main menu includes Sign in, circular artwork and curved brand navigation.
+Disney categories, collection/title details, Continue Watching, season tabs and
+episodes share the new styling. Play uses provider actions and Android's native
+Widevine CDM through Media3. Optional trailer, Watchlist and progress controls
+use actual provider context. Real Widevine movie playback, remote controls and Back were checked on the
+Android TV compatibility emulator. UI, pairing and movie results are recorded
+separately in the validation receipt. Earlier login/profile/browsing checks
+passed according to the user. Development uploads target main and testing;
+no release promotion is included.
 
 ## Branches
 

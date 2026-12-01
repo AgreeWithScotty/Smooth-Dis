@@ -1,0 +1,38 @@
+{
+  "timezone": "America/Phoenix",
+  "source": "user_attached_concept_art",
+  "stage": "reference_import",
+  "date_local": "2026-11-30",
+  "operation_id": "58ee9939-2de3-4af9-97a9-4094bd103928",
+  "outcome": "success",
+  "logging_failure": false,
+  "application_runtime_changed": false,
+  "remote_upload_performed": false,
+  "operation": "preserve_user_ui_concept_references",
+  "references": [
+    {
+      "sha256": "d2b0a149ac1e20ff2b478fa9626577fab65f3bd86888559c0e1f4aa0b54b3225",
+      "file": "references/high-fidelity-ui-mockup-1.jpg",
+      "outcome": "success",
+      "bytes": 346380
+    },
+    {
+      "sha256": "1585f069a786ecd8af796decca2d38d552e5f79b5b54ec04ba22d744b0a81d57",
+      "file": "references/high-fidelity-ui-mockup-2.jpg",
+      "outcome": "success",
+      "bytes": 373224
+    },
+    {
+      "sha256": "dab2f4302b2fb47575e750d246afa156ab1cf0a36474dfe2467f0983f6344e97",
+      "file": "references/high-fidelity-ui-mockup-3.jpg",
+      "outcome": "success",
+      "bytes": 218937
+    },
+    {
+      "sha256": "3dc63027903d0ab42ce554de7cd06f75a7e4679811938578a1fc15f14c97f1d2",
+      "file": "references/high-fidelity-ui-mockup-4.jpg",
+      "outcome": "success",
+      "bytes": 248443
+    }
+  ]
+}

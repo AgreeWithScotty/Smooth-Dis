@@ -1,11 +1,21 @@
 # Combined Disney+ / Hulu Android TV app
 
 - This is a separate native Android TV project. Do not modify SMooth Prime or Kodi.
+- Long title descriptions must scroll automatically; do not require a Read more
+  button. Keep title, metadata and playback controls visible while text scrolls.
+- Current explicit request December 1: implement the supplied six UI concepts,
+  add Sign in to the main menu, finish Disney genres and all functional screens,
+  and verify actual movie playback. Keep working beyond a browsing-only milestone.
+  Version 0.5.0 contains the UI implementation; preserve accurate verification
+  limits until an authorized account produces actual DRM/frame/playing evidence.
 - User confirmed one app for both services, starting with Disney+ as the shared
   provider. Disney's current documentation says most Hulu on-demand content is
   available through Disney+, with exceptions including Hulu Live TV and add-ons.
-- User is designing the final UI. Keep functional screens plain while building
-  the actual app features; the active scope now includes streaming and genres.
+- The user supplied four UI concept images November 30. The visual direction is
+  recorded in `design/UI_DIRECTION.md`, with original references in
+  `design/references/`. Use the circular artwork, warm black/ivory/coral palette
+  and serif hierarchy when implementing the visual UI. Preserve working app
+  functions and treat pictured catalog/subscription values as illustrative.
 - User designated `AgreeWithScotty/Smooth-Dis`, verified accessible November 29,
   2026. The latest instruction authorizes uploading the current login build now
   to `main` and the existing `testing` branch. The user explicitly clarified that
@@ -19,8 +29,8 @@
   guess stream URLs, extract keys, weaken DRM or substitute a different title/source.
 - The user reported the 0.1.1 test succeeded on November 29 and asked to proceed.
   Record this as user-reported login success, without inventing a captured account
-  response or claiming restoration/playback testing. Next milestone: profiles,
-  PIN entry and a bounded read-only home-data preview; keep the final UI plain.
+  response or claiming restoration/playback testing. Profiles and browsing were
+  implemented in later milestones; the new UI request supersedes the plain UI.
 - This project has authorization for main/testing development uploads. Never push to
   release/public/stable branches, create public distribution releases, dispatch
   publication workflows, or update ScottyWins under this authorization.

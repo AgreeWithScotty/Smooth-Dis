@@ -1,24 +1,22 @@
-# Current development state — November 30, 2026
+# Current development state — December 1, 2026
 
-Version 0.4.0 adds actual Media3/Widevine playback and a Genres menu populated
-from provider title metadata. The user reported login, profiles, home titles
-and all requested 0.3.0 browsing checks passed. The final visual UI remains the user's design.
+Version 0.5.1 implements the supplied circular UI concepts: main-menu Sign in,
+curved brand/category selectors, collection browsing, title details, Continue
+Watching, season tabs and episodes, and matching sign-in/profile/player styling.
+Disney's returned browse/playback actions and artwork drive authenticated screens.
+Generic menu photography comes from the user concepts; missing title art remains
+a neutral placeholder. Optional trailers, Watchlist context and progress remain
+conditional on real provider data.
 
-The signed current APK passed an in-place upgrade on the isolated Android TV
-compatibility emulator. Actual Disney TV-code generation, HTTP201 pairing,
-HTTP101 WebSocket, authenticated pairing handshake, D-pad entry/Cancel, report
-history preservation and complete separate-UID diagnostic export passed.
-Build and lint passed with zero errors; the warning counts, signature and
-non-debuggable status were verified. See `evidence/validation.json` for the
-exact APK hash and complete check summary.
+The user reported earlier login, profile, home-title and browsing checks passed.
+See `evidence/validation.json` for the exact installed APK, build/lint and actual
+menu/genre/pairing/report checks. Pairing is separate from account authorization.
+Real authorized-account playback was checked separately: Android CDM license
+acceptance, first video frame and advancing rendered playback were observed.
+The validation receipt records the exact checked build and native UI operations.
+Anonymous pairing and compilation remain separate evidence.
 
-Player actions use the exact provider media response and configured license URL;
-stream CDNs receive no account token, and signed URLs/tokens are not logged.
-Real DRM key acceptance and first-frame events are logged on the actual device.
-The build/pairing checks alone do not prove protected Disney playback. Genre
-membership reflects loaded titles rather than an exhaustive catalog scan.
-
-Development uploads target main and testing. Preserve the existing Kodi/Pages
-files, release branch and license. Never commit signing material, tokens, PINs,
-account/profile values or raw personalized responses. The published source
-excludes workstation-specific toolchains, emulator fixtures and private keys.
+Development uploads target main and testing. Preserve existing Pages/workflows,
+old APKs, the release branch and license. No public distribution promotion.
+Signing material, account/profile values, tokens and raw personalized responses
+are excluded from this source.

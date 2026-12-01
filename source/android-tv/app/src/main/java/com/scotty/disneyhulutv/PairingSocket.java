@@ -36,7 +36,9 @@ final class PairingSocket implements AutoCloseable {
         if(material.length<48)throw new DisneyAuth.Failure("pairing_setup","invalid_algorithm_parameter",0);
         aes=Arrays.copyOfRange(material,0,16);hmac=Arrays.copyOfRange(material,16,48);Arrays.fill(material,(byte)0);
         client=new OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false)
-            .connectTimeout(15,TimeUnit.SECONDS).readTimeout(0,TimeUnit.MILLISECONDS).pingInterval(20,TimeUnit.SECONDS).build();
+            // Match the maintained pairing client: wait for provider frames;
+            // OkHttp still responds to server pings without scheduling its own.
+            .connectTimeout(15,TimeUnit.SECONDS).readTimeout(0,TimeUnit.MILLISECONDS).build();
         operation.onCancel(cancelHook);
     }
     void connect(JSONObject pairing,String sessionId)throws Exception{
@@ -59,7 +61,7 @@ final class PairingSocket implements AutoCloseable {
             @Override public void onFailure(WebSocket ws,Throwable error,Response response){
                 if(closed)return;
                 log.event("pairing_transport_failure","pairing_socket",operation.cancelled?"cancel":"failure",operation,
-                    Diagnostics.obj("attempt_id",attempt,"http_status",response==null?0:response.code(),"route",Diagnostics.route(address),"elapsed_ms",SystemClock.elapsedRealtime()-started,"exception",Diagnostics.exception(error)));
+                    Diagnostics.obj("attempt_id",attempt,"http_status",response==null?0:response.code(),"route",Diagnostics.route(address),"elapsed_ms",SystemClock.elapsedRealtime()-started,"transport_category",transportCategory(error),"client_ping_interval_seconds",0,"exception",Diagnostics.exception(error)));
                 fail(error);
             }
             @Override public void onClosing(WebSocket ws,int code,String reason){
@@ -95,6 +97,7 @@ final class PairingSocket implements AutoCloseable {
         throw new DisneyAuth.Failure("pairing_wait","activation_code_expired",0);
     }
     private void fail(Throwable error){transportFailure=error;received.offer(error);}
+    private static String transportCategory(Throwable error){String message=error.getMessage();if(message==null)return "unspecified";String value=message.toLowerCase(Locale.ROOT);if(value.contains("connection reset"))return "connection_reset";if(value.contains("socket closed"))return "socket_closed";if(value.contains("broken pipe"))return "broken_pipe";if(value.contains("timed out")||value.contains("timeout"))return "timeout";if(value.contains("abort"))return "connection_aborted";return "other_message_omitted";}
     private JSONObject read(long timeout)throws Exception{
         long deadline=SystemClock.elapsedRealtime()+timeout;
         while(SystemClock.elapsedRealtime()<deadline){

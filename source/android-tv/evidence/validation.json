@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-01T20:09:32.513326+00:00",
-  "release": "0.6.2-hulu-studios-private",
-  "version_code": 10,
+  "verified_utc": "2026-12-01T20:25:14.372862+00:00",
+  "release": "0.6.3-studio-layout-private",
+  "version_code": 11,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.6.2.apk",
-    "bytes": 5861534,
-    "sha256": "d355b63420332f03f6b96c52876a252313d2850228f5d29eace4bbe52cddb0f2",
+    "file": "Disney-Hulu-Login-Private-0.6.3.apk",
+    "bytes": 5863394,
+    "sha256": "b3ad5fa19090f58cbf424fb372715e476760ae2dbc0eab6fbf5bb772e08d7a33",
     "signature_verified": true,
     "debuggable": false
   },
@@ -37,6 +37,7 @@
   },
   "supplied_wordmark_implemented": true,
   "hulu_studios_verified": true,
+  "studio_presentation_verified": true,
   "public_menu_and_category_ui_verified": false,
   "provider_playback_verified": false,
   "lint": {
@@ -51,24 +52,22 @@
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "c18c957a-df33-4df2-84ad-61ac895253d0",
-    "time_utc": "2026-12-01T20:06:26.979185+00:00",
-    "release": "0.6.2-hulu-studios-private",
-    "apk_sha256": "d355b63420332f03f6b96c52876a252313d2850228f5d29eace4bbe52cddb0f2",
-    "scope_kind": "hulu_studios",
-    "scope": "Real signed-in Hulu Studios and Networks discovery, transparent logos, every returned studio with D-pad, representative studio catalogs and Back restoration; existing Disney studios navigation. No new playback test.",
+    "operation_id": "dada6d66-d610-4315-9ce4-ac4826512974",
+    "time_utc": "2026-12-01T20:22:49.224811+00:00",
+    "release": "0.6.3-studio-layout-private",
+    "apk_sha256": "b3ad5fa19090f58cbf424fb372715e476760ae2dbc0eab6fbf5bb772e08d7a33",
+    "scope_kind": "studio_presentation",
+    "scope": "Actual signed-in studio artwork containment, larger upward-growing circle with fixed bottom, no counter, center-selected logos and selection marker, every returned studio and catalog/Back. No new playback test.",
     "checks": {
-      "signed_in_main_sign_out_button": true,
-      "direct_hulu_studios_no_content_rail": true,
-      "all_returned_studios_reachable_in_provider_order": true,
-      "representative_studio_catalogs_and_back": true,
-      "existing_disney_studios_navigation_preserved": true,
-      "native_logos_follow_visible_guide_and_tangent": true,
-      "provider_collection_and_actions_used": true,
-      "shared_disney_studio_layout": true,
-      "every_studio_rendered": true,
-      "actual_transparent_logos_displayed": true,
-      "logo_click_targets_preserved": true,
+      "catalog_and_back_restore_last_studio": true,
+      "every_studio_reachable_and_centered": true,
+      "studio_counter_absent": true,
+      "selected_logo_and_marker_centered": true,
+      "circle_larger_with_bottom_unchanged": true,
+      "transparent_center_logos": true,
+      "whole_provider_art_rendered_inside_circle": true,
+      "logos_still_follow_visible_guide": true,
+      "transparent_logos_preserved": true,
       "no_uncaught_exception": true
     },
     "logging_failure": false,
@@ -96,69 +95,299 @@
       "The HISTORY Channel",
       "Twentieth Century Studios"
     ],
-    "provider_logo_field_count": 21,
-    "catalogs": [
+    "account_login_verified": true,
+    "authenticated_catalog_verified": true,
+    "collection_navigation_verified": true,
+    "observations": [
       {
-        "studio": "ABC",
-        "actual_catalog_opened": true,
-        "visible_cards": 3
+        "index": 0,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
       },
       {
-        "studio": "FX",
-        "actual_catalog_opened": true,
-        "visible_cards": 3
+        "index": 1,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
       },
       {
-        "studio": "Searchlight Pictures",
-        "actual_catalog_opened": true,
-        "visible_cards": 3
+        "index": 2,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 3,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 4,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 5,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 6,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 7,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 8,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 9,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 10,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 11,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 12,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 13,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 14,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 15,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 16,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 17,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 18,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 19,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
+      },
+      {
+        "index": 20,
+        "focused_logo_center_x": 960.0,
+        "screen_center_x": 960.0,
+        "hero_bounds": [
+          576,
+          40,
+          1344,
+          808
+        ],
+        "counter_visible": false
       }
     ],
-    "guide_geometry": {
-      "max_native_center_error": 0.6195581855911739,
-      "max_tangent_rotation_error_degrees": 0.01055791492817093
-    },
-    "app_run_id": "7141ade7-5129-4cac-affa-531fa5d91615",
+    "app_run_id": "2476f418-4c40-42ba-b1d4-6796ba68531e",
     "complete_report_transfer": {
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 6881636,
+      "bytes": 7682738,
       "declared_bytes_match": true,
-      "valid_json_lines": 13532,
-      "release": "0.6.2-hulu-studios-private",
+      "valid_json_lines": 14991,
+      "release": "0.6.3-studio-layout-private",
       "read_permission_granted": true,
-      "sha256": "fe615220c5ece2abd67b87e49be54b8285d3c2cb2d0bfb966dec0d39cd3ddd8e"
+      "sha256": "fc72cb14d5004084808f2e8699922befa4babecaa8236b9f2d7631c58469be88"
     },
-    "layout_events": 61,
-    "logo_presentations": {
-      "transparent": 366,
-      "text_fallback": 0
+    "layout_events": 23,
+    "artwork_presentations": 25,
+    "guide_geometry": {
+      "max_native_center_error": 0.6133707812839796,
+      "max_tangent_rotation_error_degrees": 0.008004464928088595
     },
-    "account_login_verified": true,
-    "authenticated_catalog_verified": true,
-    "collection_navigation_verified": true,
     "outcome": "success",
     "runtime_source_changes": [
       "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
-      "app/src/main/java/com/scotty/disneyhulutv/CatalogBrowser.java",
-      "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
-      "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
       "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
-      "app/src/main/java/com/scotty/disneyhulutv/UiData.java",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Real signed-in Hulu Studios and Networks discovery, transparent logos, every returned studio with D-pad, representative studio catalogs and Back restoration; existing Disney studios navigation. No new playback test.",
-  "ui_only_update": false,
-  "hulu_studios_update": true,
+  "verification_scope": "Actual signed-in studio artwork containment, larger upward-growing circle with fixed bottom, no counter, center-selected logos and selection marker, every returned studio and catalog/Back. No new playback test.",
+  "ui_only_update": true,
+  "hulu_studios_update": false,
   "prior_real_playback_verification": {
     "release": "0.6.0-rail-private",
     "apk_sha256": "880a1244c93edb2b5d9bf9c100dc2ec0fa3a094c5e9f257a2f601d1158eb9e63",
     "playback_verified": true,
     "player_session_and_rail_source_unchanged": true,
     "existing_auth_and_playback_transport_methods_unchanged": true,
-    "catalog_addition": "Hulu studio collection discovery and studio artwork parsing"
+    "catalog_addition": null,
+    "provider_catalog_source_unchanged": true
   },
   "publication": "Development upload authorized for main and testing; no release promotion.",
   "account_login_verified": true,

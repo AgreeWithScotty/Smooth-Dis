@@ -1,22 +1,22 @@
 # Smooth Disney+
 
-## Hulu studios with transparent logos
+## Whole studio artwork and centered selection
 
-Version **0.6.2-hulu-studios-private** opens Hulu's actual Studios and Networks
-collection as a circular studio menu. Transparent logos follow the same visible
-curved guide used by genres, with a consistent gap and tangent rotation. Studio
-names are the fallback. Left/Right reaches every returned studio; remote Back
-restores the selected studio after browsing its catalog.
+Version **0.6.3-studio-layout-private** makes the Hulu studio circle larger upward,
+keeping its bottom edge and the guide in place. Complete transparent wordmarks
+fit inside the circle. The selected studio logo stays centered beneath the arc
+with an underline directly below it. The studio counter is removed.
 
-- [Signed APK](packages/android-tv/0.6.2/Disney-Hulu-Login-Private-0.6.2.apk)
+- [Signed APK](packages/android-tv/0.6.3/Disney-Hulu-Login-Private-0.6.3.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Observed UI data and field mappings](source/android-tv/UI_DATA_MAP.md)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-Actual signed-in Hulu studio discovery, transparent artwork, every returned
-studio, sample catalogs and Back were checked. No new streaming result is claimed;
-the prior licensed-playback proof is identified separately in the validation.
+Actual signed-in artwork containment, circle geometry, every returned studio
+selection, absent counter and catalog/Back were checked. Provider/auth requests,
+player and rail implementation remain unchanged. Earlier real licensed playback
+is identified separately; no new streaming result is claimed for this UI update.
 Development uploads target main and testing; no release promotion.
 
 ## Branches

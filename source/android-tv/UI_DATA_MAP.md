@@ -140,3 +140,13 @@ The native studio menu uses the same visible Bezier guide and PathMeasure as the
 genre screen. Logo centers use a constant normal offset and rotation follows the
 local tangent. Complete actual-run diagnostics record the native view placements,
 transparent-logo outcome, discovered collection structure and browse failures.
+
+## Studio presentation update — December 1, 2026
+
+The center circle now prefers the same validated transparent provider wordmark
+used by the studio selector. Every pixel fits within the circular clipping area;
+returned hero artwork is contained as a fallback. Complete bitmap draw bounds and
+actual circle geometry are recorded without image URLs or account identifiers.
+The larger circle's bottom is fixed. The selected studio and underline stay at
+the guide midpoint; neighboring logos retain measured path/tangent placement.
+The removed counter remains available only as internal diagnostic row counts.

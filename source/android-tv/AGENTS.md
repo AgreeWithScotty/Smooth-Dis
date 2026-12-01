@@ -6,6 +6,12 @@
   available, names otherwise. Its logos must follow the exact visible guide path
   and tangent, using the same measured placement as genres. Preserve actual returned
   studio browse actions, ordering, pagination and Back focus restoration.
+- Latest studio presentation correction: show the whole center artwork/wordmark;
+  prefer the transparent studio logo and fit every visible pixel inside the circle.
+  Enlarge the Hulu studio circle upward to 384 design pixels at y=20, preserving
+  its previous bottom at y=404 and the existing arc position. Keep the selected
+  studio logo and its selection line centered under that arc at every index.
+  Remove the on-screen studio counter. Preserve returned actions and remote Back.
 - Long title descriptions must scroll automatically; do not require a Read more
   button. Keep title, metadata and playback controls visible while text scrolls.
 - Genre labels must follow the exact faint guide path beneath the center art,

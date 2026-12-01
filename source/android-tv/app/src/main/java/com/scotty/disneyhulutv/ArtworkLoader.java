@@ -33,6 +33,29 @@ final class ArtworkLoader {
         if(!preserve)view.setImageDrawable(new ColorDrawable(0xff181a18));if(address==null||address.isEmpty())return;
         preload(address).thenAccept(loaded->main.post(()->{if(!closed&&address.equals(view.getTag())&&loaded!=null)view.setImageBitmap(loaded);}));
     }
+    void showStudioArt(ImageView view,UiData.Art art,int index){
+        List<String> candidates=new ArrayList<>();for(String address:List.of(art.logo(),art.thumb(),art.poster()))if(!address.isEmpty()&&!candidates.contains(address))candidates.add(address);
+        Object binding=new Object();view.setTag(binding);studioCircle(view,binding,candidates,0,art.hero(),index);
+    }
+    private void studioCircle(ImageView view,Object binding,List<String> candidates,int candidate,String fallback,int index){
+        if(closed||view.getTag()!=binding)return;
+        if(candidate<candidates.size()){
+            preload(candidates.get(candidate),secondary).thenAccept(bitmap->main.post(()->{if(closed||view.getTag()!=binding)return;if(transparent(bitmap))view.setImageDrawable(new CircleArt(bitmap,index,true));else studioCircle(view,binding,candidates,candidate+1,fallback,index);}));return;
+        }
+        if(fallback.isEmpty()){view.setImageDrawable(new ColorDrawable(0xff11130f));log.event("studio_circle_art_presented","studio_art","progress",null,Diagnostics.obj("index",index,"artwork_supplied",false));return;}
+        preload(fallback,secondary).thenAccept(bitmap->main.post(()->{if(closed||view.getTag()!=binding)return;if(bitmap!=null)view.setImageDrawable(new CircleArt(bitmap,index,false));else log.event("studio_circle_art_presented","studio_art","failure",null,Diagnostics.obj("index",index,"artwork_supplied",true,"decode_available",false));}));
+    }
+    private final class CircleArt extends Drawable {
+        final Bitmap bitmap;final int index;final boolean logo;final Paint paint=new Paint(3);int lastWidth,lastHeight;
+        CircleArt(Bitmap bitmap,int index,boolean logo){this.bitmap=bitmap;this.index=index;this.logo=logo;}
+        @Override public void draw(Canvas canvas){
+            Rect bounds=getBounds();float diameter=Math.min(bounds.width(),bounds.height()),scale=diameter*.94f/(float)Math.hypot(bitmap.getWidth(),bitmap.getHeight());
+            float width=bitmap.getWidth()*scale,height=bitmap.getHeight()*scale;RectF target=new RectF(bounds.exactCenterX()-width/2,bounds.exactCenterY()-height/2,bounds.exactCenterX()+width/2,bounds.exactCenterY()+height/2);
+            paint.setColor(0xff0d100d);canvas.drawOval(new RectF(bounds),paint);canvas.drawBitmap(bitmap,null,target,paint);
+            if(lastWidth!=bounds.width()||lastHeight!=bounds.height()){lastWidth=bounds.width();lastHeight=bounds.height();log.event("studio_circle_art_presented","studio_art","success",null,Diagnostics.obj("index",index,"artwork_supplied",true,"whole_bitmap",true,"bitmap_width",bitmap.getWidth(),"bitmap_height",bitmap.getHeight(),"circle_diameter",diameter,"display_left",target.left,"display_top",target.top,"display_right",target.right,"display_bottom",target.bottom,"fit_mode","inside_circle","transparent_studio_logo",logo,"cropped",false));}
+        }
+        @Override public void setAlpha(int alpha){paint.setAlpha(alpha);}@Override public void setColorFilter(ColorFilter filter){paint.setColorFilter(filter);}@Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
+    }
     void showLogo(ImageView view,android.widget.TextView fallback,String address){
         view.setTag(address);view.setVisibility(android.view.View.GONE);fallback.setVisibility(android.view.View.VISIBLE);
         if(address==null||address.isEmpty())return;Bitmap cached=cached(address);if(cached!=null){presentLogo(view,fallback,address,cached);return;}
@@ -49,7 +72,7 @@ final class ArtworkLoader {
     }
     void showStudioLogo(android.widget.TextView view,UiData.Art art){
         List<String> candidates=new ArrayList<>();for(String address:List.of(art.logo(),art.thumb(),art.poster()))if(!address.isEmpty()&&!candidates.contains(address))candidates.add(address);
-        Object binding=new Object();view.setTag(binding);view.setForeground(TvUi.control(false));studioLogo(view,binding,candidates,0);
+        Object binding=new Object();view.setTag(binding);view.setForeground(null);studioLogo(view,binding,candidates,0);
     }
     private void studioLogo(android.widget.TextView view,Object binding,List<String> candidates,int index){
         if(closed||view.getTag()!=binding)return;

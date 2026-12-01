@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.6.7-studio-art-center-private** opens to the new profile landing
+provider. Current version **0.6.8-arc-logo-center-private** opens to the new profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -15,6 +15,12 @@ title logo (text fallback) plus rating/year/runtime inside its bottom edge.
 Title details, Continue Watching, season tabs and episodes retain their styling. The existing native
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
+
+Version 0.6.8 also centers the visible small studio logo within its existing
+arc slot. ABC now aligns with the original red underline at the original size.
+The faint guide, underline pixels, all slot positions and rotations, large
+artwork and scrolling are unchanged. Native pixels and visible-bounds diagnostics
+verify the corrected alignment. No new streaming result is claimed.
 
 Version 0.6.7 centers the visible studio artwork inside the large circle, fixing
 ABC's asymmetric transparent padding. Its pixel size is retained; no logo is
@@ -45,7 +51,7 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.6.7/Disney-Hulu-Login-Private-0.6.7.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.6.8/Disney-Hulu-Login-Private-0.6.8.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
 
 ## Watch and browse genres
@@ -202,9 +208,9 @@ identifiers, cookie values, access/refresh tokens and raw provider messages.
 ## Evidence and limits
 
 The signed current APK was checked on the already authorized Android TV emulator.
-ABC's visible center-art pixels are centered without resizing. Entire selector
-regions on Hulu, Disney studios and genres match the previous build exactly;
-Hulu's filled slots and rapid bounded focus were also checked. The
+ABC's small arc mark now centers above the existing red underline, retaining
+its size. Underline, large artwork and guide pixels on all three menu types
+are unchanged. Filled slots and rapid bounded focus were also checked. The
 complete scope and exact APK hash are in `evidence/validation.json`. Earlier
 TV-code pairing and licensed playback evidence are identified separately; no
 new streaming result is claimed for this studio-menu update.

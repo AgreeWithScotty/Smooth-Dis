@@ -102,14 +102,31 @@ final class ArtworkLoader {
         preload(candidates.get(index),secondary).thenAccept(bitmap->onMain(()->{
             if(closed||view.getTag()!=binding)return;
             if(!transparent(bitmap)){studioLogo(view,binding,candidates,index+1,accentSelected);return;}
-            view.setText("");view.setBackground(new StudioLogo(bitmap,accentSelected));
+            view.setText("");view.setBackground(new StudioLogo(bitmap,accentSelected,log));
             view.post(()->{if(view.isAttachedToWindow()&&view.getTag()==binding)log.event("studio_logo_presented","artwork_logo","success",null,Diagnostics.obj("candidate_count",candidates.size(),"candidate_index",index,"transparent_bitmap",true,"logo_displayed",true,"text_fallback",false,"click_target_preserved",true));});
         }));
     }
     private static final class StudioLogo extends Drawable {
-        final Bitmap bitmap;final boolean accentSelected;final Paint paint=new Paint(3);StudioLogo(Bitmap bitmap,boolean accentSelected){this.bitmap=bitmap;this.accentSelected=accentSelected;}
+        final Bitmap bitmap;final boolean accentSelected;final Diagnostics log;final Rect visible;final Paint paint=new Paint(3);
+        final String attempt=UUID.randomUUID().toString();final long started=SystemClock.elapsedRealtime();int lastWidth,lastHeight;
+        StudioLogo(Bitmap bitmap,boolean accentSelected,Diagnostics log){
+            this.bitmap=bitmap;this.accentSelected=accentSelected;this.log=log;Rect content=new Rect(0,0,bitmap.getWidth(),bitmap.getHeight());
+            try{content=CircleArt.visibleLogoBounds(bitmap);}catch(RuntimeException error){log.event("studio_arc_content_bounds","studio_arc_art","failure",null,Diagnostics.obj("attempt_id",attempt,"elapsed_ms",SystemClock.elapsedRealtime()-started,"exception",Diagnostics.exception(error),"full_bitmap_fallback",true));}
+            visible=content;
+        }
         @Override public boolean isStateful(){return accentSelected;}@Override protected boolean onStateChange(int[] state){invalidateSelf();return true;}
-        @Override public void draw(Canvas canvas){boolean selected=false;for(int state:getState())if(state==android.R.attr.state_selected||state==android.R.attr.state_focused)selected=true;paint.setColorFilter(accentSelected&&selected?new PorterDuffColorFilter(TvUi.CORAL,PorterDuff.Mode.SRC_IN):null);Rect bounds=getBounds();float scale=Math.min(Math.min(70f,bounds.width()-6f)/bitmap.getWidth(),Math.min(34f,bounds.height()-8f)/bitmap.getHeight());float width=bitmap.getWidth()*scale,height=bitmap.getHeight()*scale;canvas.drawBitmap(bitmap,null,new RectF(bounds.exactCenterX()-width/2,bounds.exactCenterY()-height/2,bounds.exactCenterX()+width/2,bounds.exactCenterY()+height/2),paint);if(accentSelected&&selected){paint.setColorFilter(null);paint.setColor(TvUi.CORAL);paint.setStrokeWidth(2);canvas.drawLine(bounds.exactCenterX()-18,bounds.bottom-1,bounds.exactCenterX()+18,bounds.bottom-1,paint);}}
+        @Override public void draw(Canvas canvas){
+            boolean selected=false;for(int state:getState())if(state==android.R.attr.state_selected||state==android.R.attr.state_focused)selected=true;
+            paint.setColorFilter(accentSelected&&selected?new PorterDuffColorFilter(TvUi.CORAL,PorterDuff.Mode.SRC_IN):null);
+            Rect bounds=getBounds();float scale=Math.min(Math.min(70f,bounds.width()-6f)/bitmap.getWidth(),Math.min(34f,bounds.height()-8f)/bitmap.getHeight());
+            // Correct transparent padding inside the fixed arc slot, never the slot or underline.
+            float left=bounds.exactCenterX()-visible.exactCenterX()*scale,top=bounds.exactCenterY()-visible.exactCenterY()*scale;
+            canvas.drawBitmap(bitmap,null,new RectF(left,top,left+bitmap.getWidth()*scale,top+bitmap.getHeight()*scale),paint);
+            if(lastWidth!=bounds.width()||lastHeight!=bounds.height()){
+                lastWidth=bounds.width();lastHeight=bounds.height();log.event("studio_arc_art_presented","studio_arc_art","success",null,Diagnostics.obj("attempt_id",attempt,"elapsed_ms",SystemClock.elapsedRealtime()-started,"bitmap_width",bitmap.getWidth(),"bitmap_height",bitmap.getHeight(),"visible_source_left",visible.left,"visible_source_top",visible.top,"visible_source_right",visible.right,"visible_source_bottom",visible.bottom,"slot_width",bounds.width(),"slot_height",bounds.height(),"visible_display_left",left+visible.left*scale,"visible_display_top",top+visible.top*scale,"visible_display_right",left+visible.right*scale,"visible_display_bottom",top+visible.bottom*scale,"pixel_scale",scale,"pixel_scale_unchanged",true,"arc_slot_and_highlight_unchanged",true,"cropped",false));
+            }
+            if(accentSelected&&selected){paint.setColorFilter(null);paint.setColor(TvUi.CORAL);paint.setStrokeWidth(2);canvas.drawLine(bounds.exactCenterX()-18,bounds.bottom-1,bounds.exactCenterX()+18,bounds.bottom-1,paint);}
+        }
         @Override public void setAlpha(int alpha){paint.setAlpha(alpha);}@Override public void setColorFilter(ColorFilter filter){paint.setColorFilter(filter);}@Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
     }
     CompletableFuture<Void> prepare(List<CatalogBrowser.Row> rows,int start,int end,boolean heroes){List<CompletableFuture<Bitmap>> work=new ArrayList<>();for(int i=Math.max(0,start);i<Math.min(rows.size(),end);i++){UiData.Art art=rows.get(i).info().art();work.add(preload(art.poster()));if(heroes){work.add(preload(art.hero(),secondary));work.add(preload(art.logo(),secondary));}}return CompletableFuture.allOf(work.toArray(new CompletableFuture<?>[0]));}

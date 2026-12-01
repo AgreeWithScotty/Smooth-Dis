@@ -1,17 +1,18 @@
-# Centered studio artwork — December 1, 2026
+# Small arc logo alignment — December 1, 2026
 
-Version 0.6.7 fixes ABC's center artwork being offset by transparent padding.
-Its visible source bounds are centered in the same circle at the same pixel
-scale, preserving the complete mark. Actual native pixels moved from 137.5 pixels
-left of center to 0.5 pixels left; the visible size stayed 351 by 350 pixels.
-Diagnostics record source alpha bounds and visible rendered bounds.
+Version 0.6.8 completes the ABC correction for the small studio mark.
+Visible alpha bounds now center inside the existing arc slot, above the same
+red underline, using the original pixel scale. Actual ABC alignment error along
+the arc dropped from 25.82 to 0.75 screen pixels. The visible size stayed within
+one rasterization pixel. Diagnostics record source and rendered visible bounds.
 
-Only center-circle drawing changed. TvUi.java, the entire arc lock, the smaller
-studio marks, circle bounds, navigation and Hulu's five-slot scrolling are
-unchanged. All six protected sections and both references pass without updating
-any expected hash. Entire selector regions on Hulu, Disney studios and genres
-are pixel-identical to the previous signed build. Actual rapid bounded focus
-and filled-slot checks also passed on the authorized account.
+TvUi.java, large artwork, slot geometry, rotation, highlight and scrolling are
+unchanged. Native screenshot pixels confirm identical red underline and faint
+guides on Hulu, Disney studios and genres, plus identical large artwork. All
+51 native mark draws centered their visible bounds. Rapid bounded focus and
+filled-slot checks passed on the authorized account. Only the explicitly
+requested small-mark drawing lock section changed; the independent line lock,
+five other protected sections and reference assets remain unchanged.
 
 See evidence/validation.json for the exact tested APK and scope. Provider/auth,
 player, session, rail, assets and dependency pins are unchanged. Prior licensed

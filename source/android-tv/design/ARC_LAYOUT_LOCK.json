@@ -13,7 +13,7 @@
     "guide_and_disney_mark_drawing": "a0973d9b0df59180e0b3acca081b555fe97ba52629db09f97d84e972947c4c4b",
     "stage_measurement_and_scaling": "8aae263ca28283ccf36434e6ae2a77797a30bfef2b502897095ff81f1e64bd81",
     "selector_text_factory": "5ca0982049cf47ec96ecd203eb2f3e136acca9f81b0dd4567976448b04cd3a87",
-    "hulu_studio_mark_fitting": "5d8626e5188f46f962fabaf5b6ece22c68df5eafedd38c8ebd686ed35d51a14a"
+    "hulu_studio_mark_fitting": "9962fa51c4d64923a0875d2e27bde43ba7c8684a4f355191bf84a000c9429dbd"
   },
   "reference_assets_sha256": {
     "app/src/main/assets/concepts/menu.jpg": "a2d3c7c4bf0fee02035fecaa935d4c630b7ec8922fb1cdaf57ad60240ca47485",
@@ -33,5 +33,15 @@
       "arc_path_and_placement",
       "arc_renderer_except_circle_dimensions"
     ]
+  },
+  "authorized_arc_logo_centering": {
+    "request": "December 1: the logo in the arc is still off center from the red highlight line. Center visible logo pixels over the existing highlight.",
+    "changed_locked_sections": [
+      "hulu_studio_mark_fitting"
+    ],
+    "visible_line_and_five_other_sections_unchanged": true,
+    "slot_positions_tangents_scrolling_and_highlight_unchanged": true,
+    "existing_bitmap_scale_preserved": true,
+    "source_alpha_padding_only": true
   }
 }

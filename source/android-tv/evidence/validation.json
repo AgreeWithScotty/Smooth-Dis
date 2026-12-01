@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-01T22:52:17.235929+00:00",
-  "release": "0.6.7-studio-art-center-private",
-  "version_code": 15,
+  "verified_utc": "2026-12-01T23:02:22.798324+00:00",
+  "release": "0.6.8-arc-logo-center-private",
+  "version_code": 16,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.6.7.apk",
-    "bytes": 5867894,
-    "sha256": "1591f67b5eea32f2eba9f4169b6b3c2dd95cf77d13281cb3c8659ac449fde444",
+    "file": "Disney-Hulu-Login-Private-0.6.8.apk",
+    "bytes": 5868458,
+    "sha256": "86e69c364e23624ff7b3ea79d692e529d8c824b5578f119105feec9093317e8c",
     "signature_verified": true,
     "debuggable": false
   },
@@ -39,9 +39,10 @@
   "hulu_studios_verified": false,
   "studio_presentation_verified": false,
   "disney_circle_size_verified": false,
-  "arc_alignment_verified": false,
+  "arc_alignment_verified": true,
   "hulu_carousel_verified": false,
-  "studio_art_alignment_verified": true,
+  "studio_art_alignment_verified": false,
+  "studio_arc_logo_alignment_verified": true,
   "public_menu_and_category_ui_verified": true,
   "provider_playback_verified": false,
   "lint": {
@@ -56,33 +57,25 @@
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "61d70b22-483a-4174-8926-d6f131d0e276",
-    "time_utc": "2026-12-01T22:50:22.687080+00:00",
-    "release": "0.6.7-studio-art-center-private",
-    "apk_sha256": "1591f67b5eea32f2eba9f4169b6b3c2dd95cf77d13281cb3c8659ac449fde444",
-    "scope_kind": "studio_art_alignment",
-    "scope": "Actual provider ABC center-art pixel alignment and size, unchanged selector/arc pixels, adjacent studio art, Hulu bounded rapid focus, Disney studio and genre arc preservation. No new playback test.",
+    "operation_id": "915adff6-9ff1-4151-a0d4-4cc9fe8d3190",
+    "time_utc": "2026-12-01T23:00:24.405873+00:00",
+    "release": "0.6.8-arc-logo-center-private",
+    "apk_sha256": "86e69c364e23624ff7b3ea79d692e529d8c824b5578f119105feec9093317e8c",
+    "scope_kind": "arc_logo_alignment",
+    "scope": "Actual small ABC arc-logo pixels centered above the unchanged red underline; same size, large artwork, visible guide pixels on all three menu types, rapid bounded Hulu focus, and native visible-alpha drawing diagnostics. No new playback test.",
     "checks": {
-      "abc_visible_mark_centered": true,
-      "abc_existing_size_preserved": true,
-      "hulu_selector_arc_and_marker_pixels_identical": true,
-      "rapid_bounded_focus_and_filled_slots_preserved": true,
-      "disney_studio_and_genre_arc_pixels_identical": true,
-      "real_asymmetric_padding_and_uncropped_center_verified": true,
-      "no_art_fit_or_uncaught_failure": true
+      "small_abc_mark_centered_over_actual_red_pixels": true,
+      "small_mark_size_retained": true,
+      "red_highlight_pixels_identical": true,
+      "hulu_guide_pixels_identical": true,
+      "large_circle_art_pixels_identical": true,
+      "rapid_focus_and_filled_slots_preserved": true,
+      "disney_and_genre_guide_pixels_identical": true,
+      "native_visible_bounds_centered_in_fixed_slots": true,
+      "slot_and_highlight_geometry_unchanged": true,
+      "no_fit_or_uncaught_failure": true
     },
     "observations": [
-      {
-        "selected_index": 0,
-        "visible_indices": [
-          0,
-          1,
-          2,
-          3,
-          4
-        ],
-        "focus_slot": 0
-      },
       {
         "selected_index": 0,
         "visible_indices": [
@@ -104,17 +97,6 @@
           4
         ],
         "focus_slot": 1
-      },
-      {
-        "selected_index": 2,
-        "visible_indices": [
-          0,
-          1,
-          2,
-          3,
-          4
-        ],
-        "focus_slot": 2
       },
       {
         "selected_index": 20,
@@ -152,164 +134,76 @@
     ],
     "logging_failure": false,
     "playback_verified": false,
-    "abc_pixels": {
+    "abc_arc_pixels": {
       "before": {
-        "bounds": [
-          647,
-          249,
-          998,
-          599
+        "mark_center": [
+          718.0,
+          874.5
         ],
-        "center": [
-          822.5,
-          424.0
+        "red_line_center": [
+          734.0,
+          922.0
         ],
-        "width": 351,
-        "height": 350,
-        "circle_center": [
-          960.0,
-          424.0
-        ]
+        "visible_size": [
+          68,
+          67
+        ],
+        "along_arc_error_pixels": 25.821860590232646,
+        "normal_gap_pixels": -42.95906790956469
       },
       "after": {
-        "bounds": [
-          784,
-          249,
-          1135,
-          599
+        "mark_center": [
+          744.0,
+          880.0
         ],
-        "center": [
-          959.5,
-          424.0
+        "red_line_center": [
+          734.0,
+          922.0
         ],
-        "width": 351,
-        "height": 350,
-        "circle_center": [
-          960.0,
-          424.0
-        ]
-      },
-      "old_horizontal_offset": -137.5,
-      "new_horizontal_offset": -0.5
-    },
-    "selector_pixel_comparisons": [
-      {
-        "compared_region": [
-          0,
-          808,
-          1920,
-          1080
+        "visible_size": [
+          68,
+          68
         ],
-        "changed_pixels": 0,
-        "baseline": "hulu-forward-0.png",
-        "baseline_sha256": "9e00c4d2dfb0652482922be1aa4a4083671c93b9742413fbba6a50c44633f1ef"
-      },
-      {
-        "compared_region": [
-          0,
-          808,
-          1920,
-          1080
-        ],
-        "changed_pixels": 0,
-        "baseline": "hulu-forward-1.png",
-        "baseline_sha256": "095f4accf390e575bcab30b1b3f93126e5769e18ee968eefeed9579469d34093"
-      },
-      {
-        "compared_region": [
-          0,
-          808,
-          1920,
-          1080
-        ],
-        "changed_pixels": 0,
-        "baseline": "hulu-forward-2.png",
-        "baseline_sha256": "b1d44bc73fe445bcaa8ed19aeef2ac47c6d4bbb57fcc47e40ef963e556b26208"
+        "along_arc_error_pixels": 0.7526865197308368,
+        "normal_gap_pixels": -43.167504711333684
       }
-    ],
-    "disney_selector_pixels": {
-      "compared_region": [
-        0,
-        808,
-        1920,
-        1080
-      ],
-      "changed_pixels": 0,
-      "baseline": "disney-arc-regression.png",
-      "baseline_sha256": "acc0c60ad2eee277b312339ad468143c6fb52e084ffa21caaf993d046a4510b8"
-    },
-    "genre_selector_pixels": {
-      "compared_region": [
-        0,
-        808,
-        1920,
-        1080
-      ],
-      "changed_pixels": 0,
-      "baseline": "genre-arc-regression.png",
-      "baseline_sha256": "4784c619ae581abd060360ee2505be0217e4ac7ca3616042a09b36389cd39dbb"
-    },
-    "abc_render_diagnostics": {
-      "index": 1,
-      "artwork_supplied": true,
-      "whole_bitmap": true,
-      "bitmap_width": 500,
-      "bitmap_height": 281,
-      "circle_diameter": 384,
-      "display_left": 103.26275,
-      "display_top": 103.57742,
-      "display_right": 417.93387,
-      "display_bottom": 280.42258,
-      "visible_source_left": 0,
-      "visible_source_top": 0,
-      "visible_source_right": 282,
-      "visible_source_bottom": 281,
-      "visible_display_left": 103.26275,
-      "visible_display_top": 103.57742,
-      "visible_display_right": 280.73724,
-      "visible_display_bottom": 280.42258,
-      "fit_mode": "visible_content_centered_inside_circle",
-      "pixel_scale_unchanged": true,
-      "transparent_studio_logo": true,
-      "cropped": false
     },
     "account_login_verified": true,
     "authenticated_catalog_verified": true,
     "genre_ui_verified": true,
-    "app_run_id": "58b317f8-c5d1-48fa-9bf5-91791e52d170",
+    "app_run_id": "db207274-efae-4710-8b62-6ada0e207ac5",
     "complete_report_transfer": {
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 10800659,
+      "bytes": 11159956,
       "declared_bytes_match": true,
-      "valid_json_lines": 20107,
-      "release": "0.6.7-studio-art-center-private",
+      "valid_json_lines": 20602,
+      "release": "0.6.8-arc-logo-center-private",
       "read_permission_granted": true,
-      "sha256": "73c867f85ba86febc66b12e8246524f2b0a34fe567414925ceab2cd1fb4183f2"
+      "sha256": "1461470066da32e3cd9e4d107a7641366a6bf80c9fe32b86300dee2d77e94d8e"
+    },
+    "complete_report_file": {
+      "file": "complete-report-arc-logo-alignment.jsonl",
+      "bytes": 11159956,
+      "sha256": "1461470066da32e3cd9e4d107a7641366a6bf80c9fe32b86300dee2d77e94d8e"
     },
     "returned_studio_count": 21,
+    "native_mark_draw_events": 51,
     "outcome": "success",
-    "baseline_release": "0.6.6-hulu-scroll-private",
-    "baseline_apk_sha256": "a42c3e64099fffa9365345060b41a2a7c210e21b7e1987d71bbac7d175c42735",
-    "complete_report_file": {
-      "file": "complete-report-studio-art-alignment.jsonl",
-      "bytes": 10800659,
-      "sha256": "73c867f85ba86febc66b12e8246524f2b0a34fe567414925ceab2cd1fb4183f2"
-    },
-    "art_source_verification": {
-      "only_center_circle_art_drawing_and_diagnostics_changed": true,
-      "entire_tv_ui_and_selector_source_unchanged": true,
-      "arc_lock_byte_identical": true,
-      "small_studio_marks_and_focus_unchanged": true,
-      "provider_player_session_and_rail_source_unchanged": true
+    "arc_mark_source_verification": {
+      "only_small_mark_drawing_and_diagnostics_changed": true,
+      "entire_tv_ui_large_circle_and_scroll_source_unchanged": true,
+      "line_reference_assets_and_five_other_locks_unchanged": true,
+      "provider_player_session_and_rail_source_unchanged": true,
+      "native_logo_and_red_highlight_pixel_alignment_verified": true
     },
     "runtime_source_changes": [
       "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Actual provider ABC center-art pixel alignment and size, unchanged selector/arc pixels, adjacent studio art, Hulu bounded rapid focus, Disney studio and genre arc preservation. No new playback test.",
+  "verification_scope": "Actual small ABC arc-logo pixels centered above the unchanged red underline; same size, large artwork, visible guide pixels on all three menu types, rapid bounded Hulu focus, and native visible-alpha drawing diagnostics. No new playback test.",
   "ui_only_update": true,
   "hulu_studios_update": false,
   "prior_real_playback_verification": {

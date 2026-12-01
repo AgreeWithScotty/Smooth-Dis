@@ -1,21 +1,21 @@
 # Smooth Disney+
 
-## Centered studio artwork
+## Small studio logo alignment
 
-Version **0.6.7-studio-art-center-private** fixes ABC's large artwork being offset by
-asymmetric transparent padding. Visible artwork is centered at its existing
-size. Circle bounds, smaller marks, the faint arc and Hulu scrolling are unchanged.
+Version **0.6.8-arc-logo-center-private** fixes the small ABC mark being offset from
+its red underline. Visible pixels now center in the original arc slot at the
+same size. The red underline, faint arc, large art and scrolling are unchanged.
 
-- [Signed APK](packages/android-tv/0.6.7/Disney-Hulu-Login-Private-0.6.7.apk)
+- [Signed APK](packages/android-tv/0.6.8/Disney-Hulu-Login-Private-0.6.8.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Arc layout lock](source/android-tv/design/ARC_LAYOUT_LOCK.json)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-Actual native ABC pixels confirm the corrected center and retained size. Entire
-selector regions on Hulu, Disney studios and genres match the prior build pixel
-for pixel. Rapid bounded focus and filled slots also passed. Provider/player
-source is unchanged; earlier licensed playback is recorded separately.
+Actual ABC mark and underline pixels confirm alignment within one screen pixel
+along the arc. Native comparisons preserve the underline, guides on all three
+menu types and large artwork exactly. Rapid bounded focus and filled slots also
+passed. Provider/player source is unchanged; prior playback is recorded separately.
 Main/testing development upload only; no release promotion.
 
 ## Branches

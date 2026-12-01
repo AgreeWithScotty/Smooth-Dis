@@ -37,6 +37,10 @@
 - Center-circle studio art must center its visible nonzero-alpha bounds, retaining
   the existing pixel scale and every source pixel. Provider transparent padding
   must not offset a mark such as ABC. This never authorizes selector or arc edits.
+- Latest explicit correction: center visible alpha bounds of the small studio
+  mark inside its existing arc slot over the unchanged red underline. Keep its
+  bitmap scale and every source pixel. The single studio-mark fitting lock update
+  covers that drawing correction; the line, slot geometry and scrolling stay fixed.
 - Long title descriptions must scroll automatically; do not require a Read more
   button. Keep title, metadata and playback controls visible while text scrolls.
 - Genre labels must follow the exact faint guide path beneath the center art,

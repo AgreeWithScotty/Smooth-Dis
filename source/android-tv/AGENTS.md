@@ -1,6 +1,13 @@
 # Combined Disney+ / Hulu Android TV app
 
 - This is a separate native Android TV project. Do not modify SMooth Prime or Kodi.
+- Description pages automatically play only the selected title's returned trailer
+  behind the UI. Retain circular art until both first frame and active playback;
+  never let previews take focus. Preserve readable text/controls above the video.
+  No trailer keeps the artwork. End/failure restores it. Release previews on page
+  navigation, foreground movie playback and app background/destroy. Discard stale
+  media plans after serialized refreshes finish; never discard a rotated session.
+  Keep native secure playback, no loading text, and full redacted diagnostics.
 - HARD RULE: preserve the arc. Never change its path, logo/text spacing, tangent
   rotation, selection placement, guide visibility or reference assets as a side
   effect of other work. Circle-size and artwork changes do not authorize arc edits.

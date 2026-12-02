@@ -49,6 +49,12 @@ public final class MainActivity extends Activity {
     private final Map<String,CatalogBrowser.Page> genrePages=new HashMap<>();
     private PlaybackController playbackController;
     private BrowserPosition playbackReturn;
+    private PlaybackController backgroundTrailer;
+    private TvUi.Stage trailerScene;
+    private CatalogBrowser.PlayRef trailerAction;
+    private Diagnostics.Operation trailerPreparation;
+    private int trailerGeneration;
+    private boolean activityStopped=true;
     private ArtworkLoader artwork;
     private TvUi ui;
     private TvUi.Stage scene;
@@ -70,6 +76,7 @@ public final class MainActivity extends Activity {
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private TextView text(String value,int size){TextView view=new TextView(this);view.setText(value);view.setTextSize(size);view.setTextColor(TvUi.IVORY);if(size>=21)view.setTypeface(android.graphics.Typeface.create("serif",android.graphics.Typeface.NORMAL));view.setPadding(0,dp(6),0,dp(8));return view;}
     private void root(){
+        stopBackgroundTrailer("navigation",true);
         catalogGeneration++;landingVisible=false;mainVisible=false;scene=null;getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         screenButtons.clear();
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(TvUi.BLACK);
@@ -81,7 +88,7 @@ public final class MainActivity extends Activity {
         panel.addView(ui.wordmark(),new LinearLayout.LayoutParams(dp(310),dp(73)));
     }
     private Button button(String value,Runnable action){Button button=new Button(this);button.setText(value);TvUi.style(button);button.setSaveEnabled(false);button.setMinHeight(dp(46));button.setOnClickListener(v->action.run());screenButtons.add(button);return button;}
-    private void displayScene(TvUi.Stage value){catalogGeneration++;landingVisible=false;mainVisible=false;scene=value;rootScroll=null;screenButtons.clear();primary=null;otherDevice=null;resend=null;restoreRetry=null;cancel=null;reports=null;accountHeading=null;status=value.status;getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);setContentView(value);}
+    private void displayScene(TvUi.Stage value){stopBackgroundTrailer("navigation",true);catalogGeneration++;landingVisible=false;mainVisible=false;scene=value;rootScroll=null;screenButtons.clear();primary=null;otherDevice=null;resend=null;restoreRetry=null;cancel=null;reports=null;accountHeading=null;status=value.status;getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);setContentView(value);}
     private TvUi.Actions sceneActions(){return new TvUi.Actions(){
         public boolean signedIn(){return currentAccount!=null;}
         public void back(){handleBack();}
@@ -330,20 +337,26 @@ public final class MainActivity extends Activity {
     private void showBrowser(CatalogBrowser.Page page,int restoreFocus,int restoreScroll){
         page=visibleGenreMenu(page);
         browserPage=page;postLoginScreen=true;
-        String kind=page.info().kind();TvUi.Actions actions=sceneActions();TvUi.Stage stage;
+        String kind=page.info().kind();TvUi.Actions actions=sceneActions();TvUi.Stage stage;CatalogBrowser.PlayRef preview=page.trailer();
         if(kind.equals("hulu_studios"))stage=ui.studios(page,Math.max(0,restoreFocus),actions);
         else if(kind.equals("brands")||kind.equals("categories")||kind.equals("genres")){stage=ui.arc("Disney+",page.rows(),Math.max(0,restoreFocus),false,actions);stage.containCircleArt();}
         else if(kind.equals("series"))stage=ui.episodes(page,null,selectedSeasonId,actions);
         else if(kind.equals("season")){
             CatalogBrowser.Page parent=null;
             for(java.util.Iterator<BrowserPosition> it=browserHistory.descendingIterator();it.hasNext();){CatalogBrowser.Page candidate=it.next().page();if(candidate.info().kind().equals("series")){parent=candidate;break;}}
+            if(preview==null&&parent!=null)preview=parent.trailer();
             stage=ui.episodes(page,parent,selectedSeasonId,actions);
         }else if(kind.equals("movie"))stage=ui.details(page,actions);
         else if(kind.equals("continue_watching"))stage=ui.resume(page,Math.max(0,restoreFocus),actions);
         else stage=ui.gallery(page,Math.max(0,restoreFocus),actions);
         displayScene(stage);stage.restorePosition(restoreFocus,restoreScroll);
         log.event("catalog_page_displayed","catalog_ui","success",null,Diagnostics.obj("screen_kind",kind,"row_count",page.rows().size(),"next_page",page.next()!=null,"history_depth",browserHistory.size(),"restored_position",restoreFocus>=0));
-        if(kind.equals("series")&&restoreFocus<0)for(int i=0;i<page.rows().size();i++){CatalogBrowser.Row row=page.rows().get(i);if(row.target()!=null&&row.target().kind().equals("season")){log.event("first_season_requested","catalog_ui","started",null,Diagnostics.obj("returned_season_count",page.rows().size(),"provider_order_preserved",true));openCatalog(row.target(),i);break;}}
+        if(kind.equals("series")&&restoreFocus<0)for(int i=0;i<page.rows().size();i++){CatalogBrowser.Row row=page.rows().get(i);if(row.target()!=null&&row.target().kind().equals("season")){log.event("first_season_requested","catalog_ui","started",null,Diagnostics.obj("returned_season_count",page.rows().size(),"provider_order_preserved",true));openCatalog(row.target(),i);return;}}
+        if(java.util.Set.of("movie","series","season").contains(kind)){
+            trailerScene=stage;trailerAction=preview;
+            log.event("background_trailer_available","ui_description",preview==null?"cancel":"success",null,Diagnostics.obj("screen_kind",kind,"provider_trailer_action",preview!=null,"circle_art_visible",stage.circleArtwork!=null&&stage.circleArtwork.getVisibility()==View.VISIBLE,"reason",preview==null?"no_returned_trailer":"returned_trailer","feature_fallback",false));
+            startBackgroundTrailer();
+        }
     }
     private static boolean railPage(CatalogBrowser.Page page){return !java.util.Set.of("brands","categories","genres","hulu_studios","series","season","movie").contains(page.info().kind());}
     private void prefetchCatalog(int position){
@@ -369,6 +382,7 @@ public final class MainActivity extends Activity {
     }
     private void startPlayback(CatalogBrowser.PlayRef selected,int focus){
         if(busy||currentProfiles==null)return;
+        stopBackgroundTrailer("foreground_playback",false);
         String profileId=currentProfiles.activeId();BrowserPosition saved=new BrowserPosition(browserPage,focus,scrollValue(),selectedSeasonId);
         run("playback_prepare",op->auth.playback(profileId,selected,PlaybackController.secureDevice(log,op),op),plan->{
             try{
@@ -389,6 +403,41 @@ public final class MainActivity extends Activity {
         if(current!=null)current.release(reason);getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         BrowserPosition previous=playbackReturn;playbackReturn=null;
         if(restore&&!destroyed&&previous!=null&&previous.page()!=null){selectedSeasonId=previous.seasonId();showBrowser(previous.page(),previous.focus(),previous.scroll());}
+    }
+    private void startBackgroundTrailer(){
+        if(destroyed||activityStopped||playbackController!=null||currentProfiles==null||trailerScene==null||trailerScene!=scene||trailerAction==null||backgroundTrailer!=null||trailerPreparation!=null)return;
+        TvUi.Stage recipient=trailerScene;CatalogBrowser.PlayRef selected=trailerAction;int generation=trailerGeneration;
+        String profileId=currentProfiles.activeId();Diagnostics.Operation op=new Diagnostics.Operation("background_trailer_prepare");trailerPreparation=op;
+        log.event("operation_started","background_trailer_prepare","started",op,Diagnostics.obj("provider_trailer_action",true,"foreground_blocked",false,"loading_text_visible",false,"generation",generation));
+        // Finish serialized account refreshes even after navigation; only discard their stale media plans.
+        executor.execute(()->{
+            try{
+                PlaybackPlan plan=auth.playback(profileId,selected,PlaybackController.secureDevice(log,op),op);op.check();op.finish(log,"success",Diagnostics.obj("provider_trailer_plan",true));
+                runOnUiThread(()->{
+                    if(trailerPreparation==op)trailerPreparation=null;
+                    if(destroyed||activityStopped||generation!=trailerGeneration||scene!=recipient||playbackController!=null){log.event("background_trailer_discarded","background_trailer_prepare","cancel",op,Diagnostics.obj("navigation_or_lifecycle_changed",true,"session_refresh_completed",true));return;}
+                    try{
+                        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                        PlaybackController opened=new PlaybackController(this,plan,log,new PlaybackController.BackgroundListener(){
+                            public void playing(Diagnostics.Operation playerOperation){if(!destroyed&&!activityStopped&&generation==trailerGeneration&&scene==recipient&&backgroundTrailer!=null)recipient.trailerPlaying(playerOperation);}
+                            public void finished(String reason){if(generation==trailerGeneration&&scene==recipient)stopBackgroundTrailer(reason,false);}
+                        });
+                        backgroundTrailer=opened;recipient.attachTrailer(opened.view,op);
+                    }catch(Exception error){log.event("background_trailer_initialization_failure","background_trailer_player","failure",op,Diagnostics.exception(error));stopBackgroundTrailer("initialization_failure",false);}
+                });
+            }catch(Exception error){
+                log.event("background_trailer_prepare_failure","background_trailer_prepare",op.cancelled?"cancel":"failure",op,Diagnostics.obj("exception",Diagnostics.exception(error),"artwork_retained",true,"feature_fallback",false));op.finish(log,op.cancelled?"cancel":"failure",Diagnostics.exception(error));
+                runOnUiThread(()->{if(trailerPreparation==op)trailerPreparation=null;});
+            }
+        });
+    }
+    private void stopBackgroundTrailer(String reason,boolean clearDescription){
+        trailerGeneration++;Diagnostics.Operation pending=trailerPreparation;trailerPreparation=null;
+        PlaybackController current=backgroundTrailer;backgroundTrailer=null;
+        if(current!=null)current.release(reason);if(trailerScene!=null)trailerScene.clearTrailer();
+        if(current!=null||pending!=null)log.event("background_trailer_stopped","ui_description","cancel",pending,Diagnostics.obj("reason",reason,"player_released",current!=null,"pending_plan_invalidated",pending!=null,"generation",trailerGeneration,"circle_art_restored",trailerScene!=null&&trailerScene.circleArtwork!=null&&trailerScene.circleArtwork.getVisibility()==View.VISIBLE));
+        if(current!=null&&playbackController==null)getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        if(clearDescription){trailerScene=null;trailerAction=null;}
     }
     private void cancelContentOperation(){
         if(active==null){status.setText("No operation is running.");return;}
@@ -427,6 +476,7 @@ public final class MainActivity extends Activity {
             log.event("report_export","diagnostics","success",null,Diagnostics.obj("chooser_opened",true,"delivery_confirmed",false));
         }catch(Exception error){log.event("report_export","diagnostics","failure",null,Diagnostics.exception(error));new AlertDialog.Builder(this).setMessage("Android could not open the report sharing chooser. The report remains available in this app.").setPositiveButton("OK",null).show();}
     }
-    @Override protected void onStop(){if(playbackController!=null)stopPlayback("background",true);super.onStop();}
-    @Override protected void onDestroy(){destroyed=true;stopPlayback("activity_destroyed",false);if(active!=null){active.cancel();active.finish(log,"cancel",Diagnostics.obj("activity_destroyed",true));}if(catalogPrefetch!=null){Diagnostics.Operation pending=catalogPrefetch;new Thread(()->{pending.cancel();pending.finish(log,"cancel",Diagnostics.obj("activity_destroyed",true));},"CatalogPrefetchCleanup").start();}clearActivationDisplay();auth.invalidate();if(email!=null)email.setText("");if(code!=null)code.setText("");pendingEmail=null;if(artwork!=null)artwork.close();executor.shutdownNow();super.onDestroy();}
+    @Override protected void onStart(){super.onStart();activityStopped=false;startBackgroundTrailer();}
+    @Override protected void onStop(){activityStopped=true;stopBackgroundTrailer("background",false);if(playbackController!=null)stopPlayback("background",true);super.onStop();}
+    @Override protected void onDestroy(){destroyed=true;stopBackgroundTrailer("activity_destroyed",true);stopPlayback("activity_destroyed",false);if(active!=null){active.cancel();active.finish(log,"cancel",Diagnostics.obj("activity_destroyed",true));}if(catalogPrefetch!=null){Diagnostics.Operation pending=catalogPrefetch;new Thread(()->{pending.cancel();pending.finish(log,"cancel",Diagnostics.obj("activity_destroyed",true));},"CatalogPrefetchCleanup").start();}clearActivationDisplay();auth.invalidate();if(email!=null)email.setText("");if(code!=null)code.setText("");pendingEmail=null;if(artwork!=null)artwork.close();executor.shutdownNow();super.onDestroy();}
 }

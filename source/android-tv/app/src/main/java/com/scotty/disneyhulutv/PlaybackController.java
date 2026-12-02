@@ -26,7 +26,9 @@ import org.json.*;
 @androidx.annotation.OptIn(markerClass=UnstableApi.class)
 final class PlaybackController {
     private final Diagnostics log;
-    private final Diagnostics.Operation op=new Diagnostics.Operation("player");
+    private final Diagnostics.Operation op;
+    interface BackgroundListener {void playing(Diagnostics.Operation operation);void finished(String reason);}
+    private final BackgroundListener background;
     private final ExoPlayer player;
     private final PlayerView video;
     private final LinearLayout banner;
@@ -34,7 +36,7 @@ final class PlaybackController {
     private final Button retry;
     private final OkHttpClient streams,licenses;
     final FrameLayout view;
-    private boolean rendered,released;
+    private boolean rendered,released,backgroundStarted,backgroundFinished;
     private final android.os.Handler proofTimer=new android.os.Handler(android.os.Looper.getMainLooper());
     private long priorPosition;
     private static final class RequestTrace {final String id=UUID.randomUUID().toString();final AtomicInteger hop=new AtomicInteger();}
@@ -54,11 +56,17 @@ final class PlaybackController {
         }finally{drm.release();}
     }
     PlaybackController(Context context,PlaybackPlan plan,Diagnostics log,Runnable back,Runnable report,Runnable retryAction){
-        this.log=log;
+        this(context,plan,log,back,report,retryAction,null);
+    }
+    PlaybackController(Context context,PlaybackPlan plan,Diagnostics log,BackgroundListener background){
+        this(context,plan,log,null,null,null,background);
+    }
+    private PlaybackController(Context context,PlaybackPlan plan,Diagnostics log,Runnable back,Runnable report,Runnable retryAction,BackgroundListener background){
+        this.log=log;this.background=background;op=new Diagnostics.Operation(background==null?"player":"background_trailer_player");
         // Media3's default logger may print signed URLs in exception messages.
         // All operational failures are captured below as redacted structured events.
         androidx.media3.common.util.Log.setLogLevel(androidx.media3.common.util.Log.LOG_LEVEL_OFF);
-        log.event("operation_started","player","started",op,Diagnostics.obj("parent_operation_id",plan.parentOperation,"media3_release","1.11.1"));
+        log.event("operation_started","player","started",op,Diagnostics.obj("parent_operation_id",plan.parentOperation,"media3_release","1.11.1","background_trailer",background!=null));
         streams=client("stream",null,true);licenses=client("drm",plan.license,false);
         OkHttpDataSource.Factory streamFactory=new OkHttpDataSource.Factory(streams).setUserAgent(DisneyAuth.userAgent());
         OkHttpDataSource.Factory licenseFactory=new OkHttpDataSource.Factory(licenses).setUserAgent(DisneyAuth.userAgent());
@@ -66,10 +74,12 @@ final class PlaybackController {
         DefaultMediaSourceFactory sources=new DefaultMediaSourceFactory(context).setDataSourceFactory(streamFactory).setDrmSessionManagerProvider(drm);
         player=new ExoPlayer.Builder(context).setMediaSourceFactory(sources).build();
         player.setAudioAttributes(AudioAttributes.DEFAULT,true);player.setHandleAudioBecomingNoisy(true);
+        if(background!=null)player.setVolume(0);
         view=new FrameLayout(context);view.setBackgroundColor(Color.BLACK);
         video=new PlayerView(context);TvUi.borderless(video);video.setPlayer(player);video.setShowSubtitleButton(true);video.setShowNextButton(false);video.setShowPreviousButton(false);
         if(video.findViewById(androidx.media3.ui.R.id.exo_progress) instanceof DefaultTimeBar bar){bar.setPlayedColor(TvUi.CORAL);bar.setScrubberColor(TvUi.CORAL);bar.setBufferedColor(TvUi.GRAY);}
         view.addView(video,new FrameLayout.LayoutParams(-1,-1));
+        if(background!=null){video.setUseController(false);video.setControllerAutoShow(false);video.setFocusable(false);video.setClickable(false);view.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);view.setFocusable(false);view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);}
         banner=new LinearLayout(context);banner.setOrientation(LinearLayout.VERTICAL);banner.setPadding(16,12,16,12);banner.setBackgroundColor(0xDD080908);
         status=new TextView(context);status.setTextColor(Color.WHITE);status.setTextSize(17);banner.addView(status);banner.setVisibility(View.GONE);
         LinearLayout actions=new LinearLayout(context);
@@ -80,20 +90,22 @@ final class PlaybackController {
             @Override public void onPlaybackStateChanged(int state){
                 if(released)return;
                 if(state==Player.STATE_BUFFERING||state==Player.STATE_READY){status.setText("");banner.setVisibility(View.GONE);}
-                else if(state==Player.STATE_ENDED){banner.setVisibility(View.VISIBLE);status.setText("Playback ended");op.finish(log,"success",Diagnostics.obj("ended",true,"video_frame_rendered",rendered));}
+                else if(state==Player.STATE_ENDED){if(background==null){banner.setVisibility(View.VISIBLE);status.setText("Playback ended");}op.finish(log,"success",Diagnostics.obj("ended",true,"video_frame_rendered",rendered));finishBackground("ended");}
                 log.event("player_state","player","progress",op,Diagnostics.obj("state",state,"loading_text_visible",status.length()>0,"status_banner_visible",banner.getVisibility()==View.VISIBLE));
             }
             @Override public void onRenderedFirstFrame(){
-                if(released)return;rendered=true;banner.setVisibility(View.GONE);video.requestFocus();
+                if(released)return;rendered=true;banner.setVisibility(View.GONE);if(background==null)video.requestFocus();
                 Format format=player.getVideoFormat();
                 log.event("video_first_frame","player","success",op,Diagnostics.obj("width",format==null?0:format.width,"height",format==null?0:format.height,"mime_type",format==null?null:format.sampleMimeType));
+                revealBackground();
             }
-            @Override public void onIsPlayingChanged(boolean playing){if(!released)log.event("player_playing","player",playing?"success":"progress",op,Diagnostics.obj("is_playing",playing));}
+            @Override public void onIsPlayingChanged(boolean playing){if(!released){log.event("player_playing","player",playing?"success":"progress",op,Diagnostics.obj("is_playing",playing));revealBackground();}}
             @Override public void onPlayerError(PlaybackException error){
                 if(released)return;
-                banner.setVisibility(View.VISIBLE);status.setText("Playback failed: "+error.getErrorCodeName()+". The diagnostic report has the details.");retry.setVisibility(View.VISIBLE);retry.requestFocus();
+                if(background==null){banner.setVisibility(View.VISIBLE);status.setText("Playback failed: "+error.getErrorCodeName()+". The diagnostic report has the details.");retry.setVisibility(View.VISIBLE);retry.requestFocus();}
                 log.event("player_error","player","failure",op,Diagnostics.obj("error_code",error.errorCode,"error_name",error.getErrorCodeName(),"exception",Diagnostics.exception(error)));
                 op.finish(log,"failure",Diagnostics.obj("error_code",error.errorCode,"video_frame_rendered",rendered));
+                finishBackground("player_failure");
             }
         });
         player.addAnalyticsListener(new AnalyticsListener(){
@@ -103,9 +115,19 @@ final class PlaybackController {
         String mime=path!=null&&path.endsWith(".mpd")?MimeTypes.APPLICATION_MPD:MimeTypes.APPLICATION_M3U8;
         MediaItem.DrmConfiguration protection=new MediaItem.DrmConfiguration.Builder(C.WIDEVINE_UUID).setLicenseUri(plan.license).setForceDefaultLicenseUri(true).setLicenseRequestHeaders(Map.of("Authorization","Bearer "+plan.access,"X-DSS-Edge-Accept","vnd.dss.edge+json; version=2","X-Application-Version",BuildConfig.VERSION_NAME)).setMultiSession(true).build();
         player.setMediaItem(new MediaItem.Builder().setUri(plan.manifest).setMimeType(mime).setDrmConfiguration(protection).build());
-        if(plan.position>0)player.seekTo(plan.position);
-        player.prepare();player.play();video.requestFocus();
+        if(background==null&&plan.position>0)player.seekTo(plan.position);
+        player.prepare();player.play();if(background==null)video.requestFocus();
         proofTimer.postDelayed(new Runnable(){@Override public void run(){if(released)return;long position=player.getCurrentPosition();androidx.media3.exoplayer.DecoderCounters counters=player.getVideoDecoderCounters();if(counters!=null)counters.ensureUpdated();log.event("playback_heartbeat","player",player.isPlaying()&&rendered&&position>priorPosition?"success":"progress",op,Diagnostics.obj("is_playing",player.isPlaying(),"position_advanced",position>priorPosition,"video_frame_rendered",rendered,"rendered_output_buffers",counters==null?0:counters.renderedOutputBufferCount));priorPosition=position;proofTimer.postDelayed(this,10000);}},10000);
+    }
+    private void revealBackground(){
+        if(background==null||released||backgroundStarted||backgroundFinished||!rendered||!player.isPlaying())return;
+        backgroundStarted=true;player.setVolume(1);
+        log.event("background_trailer_started","player","success",op,Diagnostics.obj("video_frame_rendered",rendered,"is_playing",player.isPlaying(),"volume",player.getVolume(),"controller_enabled",video.getUseController(),"player_view_has_focus",view.hasFocus(),"surface_view",video.getVideoSurfaceView() instanceof SurfaceView));
+        background.playing(op);
+    }
+    private void finishBackground(String reason){
+        if(background==null||released||backgroundFinished)return;backgroundFinished=true;player.setVolume(0);
+        view.post(()->{if(!released)background.finished(reason);});
     }
     private Button button(Context context,String label,Runnable action){Button b=new Button(context);b.setText(label);TvUi.style(b);b.setSaveEnabled(false);b.setOnClickListener(v->action.run());return b;}
     void focusControls(){if(!released){video.requestFocus();video.showController();}}

@@ -30,6 +30,26 @@ final class TvUi {
     final class Stage extends FrameLayout {
         final FrameLayout canvas;final TextView status;final List<View> controls=new ArrayList<>();final Map<Integer,View> rowViews=new HashMap<>();ScrollView scroller;ContentRail rail;int selected;
         ImageView circleArtwork;
+        private View trailerLayer,trailerShade;
+        void attachTrailer(View player,Diagnostics.Operation operation){
+            clearTrailer();trailerLayer=player;canvas.addView(player,0,new FrameLayout.LayoutParams(960,540));
+            trailerShade=new View(context);trailerShade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0x18040504,0x60040504,0xEF040504}));
+            trailerShade.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);canvas.addView(trailerShade,1,new FrameLayout.LayoutParams(960,540));
+            player.post(()->{if(trailerLayer==player)trailerPresentation(operation,"attached");});
+        }
+        void trailerPlaying(Diagnostics.Operation operation){
+            if(trailerLayer==null)return;
+            View focus=findFocus();if(circleArtwork!=null)circleArtwork.setVisibility(View.INVISIBLE);
+            trailerPresentation(operation,"first_frame_playing");
+            log.event("background_trailer_focus","ui_description","success",operation,Diagnostics.obj("focus_preserved",focus==findFocus(),"focused_control",focus!=null&&focus!=trailerLayer&&!trailerLayer.hasFocus(),"player_view_has_focus",trailerLayer.hasFocus()));
+        }
+        void clearTrailer(){
+            if(circleArtwork!=null)circleArtwork.setVisibility(View.VISIBLE);
+            if(trailerLayer!=null)canvas.removeView(trailerLayer);if(trailerShade!=null)canvas.removeView(trailerShade);trailerLayer=null;trailerShade=null;
+        }
+        private void trailerPresentation(Diagnostics.Operation operation,String phase){
+            log.event("background_trailer_presentation","ui_description","success",operation,Diagnostics.obj("phase",phase,"player_layer_index",canvas.indexOfChild(trailerLayer),"shade_layer_index",canvas.indexOfChild(trailerShade),"art_layer_index",circleArtwork==null?-1:canvas.indexOfChild(circleArtwork),"player_width",trailerLayer==null?0:trailerLayer.getWidth(),"player_height",trailerLayer==null?0:trailerLayer.getHeight(),"canvas_width",canvas.getWidth(),"canvas_height",canvas.getHeight(),"circle_art_visible",circleArtwork!=null&&circleArtwork.getVisibility()==View.VISIBLE,"description_controls_above_video",controls.stream().allMatch(v->canvas.indexOfChild(v)>1||v.getParent()!=canvas),"player_view_has_focus",trailerLayer!=null&&trailerLayer.hasFocus()));
+        }
         Stage(){super(context);setBackgroundColor(BLACK);canvas=new FrameLayout(context);canvas.setBackground(new GradientDrawable(GradientDrawable.Orientation.TR_BL,new int[]{0xff141613,BLACK,0xff050605}));addView(canvas);status=text("",13,false);status.setTextColor(GRAY);status.setGravity(Gravity.CENTER);status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);put(status,190,507,580,22);}
         void put(View v,int x,int y,int w,int h){FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(w,h);p.leftMargin=x;p.topMargin=y;canvas.addView(v,p);borderless(v);}
         void busy(boolean value){if(rail!=null)rail.controlsEnabled(!value);for(View v:controls)if(!"back".equals(v.getTag())&&!"report".equals(v.getTag()))v.setEnabled(!value);}

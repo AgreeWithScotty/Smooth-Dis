@@ -1,20 +1,21 @@
-# Top-anchored content-card focus — December 1, 2026
+# Background description trailers — December 1, 2026
 
-Version 0.6.13 keeps the selected content card at the rail top. Up/Down scroll
-the list beneath that position. Subsequent prepared cards remain visible, and
-the last real item and restored selections use the same top position. Rapid
-input retains its logical target while layout finishes. Focus is accepted only
-for the correct bound card. Card images, click targets and preloading are intact.
+Version 0.6.14 plays the selected title's provider-returned trailer behind its
+description. The circular artwork stays visible until both a decoded first frame
+and active playback are confirmed. The trailer has no controller and never takes
+remote focus. Description text and controls stay above a shaded background video.
+Sound starts with the first playing frame. A title without a trailer keeps its art.
 
-All eleven real-account assertions passed. Twelve screenshots kept focus at
-130 screen pixels, including first moves, the final 15-row collection item,
-index 97 after rapid input, reverse to 77 and details/Back. All 105 native anchors
-had top=0 and matching bound indexes. Four actual page appends loaded 40 through
-200 rows, with filled visible posters, retained focus and no observed buffer edge.
-The initial timing candidate was not published.
+Leaving the page, entering full playback or backgrounding the app releases the
+preview. Stale plans cannot start on another screen. Serialized account refreshes
+finish normally, preserving rotated sessions. End/failure restores the art without
+loading text. Series/season descriptions use only their actual returned trailer.
 
-Only ContentRail and the app version changed. MainActivity, the genre exclusions,
-TvUi, artwork, all six protected arc sections, the whole lock, provider/auth,
-player/DRM, assets and dependencies are unchanged. Prior real 0.6.9 playback is
-retained separately; no new stream test was performed. Main/testing development
-upload only. See evidence/validation.json for the exact signed APK and scope.
+Real account runs verify licensed trailer frames and advancing playback, native
+underlay bounds and layer order, circle/focus transition, remote Back, background/
+return and switching to a licensed feature movie. No protected video was captured.
+See evidence/validation.json for exact assertions, report hashes and test limits.
+The provider/auth/catalog, selected source, HTTPS transport, Widevine setup,
+ContentRail, genre filter, artwork, assets and dependency graph are preserved.
+All six protected arc sections and the complete arc lock are unchanged.
+Main/testing development upload only.

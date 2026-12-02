@@ -1,22 +1,22 @@
 # Smooth Disney+
 
-## Content-card focus stays at the top
+## Trailers behind title descriptions
 
-Version **0.6.13-top-focus-private** keeps the selected card at the top of the
-left rail. Up/Down scroll the content beneath that position. The final real item
-and restored selections also stay at the top. Card artwork, preloading, genre
-exclusions, the arc, sign-in and playback are preserved.
+Version **0.6.14-background-trailer-private** starts the selected title's trailer behind
+the description. The circle stays until a first video frame is playing, then
+disappears. The text and controls remain above the shaded video and keep focus.
+Titles without trailers keep their artwork. Leaving the screen or starting the
+movie stops the preview. The top-anchored content rail and locked arc are intact.
 
-- [Signed APK](packages/android-tv/0.6.13/Disney-Hulu-Login-Private-0.6.13.apk)
+- [Signed APK](packages/android-tv/0.6.14/Disney-Hulu-Login-Private-0.6.14.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Arc layout lock](source/android-tv/design/ARC_LAYOUT_LOCK.json)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-Real first moves, rapid/reverse scrolling, provider pagination, the last item and
-return from details passed. Actual screen bounds and 105 bound-card anchors
-confirm top alignment. Prior licensed playback is recorded separately; no stream
-was retested. Main/testing development upload only; no release promotion.
+Real account checks verified licensed trailer and movie frames, advancing video,
+the artwork/focus transition, Back and background/return. Exact evidence and
+limits are linked above. Main/testing development upload only; no release promotion.
 
 ## Branches
 

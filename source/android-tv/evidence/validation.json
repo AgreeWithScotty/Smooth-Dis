@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-02T02:59:30.758835+00:00",
-  "release": "0.6.13-top-focus-private",
-  "version_code": 21,
+  "verified_utc": "2026-12-02T03:33:01.676412+00:00",
+  "release": "0.6.14-background-trailer-private",
+  "version_code": 22,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.6.13.apk",
-    "bytes": 5871334,
-    "sha256": "ac2c3e294fd35529a9da74c49d03a0c7e2cb2079b2ec4f509c95e4c3a1e25a84",
+    "file": "Disney-Hulu-Login-Private-0.6.14.apk",
+    "bytes": 5875610,
+    "sha256": "9ecd9a733fa53153a000ebe390d6ea03db108352fcd1aa84efeae033600b501f",
     "signature_verified": true,
     "debuggable": false
   },
@@ -15,8 +15,8 @@
   "authenticated_catalog_verified": true,
   "user_reported_profiles_and_home_success": true,
   "profiles_and_home_test_release": "0.2.0-profiles-private",
-  "collection_navigation_verified": true,
-  "title_details_verified": false,
+  "collection_navigation_verified": false,
+  "title_details_verified": true,
   "season_episode_navigation_verified": false,
   "user_reported_browsing_success": true,
   "browsing_test_release": "0.3.0-browse-private",
@@ -24,204 +24,11 @@
   "genres_implemented": true,
   "circular_ui_implemented": true,
   "profile_landing_implemented": true,
-  "continuous_left_rail_verified": true,
+  "continuous_left_rail_verified": false,
   "continuous_scrolling_check": {
-    "operation_id": "6e1fe8a1-8242-4710-b0b9-3c728e853bd9",
-    "time_utc": "2026-12-02T02:55:37.249164+00:00",
-    "release": "0.6.13-top-focus-private",
-    "apk_sha256": "ac2c3e294fd35529a9da74c49d03a0c7e2cb2079b2ec4f509c95e4c3a1e25a84",
-    "scope_kind": "top_anchored_rail",
-    "scope": "Real short collection end, first/second/third card positions, 85 moves across provider pages, rapid input, reverse, details/Back and actual focused-card top bounds. No new stream test.",
-    "checks": {
-      "details_back_preserves_title_and_top_position": true,
-      "app_process_survives": true,
-      "all_sampled_cards_focused_at_top": true,
-      "native_anchor_bounds_confirm_top": true,
-      "finite_last_item_at_top": true,
-      "all_first_moves_and_rapid_input_retained": true,
-      "actual_provider_page_append": true,
-      "prefetch_ahead_of_viewport": true,
-      "page_append_preserves_screen_focus": true,
-      "no_observed_buffer_edge": true,
-      "no_anchor_or_uncaught_failure": true
-    },
-    "samples": [
-      {
-        "stage": "short-first",
-        "expected_index": 0,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Featured"
-      },
-      {
-        "stage": "short-last",
-        "expected_index": null,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 1,
-        "filled_posters": 1,
-        "focused_public_title": "Forky Asks a Question"
-      },
-      {
-        "stage": "titles-0",
-        "expected_index": 0,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Dasher"
-      },
-      {
-        "stage": "titles-1",
-        "expected_index": 1,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Mickey's Home Alone"
-      },
-      {
-        "stage": "titles-2",
-        "expected_index": 2,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Mummies"
-      },
-      {
-        "stage": "titles-20",
-        "expected_index": 20,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Frosty the Snowman"
-      },
-      {
-        "stage": "titles-45",
-        "expected_index": 45,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Finnick"
-      },
-      {
-        "stage": "titles-65",
-        "expected_index": 65,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "The Lion King Sing-Along"
-      },
-      {
-        "stage": "titles-85",
-        "expected_index": 85,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "200% Wolf"
-      },
-      {
-        "stage": "rapid-97",
-        "expected_index": 97,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Inside Out 2"
-      },
-      {
-        "stage": "reverse-77",
-        "expected_index": 77,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Pil's Adventures"
-      },
-      {
-        "stage": "back-restored-77",
-        "expected_index": 77,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Pil's Adventures"
-      }
-    ],
-    "logging_failure": false,
-    "playback_verified": false,
-    "account_login_verified": true,
-    "authenticated_catalog_verified": true,
-    "collection_navigation_verified": true,
-    "anchor_events": 105,
-    "highest_anchored_index": 97,
-    "page_appends": [
-      {
-        "previous_rows": 40,
-        "loaded_rows": 80,
-        "appended_rows": 40,
-        "selected_index": 0,
-        "same_screen": true,
-        "focus_preserved": true,
-        "history_depth": 1,
-        "next_page": true
-      },
-      {
-        "previous_rows": 80,
-        "loaded_rows": 120,
-        "appended_rows": 40,
-        "selected_index": 0,
-        "same_screen": true,
-        "focus_preserved": true,
-        "history_depth": 1,
-        "next_page": true
-      },
-      {
-        "previous_rows": 120,
-        "loaded_rows": 160,
-        "appended_rows": 40,
-        "selected_index": 45,
-        "same_screen": true,
-        "focus_preserved": true,
-        "history_depth": 1,
-        "next_page": true
-      },
-      {
-        "previous_rows": 160,
-        "loaded_rows": 200,
-        "appended_rows": 40,
-        "selected_index": 85,
-        "same_screen": true,
-        "focus_preserved": true,
-        "history_depth": 1,
-        "next_page": true
-      }
-    ],
-    "app_run_id": "b5fd52e8-31d2-409c-8901-f631abdb0702",
-    "complete_report_transfer": {
-      "actual_content_uri_read": true,
-      "received_file_saved": true,
-      "filename": "diagnostic-report.jsonl",
-      "bytes": 15710807,
-      "declared_bytes_match": true,
-      "valid_json_lines": 29415,
-      "release": "0.6.13-top-focus-private",
-      "read_permission_granted": true,
-      "sha256": "273e1a0b3cc70fadcf874fe842aad8d9898e0427140c04301f785a3749702f0c"
-    },
-    "complete_report_file": {
-      "file": "complete-report-top-anchored-rail.jsonl",
-      "bytes": 15710807,
-      "sha256": "273e1a0b3cc70fadcf874fe842aad8d9898e0427140c04301f785a3749702f0c"
-    },
-    "outcome": "success"
+    "outcome": "not_retested",
+    "prior_release": "0.6.9-no-loading-text-private",
+    "prior_verified": false
   },
   "landing_destinations_check": {
     "outcome": "not_retested",
@@ -240,9 +47,9 @@
   "whole_genre_art_verified": false,
   "blended_genre_art_verified": false,
   "genre_menu_filter_verified": false,
-  "top_anchored_rail_verified": true,
+  "top_anchored_rail_verified": false,
   "public_menu_and_category_ui_verified": false,
-  "provider_playback_verified": false,
+  "provider_playback_verified": true,
   "lint": {
     "debug": {
       "errors": 0,
@@ -255,231 +62,121 @@
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "6e1fe8a1-8242-4710-b0b9-3c728e853bd9",
-    "time_utc": "2026-12-02T02:55:37.249164+00:00",
-    "release": "0.6.13-top-focus-private",
-    "apk_sha256": "ac2c3e294fd35529a9da74c49d03a0c7e2cb2079b2ec4f509c95e4c3a1e25a84",
-    "scope_kind": "top_anchored_rail",
-    "scope": "Real short collection end, first/second/third card positions, 85 moves across provider pages, rapid input, reverse, details/Back and actual focused-card top bounds. No new stream test.",
+    "operation_id": "dadde791-791d-4815-80ff-a8f36f03653b",
+    "time_utc": "2026-12-02T03:32:01.059232+00:00",
+    "release": "0.6.14-background-trailer-private",
+    "apk_sha256": "9ecd9a733fa53153a000ebe390d6ea03db108352fcd1aa84efeae033600b501f",
+    "scope_kind": "background_trailer",
+    "scope": "Actual authorized TV emulator: automatic Luca trailer, native first-frame/playing artwork transition and underlay/focus, licensed feature movie playback and Back, Home/return, natural trailer end, actual Animation title with no returned trailer, and restored top rail bounds. No protected capture, new pairing, forced server-failure test or independent series-trailer test.",
     "checks": {
-      "details_back_preserves_title_and_top_position": true,
-      "app_process_survives": true,
-      "all_sampled_cards_focused_at_top": true,
-      "native_anchor_bounds_confirm_top": true,
-      "finite_last_item_at_top": true,
-      "all_first_moves_and_rapid_input_retained": true,
-      "actual_provider_page_append": true,
-      "prefetch_ahead_of_viewport": true,
-      "page_append_preserves_screen_focus": true,
-      "no_observed_buffer_edge": true,
-      "no_anchor_or_uncaught_failure": true
+      "exact_signed_apk_installed_preserving_account": true,
+      "actual_authenticated_account_restored": true,
+      "real_returned_trailer_action_and_media_plan": true,
+      "native_background_widevine_license_and_frames": true,
+      "first_frame_and_playing_before_circle_hidden": true,
+      "art_retained_while_trailer_prepares": true,
+      "native_fullscreen_underlay_below_description_controls": true,
+      "preview_never_takes_focus_or_shows_controller": true,
+      "real_trailer_video_advances": true,
+      "preview_released_before_full_movie_starts": true,
+      "full_movie_widevine_frame_and_three_advancing_heartbeats": true,
+      "back_from_movie_restarts_description_trailer": true,
+      "background_stops_and_return_restarts_preview": true,
+      "natural_trailer_end_restores_artwork": true,
+      "no_returned_trailer_keeps_art_and_usable_play": true,
+      "leaving_description_releases_preview": true,
+      "restored_rail_anchors_stay_at_top": true,
+      "same_actual_run_and_complete_report_transfer": true,
+      "no_observed_player_preview_or_logging_failures": true,
+      "leaving_before_first_frame_releases_preview": true
     },
-    "samples": [
-      {
-        "stage": "short-first",
-        "expected_index": 0,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Featured"
-      },
-      {
-        "stage": "short-last",
-        "expected_index": null,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 1,
-        "filled_posters": 1,
-        "focused_public_title": "Forky Asks a Question"
-      },
-      {
-        "stage": "titles-0",
-        "expected_index": 0,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Dasher"
-      },
-      {
-        "stage": "titles-1",
-        "expected_index": 1,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Mickey's Home Alone"
-      },
-      {
-        "stage": "titles-2",
-        "expected_index": 2,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Mummies"
-      },
-      {
-        "stage": "titles-20",
-        "expected_index": 20,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Frosty the Snowman"
-      },
-      {
-        "stage": "titles-45",
-        "expected_index": 45,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Finnick"
-      },
-      {
-        "stage": "titles-65",
-        "expected_index": 65,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "The Lion King Sing-Along"
-      },
-      {
-        "stage": "titles-85",
-        "expected_index": 85,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "200% Wolf"
-      },
-      {
-        "stage": "rapid-97",
-        "expected_index": 97,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Inside Out 2"
-      },
-      {
-        "stage": "reverse-77",
-        "expected_index": 77,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Pil's Adventures"
-      },
-      {
-        "stage": "back-restored-77",
-        "expected_index": 77,
-        "rail_top": 130,
-        "focused_top": 130,
-        "visible_cards": 3,
-        "filled_posters": 3,
-        "focused_public_title": "Pil's Adventures"
-      }
-    ],
-    "logging_failure": false,
-    "playback_verified": false,
+    "run_id": "71a3cdcd-05a9-4619-afb1-e83f1813bce0",
     "account_login_verified": true,
     "authenticated_catalog_verified": true,
-    "collection_navigation_verified": true,
-    "anchor_events": 105,
-    "highest_anchored_index": 97,
-    "page_appends": [
-      {
-        "previous_rows": 40,
-        "loaded_rows": 80,
-        "appended_rows": 40,
-        "selected_index": 0,
-        "same_screen": true,
-        "focus_preserved": true,
-        "history_depth": 1,
-        "next_page": true
-      },
-      {
-        "previous_rows": 80,
-        "loaded_rows": 120,
-        "appended_rows": 40,
-        "selected_index": 0,
-        "same_screen": true,
-        "focus_preserved": true,
-        "history_depth": 1,
-        "next_page": true
-      },
-      {
-        "previous_rows": 120,
-        "loaded_rows": 160,
-        "appended_rows": 40,
-        "selected_index": 45,
-        "same_screen": true,
-        "focus_preserved": true,
-        "history_depth": 1,
-        "next_page": true
-      },
-      {
-        "previous_rows": 160,
-        "loaded_rows": 200,
-        "appended_rows": 40,
-        "selected_index": 85,
-        "same_screen": true,
-        "focus_preserved": true,
-        "history_depth": 1,
-        "next_page": true
+    "title_details_verified": true,
+    "playback_verified": true,
+    "background_trailer_player_count": 7,
+    "background_advancing_heartbeats": 22,
+    "feature_advancing_heartbeats": 3,
+    "restored_top_anchor_count": 14,
+    "report": {
+      "file": "complete-report-background-trailer-final.jsonl",
+      "bytes": 9005644,
+      "sha256": "5b5f5d92ae87cae1a70a93d43d306aa61c9a612426eeeb9839fbd0f8d99dd305",
+      "transfer": {
+        "actual_content_uri_read": true,
+        "received_file_saved": true,
+        "filename": "diagnostic-report.jsonl",
+        "bytes": 9005644,
+        "declared_bytes_match": true,
+        "valid_json_lines": 16118,
+        "release": "0.6.14-background-trailer-private",
+        "read_permission_granted": true,
+        "sha256": "5b5f5d92ae87cae1a70a93d43d306aa61c9a612426eeeb9839fbd0f8d99dd305"
       }
-    ],
-    "app_run_id": "b5fd52e8-31d2-409c-8901-f631abdb0702",
-    "complete_report_transfer": {
-      "actual_content_uri_read": true,
-      "received_file_saved": true,
-      "filename": "diagnostic-report.jsonl",
-      "bytes": 15710807,
-      "declared_bytes_match": true,
-      "valid_json_lines": 29415,
-      "release": "0.6.13-top-focus-private",
-      "read_permission_granted": true,
-      "sha256": "273e1a0b3cc70fadcf874fe842aad8d9898e0427140c04301f785a3749702f0c"
     },
-    "complete_report_file": {
-      "file": "complete-report-top-anchored-rail.jsonl",
-      "bytes": 15710807,
-      "sha256": "273e1a0b3cc70fadcf874fe842aad8d9898e0427140c04301f785a3749702f0c"
+    "native_background_controls": {
+      "stage": "live_background_controls",
+      "surface_present": true,
+      "play_focused": true,
+      "public_failure": false
+    },
+    "native_no_trailer_controls": {
+      "stage": "actual_title_without_returned_trailer",
+      "selected_index": 2,
+      "trailer_button": false,
+      "video_surface": false,
+      "play_enabled": true
+    },
+    "native_natural_end_controls": {
+      "stage": "after_complete_trailer",
+      "surface_present": false,
+      "play_enabled": true
     },
     "outcome": "success",
-    "top_rail_source_verification": {
-      "only_rail_focus_scroll_restore_and_diagnostics_changed": true,
-      "card_art_frame_style_click_targets_and_prefetch_method_unchanged": true,
-      "main_activity_genre_filter_artwork_and_player_byte_identical": true,
-      "all_six_arc_sections_and_complete_lock_unchanged": true,
-      "real_initial_final_rapid_reverse_pagination_and_back_bounds_verified": true
+    "logging_failure": false,
+    "background_license_accepted_player_count": 6,
+    "background_players_cancelled_before_first_frame": 1,
+    "assertion_definition_notes": [
+      "Six Luca previews each have CDM-accepted license and rendered-frame evidence. An additional provider trailer rendered while sampling Animation titles; no separate license claim is made for that preview.",
+      "Eight players were attached; seven reached first frame/playing. One was correctly released on navigation before its first frame. Every attachment retained its artwork.",
+      "Raw event counts need not be equal across licensed, rendered and cancelled previews. Checks correlate operation IDs and prepare-parent IDs."
+    ],
+    "verified_utc": "2026-12-02T03:32:55.539413+00:00",
+    "background_trailer_source_verification": {
+      "only_description_underlay_player_presentation_lifecycle_and_diagnostics_changed": true,
+      "existing_details_layout_and_all_arc_sections_unchanged": true,
+      "whole_arc_lock_assets_and_content_rail_byte_identical": true,
+      "provider_auth_catalog_actions_transport_drm_and_dependencies_byte_identical": true,
+      "real_trailer_and_feature_movie_licensed_frames_and_advancement_verified": true,
+      "source_scope_comparison_release": "0.6.13"
     },
     "runtime_source_changes": [
-      "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
+      "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
+      "app/src/main/java/com/scotty/disneyhulutv/PlaybackController.java",
+      "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Real short collection end, first/second/third card positions, 85 moves across provider pages, rapid input, reverse, details/Back and actual focused-card top bounds. No new stream test.",
+  "verification_scope": "Actual authorized TV emulator: automatic Luca trailer, native first-frame/playing artwork transition and underlay/focus, licensed feature movie playback and Back, Home/return, natural trailer end, actual Animation title with no returned trailer, and restored top rail bounds. No protected capture, new pairing, forced server-failure test or independent series-trailer test.",
   "ui_only_update": true,
+  "background_trailer_verified": true,
   "hulu_studios_update": false,
   "prior_real_playback_verification": {
     "release": "0.6.9-no-loading-text-private",
     "apk_sha256": "ddaed6384d1bad693c3a052cda4ed4fcdfc7340f4aeb61a499afc5da395c5abf",
     "playback_verified": true,
     "player_session_and_rail_source_unchanged": false,
-    "rail_top_focus_behavior_changed": true,
+    "rail_top_focus_behavior_changed": false,
     "rail_poster_presentation_only_changed": false,
     "player_status_presentation_only_changed": false,
+    "player_description_background_presentation_changed": true,
     "existing_auth_and_playback_transport_methods_unchanged": true,
     "catalog_addition": null,
     "provider_catalog_source_unchanged": true
   },
   "publication": "Development upload authorized for main and testing; no release promotion.",
   "account_login_verified": true,
-  "playback_verified": false,
+  "playback_verified": true,
   "evidence_scope": "Recorded actual signed APK run; not a new test performed during upload."
 }

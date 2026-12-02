@@ -7,8 +7,8 @@ android {
         applicationId 'com.scotty.disneyhulutv'
         minSdk 26
         targetSdk 37
-        versionCode 21
-        versionName '0.6.13-top-focus-private'
+        versionCode 22
+        versionName '0.6.14-background-trailer-private'
     }
     buildFeatures { buildConfig true }
     signingConfigs {

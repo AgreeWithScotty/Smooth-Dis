@@ -6,20 +6,27 @@ import java.util.*;
 /** Provider actions and metadata mapped to a plain, read-only TV browser. */
 final class CatalogBrowser {
     static final int LIMIT=40;
-    record Ref(String kind,String id,int offset){
-        Ref{if(!Set.of("page","set","season","deeplink","genre").contains(kind)||id==null||!id.matches("[A-Za-z0-9_-]{1,200}")||offset<0||offset>1000000)throw new IllegalArgumentException("Invalid catalog reference");}
+    record FeedCursor(String title,UiData.Info info,List<Ref> remaining,Set<String> visited,Page sections){
+        FeedCursor{remaining=List.copyOf(remaining);visited=Set.copyOf(visited);}
+    }
+    record Ref(String kind,String id,int offset,FeedCursor feed){
+        Ref(String kind,String id,int offset){this(kind,id,offset,null);}
+        Ref{if(!Set.of("page","set","season","deeplink","genre","feed").contains(kind)||id==null||!id.matches("[A-Za-z0-9_-]{1,200}")||offset<0||offset>1000000||kind.equals("feed")!=(feed!=null))throw new IllegalArgumentException("Invalid catalog reference");}
+        @Override public String toString(){return "[catalog reference: "+kind+", offset="+offset+"]";}
     }
     record PlayRef(String resourceId,String deeplinkId,boolean linear){}
     record Row(String label,String description,Ref target,PlayRef play,UiData.Info info){Row(String label,String description,Ref target){this(label,description,target,null,UiData.Info.EMPTY);}Row(String label,String description,Ref target,PlayRef play){this(label,description,target,play,UiData.Info.EMPTY);}}
-    record Page(String title,String description,List<Row> rows,Ref next,String pagination,JSONObject structure,PlayRef play,Map<String,List<Row>> genres,UiData.Info info,PlayRef trailer,WatchlistAction save){
+    record Page(String title,String description,List<Row> rows,Ref next,String pagination,JSONObject structure,PlayRef play,Map<String,List<Row>> genres,UiData.Info info,PlayRef trailer,WatchlistAction save,Page sections){
+        Page(String title,String description,List<Row> rows,Ref next,String pagination,JSONObject structure,PlayRef play,Map<String,List<Row>> genres,UiData.Info info,PlayRef trailer,WatchlistAction save){this(title,description,rows,next,pagination,structure,play,genres,info,trailer,save,null);}
         Page(String title,String description,List<Row> rows,Ref next,String pagination,JSONObject structure,PlayRef play,Map<String,List<Row>> genres){this(title,description,rows,next,pagination,structure,play,genres,UiData.Info.EMPTY,null,null);}
         Page(String title,String description,List<Row> rows,Ref next,String pagination,JSONObject structure,PlayRef play,Map<String,List<Row>> genres,UiData.Info info,PlayRef trailer){this(title,description,rows,next,pagination,structure,play,genres,info,trailer,null);}
-        Page withKind(String kind){return new Page(title,description,rows,next,pagination,structure,play,genres,info.withKind(kind),trailer,save);}
+        Page withKind(String kind){return new Page(title,description,rows,next,pagination,structure,play,genres,info.withKind(kind),trailer,save,sections);}
+        Page withSections(Page value){return new Page(title,description,rows,next,pagination,structure,play,genres,info,trailer,save,value);}
         Page append(Page following){
             List<Row> joined=new ArrayList<>(rows);Set<String> seen=new HashSet<>();for(Row row:rows)seen.add(rowKey(row));
             for(Row row:following.rows())if(row.target()==null&&row.play()==null||seen.add(rowKey(row)))joined.add(row);
             JSONObject facts=Diagnostics.obj("display_rows",joined.size(),"appended_rows",joined.size()-rows.size(),"next_page_available",following.next()!=null,"continuous_append",true,"raw_catalog_and_private_values_omitted",true);
-            return new Page(title,description,List.copyOf(joined),following.next(),following.pagination(),facts,play,genres,info,trailer,save);
+            return new Page(title,description,List.copyOf(joined),following.next(),following.pagination(),facts,play,genres,info,trailer,save,sections);
         }
     }
     record Genres(Page menu,Map<String,Page> pages){}
@@ -32,6 +39,12 @@ final class CatalogBrowser {
     static JSONArray navigationStructure(JSONObject node){JSONArray result=new JSONArray();navigationStructure(node,result,"root",0);return result;}
     private static void navigationStructure(JSONObject node,JSONArray result,String path,int depth){if(depth>5||result.length()>=70)return;Set<String> allowed=Set.of("data","globalNav","navigation","items","children","links","sections","hubs","primary","secondary","navItems","title","label","text","name","displayText","visuals","actions","action","id","deeplinkId","pageId","type","style","icon","href","target","menu","menus","destinations","primaryNavigation","secondaryNavigation");List<String> keys=new ArrayList<>();node.keys().forEachRemaining(keys::add);Collections.sort(keys);List<String> safe=new ArrayList<>();for(String key:keys)safe.add(allowed.contains(key)?key:"[other_field]");result.put(Diagnostics.obj("path",path,"keys",new JSONArray(safe)));for(String key:keys){Object value=node.opt(key);String safeKey=allowed.contains(key)?key:"[other_field]";if(value instanceof JSONObject child)navigationStructure(child,result,path+"/"+safeKey,depth+1);else if(value instanceof JSONArray children&&children.optJSONObject(0)!=null)navigationStructure(children.optJSONObject(0),result,path+"/"+safeKey+"/[]",depth+1);}}
     private static String rowKey(Row row){return row.target()!=null?row.target().kind()+":"+row.target().id():row.play()!=null?String.valueOf(row.play().resourceId())+":"+row.play().deeplinkId():row.label();}
+    static String referenceFingerprint(Ref ref){return ref==null?"":UUID.nameUUIDFromBytes((ref.kind()+":"+ref.id()+":"+ref.offset()).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();}
+    static String titleFingerprint(Row row){return UUID.nameUUIDFromBytes(rowKey(row).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();}
+    static boolean titleRow(Row row){return !row.info().kind().equals("collection")&&(row.play()!=null||row.target()!=null&&!row.info().metadata().isEmpty());}
+    static List<Row> collections(Page page){return page.rows().stream().filter(r->r.info().kind().equals("collection")&&r.target()!=null&&!r.label().equalsIgnoreCase("hero")).collect(java.util.stream.Collectors.toList());}
+    static Ref feed(String title,UiData.Info info,List<Ref> sources,Page sections){return new Ref("feed","feed_"+UUID.randomUUID(),0,new FeedCursor(title,info,List.copyOf(sources),Set.of(),sections));}
+    static JSONArray rowStructure(List<Row> rows){JSONArray result=new JSONArray();for(Row row:rows)result.put(Diagnostics.obj("label",row.label(),"kind",row.info().kind(),"target_kind",row.target()==null?null:row.target().kind(),"target_fingerprint",referenceFingerprint(row.target()),"title_fingerprint",titleFingerprint(row),"play_action",row.play()!=null,"metadata_present",!row.info().metadata().isEmpty()));return result;}
     private final List<Row> rows=new ArrayList<>();
     private int collections,seasons,unavailable,truncated;
     private boolean studioItems;
@@ -70,6 +83,7 @@ final class CatalogBrowser {
             "request_offset",ref.offset(),"request_limit",paged?LIMIT:20,"raw_catalog_and_private_values_omitted",true);
         Map<String,List<Row>> genres=new TreeMap<>();indexGenres(root,genres,0);
         facts.put("genre_count",genres.size());
+        facts.put("rows",rowStructure(parser.rows));
         String kind=series?"series":info.kind().equals("continue_watching")?"continue_watching":ref.kind().equals("season")?"season":playAction(root)!=null?"movie":"collection";
         return new Page(title,description,List.copyOf(parser.rows),next,pagination,facts,playAction(root),immutableGenres(genres),info.withKind(kind),trailerAction(root),saveAction(root));
     }

@@ -1,6 +1,20 @@
 # Combined Disney+ / Hulu Android TV app
 
 - This is a separate native Android TV project. Do not modify SMooth Prime or Kodi.
+- Remote Back restores actual parent screens and selection/scroll positions. At
+  the landing page it stays in the app; never finish the activity from Back there.
+  Keep the native Back callback enabled. A series and its first returned season
+  load as one navigation step; do not add a blank intermediate series screen.
+- Studio/network and genre content comes from the selected provider collection
+  actions and their paginated sets, with deduplication and preloading. Internal
+  hero/container entries are not movie cards. Local feed cursors hold only actual
+  returned references and never become provider URLs. Keep hub previews bounded;
+  increasing inline item limits can exceed the provider-response size boundary.
+  Genre categories retain matching movie and series actions. Scoped collections
+  stay within their studio/network and keep Back history. Record source membership.
+- A missing landscape image uses that same title's poster/thumbnail immediately.
+  Never retain another title's image while metadata changes. Keep studio/logo
+  fitting, geometry and the complete arc lock unchanged.
 - Description pages automatically play only the selected title's returned trailer
   behind the UI. Retain circular art until both first frame and active playback;
   never let previews take focus. Preserve readable text/controls above the video.

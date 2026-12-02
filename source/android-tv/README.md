@@ -1,555 +1,293 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
-
-
 One Android TV app for both services, using Disney+ as the initial shared
-
-provider. Current version **0.6.14-background-trailer-private** opens to the new profile landing
-
+provider. Current version **0.6.16-catalog-navigation-private** opens to the new profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
-
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
-
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
-
 Click the profile picture to choose another profile in a popup; there is no
-
 intermediate account screen. Back navigation uses the remote. Controls have no
-
 frames, outlines or focus boxes. The supplied Smooth Disney+ logo is used in the app,
-
 sign-in screens and launcher branding.
-
 Collections use one frameless left rail with continuous preloaded scrolling.
-
 The nearly full-height 500-pixel hero circle opens details directly and displays a transparent provider
-
 title logo (text fallback) plus rating/year/runtime inside its bottom edge.
-
 Title details, Continue Watching, season tabs and episodes retain their styling. The existing native
-
 Media3/Widevine player uses the same coral/ivory palette. The user previously
-
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
 
+Version 0.6.16 restores actual parent screens and selected items with remote Back.
+At the main screen Back stays within the app. Studio/network hubs are expanded
+into actual title lists using their returned collections and paginated sources.
+Genres combine matching movie/series category actions; studio/network collections
+retain their scope. Series and their first season load before the new screen is
+shown. Missing landscape artwork uses the same title's poster/thumbnail. Native
+layout, the content rail, all six protected arc sections and the entire lock are
+preserved. No guessed titles, media URLs or alternate provider source is used.
 
-
-Version 0.6.14 automatically plays the title's returned trailer behind its
-description. Circular artwork remains until a decoded frame and active playback
-are both confirmed, then disappears. A shaded video underlay keeps the description
-and controls readable and never takes remote focus. Sound starts with the first
-playing frame. Titles without a trailer keep their artwork. End/failure restores
-it; navigation, full movie playback and app backgrounding release the preview.
-Stale media plans cannot attach to another page. Provider authentication, catalog,
-selected sources, HTTPS transport, Widevine configuration, the content rail,
-genre exclusions, existing UI geometry and all locked arc sections are preserved.
+Version 0.6.14 automatically plays available returned trailers behind descriptions.
+Artwork stays until the first playing video frame, then disappears. Controls keep
+focus. Without a returned trailer, such as The Martian in the observed account,
+the artwork remains. Navigation and full playback release the background trailer.
 
 Version 0.6.13 keeps the selected content card at the top of the left-hand rail.
-
 Up/Down move the list to that position, with the next prepared cards visible
-
 below. The final item and restored selections also align at the top. Native
-
 focus records wait for the correct bound card; rapid key input retains the
-
 requested logical index. Provider pagination, poster preloading, card artwork,
-
 source actions, genre exclusions, the arc and playback behavior are preserved.
 
-
-
 Version 0.6.12 removes Audio Description, Sports, Stories Matter, Genres,
-
 Music Videos and Shorts from the genre menu. The remaining provider entries
-
 keep their order, artwork and browse actions. The actual account menu now has
-
 17 entries instead of 23. The shared presentation filter also applies to the
-
 signed-out placeholder. The arc, full-width artwork, card fitting, scrolling,
-
 player and sign-in behavior are unchanged. Diagnostics record the complete
-
 input, removed and visible genre labels, counts and explicit filter completion.
 
-
-
 Version 0.6.11 extends sharp genre artwork to both sides of the existing circle.
-
 There is no side fade; only the top and bottom blend into a soft fill made from
-
 the same image. Lettering stays readable and the rectangular card boundary is
-
 removed. Left-hand poster cards keep the 0.6.10 fitting. The arc, selectors,
-
 studio logos, scrolling and loading-text policy are unchanged. Actual native
-
 screenshots and image-edge measurements record the checked result.
 
-
-
 Version 0.6.10 fits complete provider genre artwork inside the existing circle,
-
 keeping image lettering and edges visible. Left-hand cards contain the whole
-
 poster at its original aspect ratio and use the available image width for wide
-
 artwork. There are no new frames. The arc, selectors, studio marks, profile art,
-
 title orbs, scrolling and loading-text behavior are unchanged. Native diagnostics
-
 record complete circle-image bounds and the card's actual Android image matrix.
 
-
-
 Version 0.6.9 removes transient loading text from saved sign-in, sign-in code
-
 requests, studio/genre/title browsing and playback preparation. The player's
-
 connecting/buffering/ready banner stays hidden. Failure, cancellation, code-entry
-
 instructions and playback-end messages remain available. Complete diagnostics
-
 record actual operation and player status visibility. The arc, logos, artwork,
-
 scrolling, provider requests and media transport are unchanged.
 
-
-
 Version 0.6.8 also centers the visible small studio logo within its existing
-
 arc slot. ABC now aligns with the original red underline at the original size.
-
 The faint guide, underline pixels, all slot positions and rotations, large
-
 artwork and scrolling are unchanged. Native pixels and visible-bounds diagnostics
-
 verify the corrected alignment. No new streaming result is claimed.
 
-
-
 Version 0.6.7 centers the visible studio artwork inside the large circle, fixing
-
 ABC's asymmetric transparent padding. Its pixel size is retained; no logo is
-
 cropped. Circle bounds, every selector, the faint arc and Hulu scrolling are
-
 unchanged. Diagnostics record source alpha bounds and rendered visible bounds.
 
-
-
 Version 0.6.6 starts Hulu studios with five filled slots and focus at the far
-
 left. Focus advances to the center, stays centered while the bounded window
-
 scrolls, then moves right after the last studio reaches the far-right slot.
-
 Reverse navigation is symmetric, with finite ends and no wrapping. The short
-
 coral underline follows the selected logo. Window views are reused when possible,
-
 stale/reentrant focus work is rejected and cached studio art is presented in the
-
 same UI pass. The faint arc line is unchanged on every studio and genre screen.
-
 Build, package and upload checks enforce its original fingerprint and geometry.
-
 Actual provider UI, scrolling, rapid remote input, Back and arc rendering checks
-
 record the observed scope; earlier licensed playback is identified separately.
-
 The exact APK, complete report and observed scope are in
-
 `evidence/package-validation.json`. No physical-TV or audible host-audio test
-
 is claimed from the compatibility emulator.
 
-
-
 The app installs separately from SMooth Prime with application ID
-
 `com.scotty.disneyhulutv`. Its local signing identity is independent of Prime.
-
 The user authorized uploading the current build to `AgreeWithScotty/Smooth-Dis`
-
 on `main` and the existing `testing` branch. This supersedes the earlier
-
 prototype gate. The user reported the 0.1.1 login test succeeded; its method and
-
 session-restoration outcome were not separately specified. No release/stable
-
 branch or public distribution promotion is authorized.
-
-
 
 ## Sign-in
 
-
-
-Install `../../packages/android-tv/0.6.14/Disney-Hulu-Login-Private-0.6.14.apk` over the earlier build. The app
-
+Install `../../packages/android-tv/0.6.16/Disney-Hulu-Login-Private-0.6.16.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
-
-
 
 ## Watch and browse genres
 
-
-
 1. Open the main menu and choose **Sign in**, or select a brand/category.
-
 2. Complete Disney sign-in. The main screen uses your verified active profile.
-
    Click its profile picture to choose another profile in a popup. Saved sessions are reverified.
-
 3. Choose Disney+ on the profile landing screen, then use Left/Right on the curved
-
    brand/category selectors and Enter to browse. Hulu opens its studio/network selector.
-
    Use Up/Down on the left content rail.
-
    Click the large title circle to open its description and playback actions.
-
 4. Open a title and choose **Play**, or open a series, season and episode.
-
 5. Use the remote for pause, seek, audio/subtitles and Back. Leaving stops playback.
 
-
-
 The signed-in menus retain Disney's returned collection/title actions, including
-
 additional available brands. The public genre layout before sign-in uses the
-
 concept's navigation labels; selecting one requires sign-in and actual provider
-
 availability. Returned categories can vary by profile, region and subscription.
-
 No fictional titles, fixed progress values or invented stream URLs populate the UI.
 
-
-
 Content cards appear only in the left rail on collection and Continue Watching
-
 screens. Up/Down scrolls continuously. The next provider page is requested up to
-
 80 titles ahead; posters warm up to 64 titles ahead and nearby hero art warms
-
 on a separate download queue, keeping large images out of poster downloads.
-
 New pages append without screen replacement or focus reset. There
-
 are no More/Previous buttons or background loading messages. Slow-network buffer
-
 edges retain the filled viewport until prepared cards arrive. Collections end
-
 when the provider declares no more pages; titles are not invented or repeated.
 
-
-
 Artwork loads without account headers and uses a bounded 64 MiB memory cache
-
 and a private 128 MiB compressed disk cache. Title
-
 art, descriptions, metadata and service attribution remain optional provider
-
 fields. Long descriptions scroll automatically in their own reading area. Continue Watching shows returned progress/remaining time. Missing title
-
 art uses a restrained placeholder; the generic menu scenes use concept photography.
 
-
-
 Play resolves the exact selected provider action, requests its media payload and
-
 uses its first returned source unchanged. Android's Widevine CDM handles the
-
 configured Disney license endpoint through Media3 1.11.1 (newest stable verified
-
 from Google's Maven metadata December 1). Account tokens are never sent to
-
 stream CDNs. Signed URLs/tokens remain in memory, internal raw-URL logging is
-
 disabled and the app records redacted media/license/CDM/decode diagnostics.
-
 DRM security level is measured, never overridden; supported quality remains a
-
 provider/device/plan decision. Provider SGAI stream data is preserved.
 
-
-
 **Retry this title** resolves a fresh session and the same title again. Failures
-
 show a player error and offer the complete diagnostic report. The report records
-
 license HTTP results, CDM key acceptance and first video frame independently;
-
 an accepted login or a successful build is not recorded as streaming success.
-
 No protected Disney playback result is claimed without a real account/device run.
-
-
 
 ## Profiles and home-data preview
 
-
-
 After sign-in or saved-session verification, the app loads the account's real
-
 profiles and opens the main screen. Clicking its profile picture opens a chooser
-
 for the other profiles. Select one and enter its four-digit PIN on the TV if required.
-
 The app submits the selection, encrypts the server's rotated session and makes
-
 a fresh account/profile query. It proceeds only if Disney confirms the selected
-
 profile. Profile names, identifiers and PINs never enter reports or artifacts.
-
 Profile administration and Disney's Junior Mode exit challenge are not
-
 implemented; an exit-protected Junior profile cannot be switched away from here.
 
-
-
 Select **Home**, then open a collection or title with the remote.
-
 Collections and seasons request up to 40 items at a time. Collection pages
-
 preload and append automatically only when Disney returns `pagination.hasMore=true`.
-
 Season episode lists retain their Next page control; missing pagination is recorded
-
 in the diagnostic structure. Title details show the descriptions, genres, year, maturity rating,
-
 runtime, network and format labels actually supplied. Format labels describe
-
 the title's catalog metadata, not negotiated playback capability.
 
-
-
 Series pages offer the returned seasons; seasons list episodes in provider
-
 order. An item without a supported details/browse action is labeled explicitly.
-
 No entity/stream URL or title replacement is guessed. Playback and license
-
 requests occur only on Play. Trailer appears only with its own provider action.
-
 Watchlist appears only with actual provider context; its explicit Add/Remove
-
 action requires a provider acknowledgement. Progress display reads provider state; this build does not write playhead markers.
-
 The current display is
-
 bounded to 100 rows per response; unusually large/unexpanded responses are
-
 reported explicitly. It does not claim to enumerate the complete catalog.
 
-
-
 **Back** restores the previous page, row focus and scroll position from memory,
-
 with up to 12 prior pages retained. Switching profiles clears that history.
-
 Every new content request refreshes/verifies the session and confirms the
-
 selected profile. No raw personalized catalog response is saved in reports.
 
-
-
 The diagnostic report records request stages/status/timings, profile/control
-
 structure and catalog field/collection counts. It excludes raw personalized
-
 responses, profile values, PINs and tokens. Cancel stops the active operation;
-
 it does not claim to undo a profile change already accepted by Disney.
 
-
-
 The user's successful 0.1.1 login test is recorded in
-
 `evidence/user-test-0.1.1-20261129.json`. Profiles and home titles were reported
-
 working in 0.2.0 (`evidence/user-test-0.2.0-20261129.json`); PIN and restoration
-
 were not separately confirmed. The user reported all requested browsing checks
-
 passed in 0.3.0 (`evidence/user-test-0.3.0-20261130.json`). Player/genre results
-
 are recorded independently from the UI and pairing checks. Automated checks verify only the behaviors
-
 stated in their receipts.
-
-
 
 ### Sign in using a phone or computer
 
-
-
 1. Select **Sign in using another device** on the TV.
-
 2. The app requests a real Disney TV code and verifies the encrypted pairing
-
    connection before displaying it. The displayed countdown uses Disney's
-
    actual expiry interval; the observed interval was ten minutes.
-
 3. On your phone or computer, open `https://www.disneyplus.com/begin`, enter the
-
    TV code, and complete Disney's own sign-in/approval steps.
-
 4. The TV waits for Disney's account event, exchanges it for its own session,
-
    refreshes it, and makes a fresh authenticated account check before showing
-
    success. A code or socket handshake alone never marks the account signed in.
 
-
-
 **Cancel / use email instead** clears the code display and stops the connection.
-
 **Get a new TV code** becomes available after an expiry or failure. The app does
-
 not silently switch login methods. Codes and pairing keys never enter reports.
-
-
 
 ### Sign in using an email code on the TV
 
-
-
 1. Open the app's email form.
-
 2. Enter the MyDisney email used for the Disney+ and Hulu subscriptions.
-
 3. Select **Send sign-in code**, then enter the code Disney emails you.
-
 4. Select **Verify sign-in code**. Success requires a fresh server response
-
    containing an authenticated account and active session.
 
-
-
 No password is requested. Email and code are kept only in memory and are not
-
 written to diagnostic reports, Android saved form state or session preferences.
-
 An accepted code request alone does not mark the account signed in. A fresh
-
 anonymous device token also does not mark the account signed in.
 
-
-
 Verified session tokens are encrypted with an app-specific Android Keystore
-
 AES/GCM key. Backups and device transfer of app data are disabled. Reopening the
-
 app refreshes and re-verifies the saved account. The refreshed tokens are saved
-
 before the account check so a network interruption after rotation does not lose
-
 the new refresh token. The UI remains unverified until that check succeeds.
-
 **Sign out on this TV** removes the local saved session; it does not claim to
-
 revoke sessions on other devices. **Cancel** clears the current form and pending
-
 attempt, without revoking a previously saved account.
 
-
-
 Resending has a one-minute local cooldown. Disney may impose additional limits.
-
 Additional account security steps are reported explicitly. This milestone does
-
 not automate them or substitute another login method.
-
-
 
 ## Failure report
 
-
-
 Select **Diagnostic report**, then **Save / share**. Android's original attachment
-
 sharing chooser receives a complete `diagnostic-report.jsonl` through a read-only
-
 content URI with a temporary read grant. The app retains its report if export
-
 fails; no storage permission or account information is required to view it.
 
-
-
 Reports include app/Android environment, operation and attempt IDs, stage,
-
 timings, status codes, redacted routes, rejected redirect destinations, JSON and
-
 GraphQL structure, recognized server error codes/categories/source positions,
-
 exception types/owned-code locations, cancellation and logging failures.
-
 They exclude passwords, email addresses, verification codes, account/profile
-
 identifiers, cookie values, access/refresh tokens and raw provider messages.
-
-
 
 ## Evidence and limits
 
-
-
 The current signed APK was checked on the authorized Android TV emulator.
-A real provider trailer starts automatically behind the title description.
-The circle remains until a video frame has rendered and the player is playing;
-description controls retain focus above the video. Navigation, backgrounding,
-return and full movie playback were checked with the real signed-in account.
-No returned trailer keeps the artwork. Exact scope, complete report receipts
-and the tested APK hash are in `evidence/validation.json`. The account, catalog,
-media transport, Widevine configuration, rail and arc are preserved.
+Back restores parent screens and selected items and stays on the main screen.
+Studio/network lists contain actual titles from their returned collections,
+with provider pagination and duplicate removal. Genre selections retain their
+real movie/series collection actions; scoped collections stay within the
+selected studio or network. The Simpsons opens directly to its season/episodes.
+Same-title poster artwork fills missing landscape images. Exact native checks,
+provider membership, report hashes and real movie playback evidence are in
+`evidence/validation.json`. All six arc sections remain unchanged.
 
 The public TV configuration and anonymous registration were observed on Disney's
-
 real services. Login mutation structure was researched from the maintainer's
-
 published Slyguy Disney+ 0.20.33 archive, verified from its repository directory.
-
 That add-on is a research reference, not an application dependency; its Python
-
 implementation is not bundled in the APK or source package. Our native Android
-
 implementation uses actual device attributes and an honest app user agent.
 
-
-
 For 0.1.1, a real signed upgrade also obtained a Disney activation code, received
-
 HTTP 201 from the pairing service, opened the WebSocket with HTTP 101, verified
-
 the server challenge/HMAC and authenticated acknowledgement, displayed the code
-
 and expiry, and canceled using the TV remote. The complete report transferred
-
 to a separate UID and excluded the actual code. This is connection-handshake
-
 evidence; final account authorization, token exchange, account verification and
-
 saved-session restoration still require a real account test.
 
-
-
 Provider endpoints come from Disney's fetched configuration and are checked
-
 against the observed HTTPS origin/routes. Requests do not follow redirects or
-
 forward authentication to a redirected destination. The public SDK client
-
 identifier/key in the implementation is a published client configuration value,
-
 not an account credential. Do not claim SDK 19.0.0 is the newest Disney app;
-
 it identifies the directly inspected TV configuration contract.
-
-
 
 ## Build
 
@@ -557,15 +295,8 @@ See [BUILDING.md](BUILDING.md) for portable build instructions and verified tool
 
 Public references:
 
-
-
 - [Disney: Hulu content available through Disney+](https://help.disneyplus.com/article/disneyplus-hulu-via-disney-plus)
-
 - [Slyguy maintainer's published Disney+ packages](https://github.com/matthuisman/slyguy.addons/tree/master/slyguy.disney.plus)
-
 - [Inspected Disney TV configuration](https://client-sdk-configs.bamgrid.com/bam-sdk/v7.0/disney-svod-3d9324fc/android/v19.0.0/google/tv/prod.json)
-
 - [Android Keystore](https://developer.android.com/privacy-and-security/keystore)
-
 - [Gradle Java compatibility](https://docs.gradle.org/current/userguide/compatibility.html)
-

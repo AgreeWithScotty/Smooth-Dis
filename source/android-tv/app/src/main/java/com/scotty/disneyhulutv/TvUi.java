@@ -202,7 +202,7 @@ final class TvUi {
             metadata.setGravity(Gravity.CENTER);metadata.setMaxLines(1);metadata.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,TypedValue.COMPLEX_UNIT_PX);FrameLayout.LayoutParams mp=new FrameLayout.LayoutParams(330,30);mp.leftMargin=85;mp.topMargin=414;addView(metadata,mp);
             setContentDescription("Open title details");setOnFocusChangeListener((v,has)->invalidate());
         }
-        void bind(CatalogBrowser.Row row){title.setText(row.label());String[] parts=row.info().metadata().split("  ·  ");metadata.setText(String.join("  ·  ",java.util.Arrays.copyOf(parts,Math.min(3,parts.length))));images.show(artwork,row.info().art().hero(),true);images.showLogo(logo,title,row.info().art().logo());setContentDescription("Open title details");log.event("title_orb_bound","catalog_ui","success",null,Diagnostics.obj("diameter",500,"title_and_metadata_inside",true,"provider_logo_supplied",!row.info().art().logo().isEmpty(),"details_on_circle_click",true,"arrow_button",false));}
+        void bind(CatalogBrowser.Row row){title.setText(row.label());String[] parts=row.info().metadata().split("  ·  ");metadata.setText(String.join("  ·  ",java.util.Arrays.copyOf(parts,Math.min(3,parts.length))));images.show(artwork,row.info().art().poster());images.show(artwork,titleHero(row.info().art()),true);images.showLogo(logo,title,row.info().art().logo());setContentDescription("Open title details");log.event("title_orb_bound","catalog_ui","success",null,Diagnostics.obj("diameter",500,"title_and_metadata_inside",true,"provider_logo_supplied",!row.info().art().logo().isEmpty(),"details_on_circle_click",true,"arrow_button",false,"same_title_artwork_fallback",true,"landscape_art_supplied",!row.info().art().hero().isEmpty(),"fallback_art_supplied",!row.info().art().poster().isEmpty()));}
         @Override protected void dispatchDraw(Canvas canvas){super.dispatchDraw(canvas);if(hasFocus()){Paint p=new Paint(3);p.setColor(CORAL);canvas.drawRoundRect(230,454,270,457,1,1,p);}}
 
     }
@@ -211,8 +211,9 @@ final class TvUi {
         s.rail=new ContentRail(context,this,s,page,selected,images,log,actions,(row,index)->orb.bind(row));s.put(s.rail,33,65,142,420);
         if(page.rows().isEmpty()){orb.title.setText(page.title());orb.metadata.setText("No titles available");orb.setEnabled(false);orb.setFocusable(false);}s.button("Genres",59,493,90,29,false,actions::genres);return s;
     }
+    private String titleHero(UiData.Art art){return !art.hero().isEmpty()?art.hero():!art.thumb().isEmpty()?art.thumb():art.poster();}
     Stage details(CatalogBrowser.Page page,Actions actions){
-        Stage s=new Stage();header(s,"Disney+",actions,false);image(s,18,70,420,420,true,page.info().art().hero(),false);
+        Stage s=new Stage();header(s,"Disney+",actions,false);image(s,18,70,420,420,true,titleHero(page.info().art()),false);
         TextView title=text(page.title(),53,true);title.setMaxLines(2);title.setAutoSizeTextTypeUniformWithConfiguration(26,53,1,TypedValue.COMPLEX_UNIT_PX);s.put(title,480,67,438,79);ImageView titleLogo=new ImageView(context);titleLogo.setScaleType(ImageView.ScaleType.FIT_START);s.put(titleLogo,480,67,438,79);images.showLogo(titleLogo,title,page.info().art().logo());
         ScrollView scroll=new ScrollView(context);LinearLayout body=new LinearLayout(context);body.setOrientation(LinearLayout.VERTICAL);scroll.addView(body);s.put(scroll,480,149,438,262);
         scroll.setFocusable(true);
@@ -242,7 +243,7 @@ final class TvUi {
     }
     Stage episodes(CatalogBrowser.Page page,CatalogBrowser.Page parent,String selectedSeasonId,Actions actions){
         Stage s=new Stage();header(s,"Disney+",actions,false);UiData.Info info=parent==null?page.info():UiData.prefer(page.info(),parent.info());
-        image(s,404,10,152,152,true,info.art().hero(),false);TextView title=text(parent==null?page.title():parent.title(),41,true);title.setGravity(Gravity.CENTER);title.setMaxLines(1);title.setAutoSizeTextTypeUniformWithConfiguration(24,41,1,TypedValue.COMPLEX_UNIT_PX);s.put(title,160,164,640,45);
+        image(s,404,10,152,152,true,titleHero(info.art()),false);TextView title=text(parent==null?page.title():parent.title(),41,true);title.setGravity(Gravity.CENTER);title.setMaxLines(1);title.setAutoSizeTextTypeUniformWithConfiguration(24,41,1,TypedValue.COMPLEX_UNIT_PX);s.put(title,160,164,640,45);
         TextView badge=text(info.badge(),14,true);badge.setTextColor(CORAL);badge.setGravity(Gravity.CENTER);s.put(badge,220,210,520,18);TextView credits=text(info.credits(),12,false);credits.setMaxLines(1);credits.setEllipsize(android.text.TextUtils.TruncateAt.END);credits.setGravity(Gravity.CENTER);credits.setTextColor(GRAY);s.put(credits,190,230,580,16);TextView metadata=text(info.metadata(),13,false);metadata.setTextColor(GRAY);metadata.setGravity(Gravity.CENTER);metadata.setMaxLines(2);metadata.setAutoSizeTextTypeUniformWithConfiguration(11,13,1,TypedValue.COMPLEX_UNIT_PX);s.put(metadata,160,248,640,22);
         LinearLayout tabs=new LinearLayout(context);tabs.setGravity(Gravity.CENTER);HorizontalScrollView tabScroll=new HorizontalScrollView(context);tabScroll.setFillViewport(true);tabScroll.addView(tabs);s.put(tabScroll,227,271,506,29);
         List<CatalogBrowser.Row> seasons=parent==null?page.rows():parent.rows();

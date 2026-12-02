@@ -309,7 +309,39 @@ final class DisneyAuth {
         log.event("profile_selection_verified","profile_select","success",op,Diagnostics.obj("fresh_server_check",true,"pin_submitted",selected.pinProtected(),"kids_mode",selected.kidsMode(),"private_profile_values_omitted",true));
         return confirmed;
     }
-    CatalogBrowser.Page browse(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op)throws Exception{return browse(selectedId,target,op,false);}
+    CatalogBrowser.Page browse(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op)throws Exception{return target.kind().equals("feed")?browseFeed(selectedId,target,op):browse(selectedId,target,op,false);}
+    CatalogBrowser.Page catalog(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op)throws Exception{
+        CatalogBrowser.Page root=browse(selectedId,target,op);
+        if(!root.info().kind().equals("collection"))return root;
+        List<CatalogBrowser.Row> collections=CatalogBrowser.collections(root);if(collections.isEmpty())return root;
+        List<CatalogBrowser.Ref> sources=collections.stream().map(CatalogBrowser.Row::target).distinct().collect(java.util.stream.Collectors.toList());
+        log.event("catalog_feed_discovered","catalog_feed","success",op,Diagnostics.obj("source_reference",CatalogBrowser.referenceFingerprint(target),"returned_collections",collections.size(),"provider_collection_actions",CatalogBrowser.rowStructure(collections),"source_scope","selected_provider_hub","guessed_references",false));
+        CatalogBrowser.Page first=browseFeed(selectedId,CatalogBrowser.feed(root.title(),root.info(),sources,root),op);
+        List<CatalogBrowser.Row> rows=new ArrayList<>();Set<String> seen=new HashSet<>();
+        for(CatalogBrowser.Row row:root.rows())if(CatalogBrowser.titleRow(row)&&seen.add(CatalogBrowser.titleFingerprint(row)))rows.add(row);
+        for(CatalogBrowser.Row row:first.rows())if(seen.add(CatalogBrowser.titleFingerprint(row)))rows.add(row);
+        return new CatalogBrowser.Page(root.title(),root.description(),List.copyOf(rows),first.next(),first.pagination(),first.structure(),null,Map.of(),root.info().withKind("catalog"),null,null,root);
+    }
+    private CatalogBrowser.Page browseFeed(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op)throws Exception{
+        CatalogBrowser.FeedCursor cursor=target.feed();if(cursor==null)throw new Failure("catalog_feed","missing_feed_cursor",0);
+        Deque<CatalogBrowser.Ref> pending=new ArrayDeque<>(cursor.remaining());Set<String> visited=new HashSet<>(cursor.visited()),seen=new HashSet<>();List<CatalogBrowser.Row> rows=new ArrayList<>();JSONArray sources=new JSONArray();int step=target.offset(),duplicates=0,structural=0;
+        while(!pending.isEmpty()&&rows.size()<CatalogBrowser.LIMIT){
+            op.check();CatalogBrowser.Ref source=pending.removeFirst();String fingerprint=CatalogBrowser.referenceFingerprint(source);if(!visited.add(fingerprint))continue;
+            if(visited.size()>2000||pending.size()>1000)throw new Failure("catalog_feed","provider_collection_graph_bound",0);
+            CatalogBrowser.Page page=browse(selectedId,source,op);step++;int before=rows.size();
+            for(CatalogBrowser.Row row:page.rows()){
+                if(CatalogBrowser.titleRow(row)){if(seen.add(CatalogBrowser.titleFingerprint(row)))rows.add(row);else duplicates++;}
+                else if(row.info().kind().equals("collection")&&row.target()!=null&&!row.label().equalsIgnoreCase("hero"))pending.addLast(row.target());else structural++;
+            }
+            if(page.next()!=null){if(page.next().equals(source))throw new Failure("catalog_feed","non_advancing_provider_page",0);pending.addLast(page.next());}
+            sources.put(fingerprint);
+            log.event("catalog_feed_source","catalog_feed","success",op,Diagnostics.obj("feed_id",target.id(),"source_fingerprint",fingerprint,"source_kind",source.kind(),"source_offset",source.offset(),"returned_rows",page.rows().size(),"appended_titles",rows.size()-before,"remaining_sources",pending.size(),"provider_next_page",page.next()!=null,"source_step",step));
+        }
+        CatalogBrowser.Ref next=pending.isEmpty()?null:new CatalogBrowser.Ref("feed",target.id(),step,new CatalogBrowser.FeedCursor(cursor.title(),cursor.info(),List.copyOf(pending),visited,cursor.sections()));
+        JSONObject facts=Diagnostics.obj("feed_id",target.id(),"source_steps",step-target.offset(),"source_fingerprints",sources,"returned_titles",rows.size(),"duplicates_in_batch",duplicates,"structural_rows_filtered",structural,"remaining_sources",pending.size(),"next_page_available",next!=null,"provider_membership",CatalogBrowser.rowStructure(rows),"source_scope","selected_provider_collections");
+        log.event("catalog_feed_page","catalog_feed","success",op,facts);
+        return new CatalogBrowser.Page(cursor.title(),"",List.copyOf(rows),next,next==null?"End of the returned collections.":"",facts,null,Map.of(),cursor.info().withKind("catalog"),null,null,cursor.sections());
+    }
     private CatalogBrowser.Page browse(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op,boolean studioItems)throws Exception{
         if(!Set.of("page","set","season","deeplink").contains(target.kind()))throw new Failure("catalog_browse","non_network_reference",0);
         Profiles current=profiles(op);
@@ -393,6 +425,7 @@ final class DisneyAuth {
         return result;
     }
     record Menus(CatalogBrowser.Page brands,CatalogBrowser.Page categories,Map<String,CatalogBrowser.Row> destinations,String avatar){}
+    private static String categoryKey(String label){String key=label.trim().replaceAll("\\s+"," ").toLowerCase(Locale.ROOT);return Set.of("action/adventure","action & adventure","action and adventure").contains(key)?"action/adventure":key;}
     Menus menus(String selectedId,Diagnostics.Operation op)throws Exception{
         // The current maintained provider client uses this published Brands set.
         // Each selectable brand keeps the actual returned browse action.
@@ -402,6 +435,14 @@ final class DisneyAuth {
         catch(Exception error){op.check();log.event("optional_collections_page_unavailable","catalog_menus","failure",op,Diagnostics.obj("exception",Diagnostics.exception(error),"remaining_menu_sources","returned_movies_collections"));}
         CatalogBrowser.Page movies=browse(selectedId,new CatalogBrowser.Ref("deeplink","movies",0),op);
         categorySources.add(movies);
+        CatalogBrowser.Page series=browse(selectedId,new CatalogBrowser.Ref("deeplink","series",0),op);categorySources.add(series);
+        // Genres is a provider collection of category actions, not itself a movie genre.
+        Set<String> discoveredGenreSets=new HashSet<>();
+        for(CatalogBrowser.Page source:List.copyOf(categorySources))for(CatalogBrowser.Row row:source.rows())if(row.target()!=null&&row.label().equalsIgnoreCase("Genres")&&discoveredGenreSets.add(CatalogBrowser.referenceFingerprint(row.target()))){
+            CatalogBrowser.Page choices=browse(selectedId,row.target(),op);int pages=1;
+            while(choices.next()!=null){if(pages++>=25)throw new Failure("catalog_menus","genre_choices_pagination_bound",0);CatalogBrowser.Ref next=choices.next();CatalogBrowser.Page following=browse(selectedId,next,op);if(next.equals(following.next()))throw new Failure("catalog_menus","genre_choices_non_advancing",0);choices=choices.append(following);}
+            categorySources.add(choices);
+        }
         List<CatalogBrowser.Row> brands=new ArrayList<>(),categories=new ArrayList<>();
         List<String> names=List.of("Disney","Pixar","Marvel","Star Wars","National Geographic","The Simpsons");
         for(String name:names)for(CatalogBrowser.Row row:brandSource.rows())if(row.label().equalsIgnoreCase(name)||name.equals("Disney")&&row.label().equalsIgnoreCase("Disney+")){brands.add(new CatalogBrowser.Row(name,row.description(),row.target(),row.play(),row.info()));break;}
@@ -409,7 +450,16 @@ final class DisneyAuth {
         for(String name:List.of("Featured","Seasonal","Stories Matter","Animation","Action/Adventure","Comedy")){
             for(CatalogBrowser.Page page:categorySources)for(CatalogBrowser.Row row:page.rows())if(row.target()!=null&&row.label().equalsIgnoreCase(name)&&categories.stream().noneMatch(r->r.label().equalsIgnoreCase(name))){categories.add(row);}
         }
-        for(CatalogBrowser.Page page:categorySources)for(CatalogBrowser.Row row:page.rows())if(row.target()!=null&&names.stream().noneMatch(name->row.label().equalsIgnoreCase(name))&&categories.stream().noneMatch(r->r.label().equalsIgnoreCase(row.label())))categories.add(row);
+        for(CatalogBrowser.Page page:categorySources)for(CatalogBrowser.Row row:page.rows())if(row.target()!=null&&names.stream().noneMatch(name->row.label().equalsIgnoreCase(name))&&categories.stream().noneMatch(r->categoryKey(r.label()).equals(categoryKey(row.label()))))categories.add(row);
+        List<CatalogBrowser.Row> combined=new ArrayList<>();JSONArray bindings=new JSONArray();
+        for(CatalogBrowser.Row category:categories){
+            List<CatalogBrowser.Ref> sources=new ArrayList<>();
+            for(CatalogBrowser.Page page:categorySources)for(CatalogBrowser.Row row:page.rows())if(row.target()!=null&&categoryKey(row.label()).equals(categoryKey(category.label()))&&!sources.contains(row.target()))sources.add(row.target());
+            CatalogBrowser.Ref action=sources.size()==1?sources.get(0):CatalogBrowser.feed(category.label(),category.info(),sources,null);
+            combined.add(new CatalogBrowser.Row(category.label(),category.description(),action,category.play(),category.info()));
+            JSONArray identities=new JSONArray();for(CatalogBrowser.Ref source:sources)identities.put(CatalogBrowser.referenceFingerprint(source));bindings.put(Diagnostics.obj("label",category.label(),"source_count",sources.size(),"source_fingerprints",identities));
+        }
+        categories=combined;log.event("genre_collection_bindings","catalog_menus","success",op,Diagnostics.obj("source_pages",categorySources.size(),"bindings",bindings,"movie_and_series_collections_preserved",true,"metadata_inferred_genres",false));
         if(brands.isEmpty())throw new Failure("catalog_menus","no_brand_collections_returned",0);
         if(categories.isEmpty())throw new Failure("catalog_menus","no_categories_returned",0);
         CatalogBrowser.Page brandPage=new CatalogBrowser.Page("Disney+","",List.copyOf(brands),null,"",Diagnostics.obj("brand_count",brands.size()),null,Map.of(),UiData.Info.EMPTY.withKind("brands"),null);

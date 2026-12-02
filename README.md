@@ -1,22 +1,22 @@
 # Smooth Disney+
 
-## Trailers behind title descriptions
+## Complete collection loading and remote Back
 
-Version **0.6.14-background-trailer-private** starts the selected title's trailer behind
-the description. The circle stays until a first video frame is playing, then
-disappears. The text and controls remain above the shaded video and keep focus.
-Titles without trailers keep their artwork. Leaving the screen or starting the
-movie stops the preview. The top-anchored content rail and locked arc are intact.
+Version **0.6.16-catalog-navigation-private** restores parent screens and selections with
+the remote Back button and stays on the main screen at the root. Studio/network
+and genre lists load actual titles from their provider collections with paging,
+instead of stopping at hub previews. Hulu/FOX/The Simpsons opens directly to
+seasons/episodes. Matching movie and series genre actions are preserved.
 
-- [Signed APK](packages/android-tv/0.6.14/Disney-Hulu-Login-Private-0.6.14.apk)
+- [Signed APK](packages/android-tv/0.6.16/Disney-Hulu-Login-Private-0.6.16.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Arc layout lock](source/android-tv/design/ARC_LAYOUT_LOCK.json)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-Real account checks verified licensed trailer and movie frames, advancing video,
-the artwork/focus transition, Back and background/return. Exact evidence and
-limits are linked above. Main/testing development upload only; no release promotion.
+Real Marvel/genre/Hulu navigation, title membership, scrolling, Back and licensed
+movie playback were checked on the authorized TV emulator. Same-title artwork
+fallback and the unchanged arc were checked. Main/testing development upload only.
 
 ## Branches
 

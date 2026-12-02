@@ -41,6 +41,11 @@
   mark inside its existing arc slot over the unchanged red underline. Keep its
   bitmap scale and every source pixel. The single studio-mark fitting lock update
   covers that drawing correction; the line, slot geometry and scrolling stay fixed.
+- Content-rail selection stays at the top. Up/Down scroll the content beneath
+  that fixed position; focus must not walk to the bottom first. Preserve three
+  visible prepared cards where available, provider pagination and preloading.
+  Pin the final real item and restored selections to the same top position.
+  Do not accept an anchor until its actual bound adapter index is correct.
 - Hide these exact genre-menu labels, ignoring case and repeated whitespace:
   Audio Description, Sports, Stories Matter, Genres, Music Videos and Shorts.
   Filter only category/genre menu rows, including signed-out placeholders and

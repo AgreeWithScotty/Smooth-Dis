@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-01T23:53:41.344398+00:00",
-  "release": "0.6.12-genre-menu-private",
-  "version_code": 20,
+  "verified_utc": "2026-12-02T02:59:30.758835+00:00",
+  "release": "0.6.13-top-focus-private",
+  "version_code": 21,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.6.12.apk",
-    "bytes": 5870778,
-    "sha256": "5f4bfde10ba76768c7bdbbf5deefa408e245d08773bc15ff5511d3653dae6c96",
+    "file": "Disney-Hulu-Login-Private-0.6.13.apk",
+    "bytes": 5871334,
+    "sha256": "ac2c3e294fd35529a9da74c49d03a0c7e2cb2079b2ec4f509c95e4c3a1e25a84",
     "signature_verified": true,
     "debuggable": false
   },
@@ -24,11 +24,204 @@
   "genres_implemented": true,
   "circular_ui_implemented": true,
   "profile_landing_implemented": true,
-  "continuous_left_rail_verified": false,
+  "continuous_left_rail_verified": true,
   "continuous_scrolling_check": {
-    "outcome": "not_retested",
-    "prior_release": "0.6.9-no-loading-text-private",
-    "prior_verified": false
+    "operation_id": "6e1fe8a1-8242-4710-b0b9-3c728e853bd9",
+    "time_utc": "2026-12-02T02:55:37.249164+00:00",
+    "release": "0.6.13-top-focus-private",
+    "apk_sha256": "ac2c3e294fd35529a9da74c49d03a0c7e2cb2079b2ec4f509c95e4c3a1e25a84",
+    "scope_kind": "top_anchored_rail",
+    "scope": "Real short collection end, first/second/third card positions, 85 moves across provider pages, rapid input, reverse, details/Back and actual focused-card top bounds. No new stream test.",
+    "checks": {
+      "details_back_preserves_title_and_top_position": true,
+      "app_process_survives": true,
+      "all_sampled_cards_focused_at_top": true,
+      "native_anchor_bounds_confirm_top": true,
+      "finite_last_item_at_top": true,
+      "all_first_moves_and_rapid_input_retained": true,
+      "actual_provider_page_append": true,
+      "prefetch_ahead_of_viewport": true,
+      "page_append_preserves_screen_focus": true,
+      "no_observed_buffer_edge": true,
+      "no_anchor_or_uncaught_failure": true
+    },
+    "samples": [
+      {
+        "stage": "short-first",
+        "expected_index": 0,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Featured"
+      },
+      {
+        "stage": "short-last",
+        "expected_index": null,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 1,
+        "filled_posters": 1,
+        "focused_public_title": "Forky Asks a Question"
+      },
+      {
+        "stage": "titles-0",
+        "expected_index": 0,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Dasher"
+      },
+      {
+        "stage": "titles-1",
+        "expected_index": 1,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Mickey's Home Alone"
+      },
+      {
+        "stage": "titles-2",
+        "expected_index": 2,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Mummies"
+      },
+      {
+        "stage": "titles-20",
+        "expected_index": 20,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Frosty the Snowman"
+      },
+      {
+        "stage": "titles-45",
+        "expected_index": 45,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Finnick"
+      },
+      {
+        "stage": "titles-65",
+        "expected_index": 65,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "The Lion King Sing-Along"
+      },
+      {
+        "stage": "titles-85",
+        "expected_index": 85,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "200% Wolf"
+      },
+      {
+        "stage": "rapid-97",
+        "expected_index": 97,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Inside Out 2"
+      },
+      {
+        "stage": "reverse-77",
+        "expected_index": 77,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Pil's Adventures"
+      },
+      {
+        "stage": "back-restored-77",
+        "expected_index": 77,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Pil's Adventures"
+      }
+    ],
+    "logging_failure": false,
+    "playback_verified": false,
+    "account_login_verified": true,
+    "authenticated_catalog_verified": true,
+    "collection_navigation_verified": true,
+    "anchor_events": 105,
+    "highest_anchored_index": 97,
+    "page_appends": [
+      {
+        "previous_rows": 40,
+        "loaded_rows": 80,
+        "appended_rows": 40,
+        "selected_index": 0,
+        "same_screen": true,
+        "focus_preserved": true,
+        "history_depth": 1,
+        "next_page": true
+      },
+      {
+        "previous_rows": 80,
+        "loaded_rows": 120,
+        "appended_rows": 40,
+        "selected_index": 0,
+        "same_screen": true,
+        "focus_preserved": true,
+        "history_depth": 1,
+        "next_page": true
+      },
+      {
+        "previous_rows": 120,
+        "loaded_rows": 160,
+        "appended_rows": 40,
+        "selected_index": 45,
+        "same_screen": true,
+        "focus_preserved": true,
+        "history_depth": 1,
+        "next_page": true
+      },
+      {
+        "previous_rows": 160,
+        "loaded_rows": 200,
+        "appended_rows": 40,
+        "selected_index": 85,
+        "same_screen": true,
+        "focus_preserved": true,
+        "history_depth": 1,
+        "next_page": true
+      }
+    ],
+    "app_run_id": "b5fd52e8-31d2-409c-8901-f631abdb0702",
+    "complete_report_transfer": {
+      "actual_content_uri_read": true,
+      "received_file_saved": true,
+      "filename": "diagnostic-report.jsonl",
+      "bytes": 15710807,
+      "declared_bytes_match": true,
+      "valid_json_lines": 29415,
+      "release": "0.6.13-top-focus-private",
+      "read_permission_granted": true,
+      "sha256": "273e1a0b3cc70fadcf874fe842aad8d9898e0427140c04301f785a3749702f0c"
+    },
+    "complete_report_file": {
+      "file": "complete-report-top-anchored-rail.jsonl",
+      "bytes": 15710807,
+      "sha256": "273e1a0b3cc70fadcf874fe842aad8d9898e0427140c04301f785a3749702f0c"
+    },
+    "outcome": "success"
   },
   "landing_destinations_check": {
     "outcome": "not_retested",
@@ -46,8 +239,9 @@
   "loading_text_removed_verified": false,
   "whole_genre_art_verified": false,
   "blended_genre_art_verified": false,
-  "genre_menu_filter_verified": true,
-  "public_menu_and_category_ui_verified": true,
+  "genre_menu_filter_verified": false,
+  "top_anchored_rail_verified": true,
+  "public_menu_and_category_ui_verified": false,
   "provider_playback_verified": false,
   "lint": {
     "debug": {
@@ -61,96 +255,223 @@
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "56114bea-8508-4773-ae05-d0b64421c824",
-    "time_utc": "2026-12-01T23:51:10.159400+00:00",
-    "release": "0.6.12-genre-menu-private",
-    "apk_sha256": "5f4bfde10ba76768c7bdbbf5deefa408e245d08773bc15ff5511d3653dae6c96",
-    "scope_kind": "genre_menu_filter",
-    "scope": "Real authenticated provider genre list, six requested exclusions, full forward order and finite end, reverse, retained catalog action and Back, exact visible arc pixels. Signed-out placeholder shares the source filter but was not separately exercised. No playback retest.",
+    "operation_id": "6e1fe8a1-8242-4710-b0b9-3c728e853bd9",
+    "time_utc": "2026-12-02T02:55:37.249164+00:00",
+    "release": "0.6.13-top-focus-private",
+    "apk_sha256": "ac2c3e294fd35529a9da74c49d03a0c7e2cb2079b2ec4f509c95e4c3a1e25a84",
+    "scope_kind": "top_anchored_rail",
+    "scope": "Real short collection end, first/second/third card positions, 85 moves across provider pages, rapid input, reverse, details/Back and actual focused-card top bounds. No new stream test.",
     "checks": {
-      "original_visible_arc_pixels_identical": true,
-      "finite_forward_and_reverse_navigation": true,
-      "retained_genre_opens_actual_catalog": true,
-      "back_restores_retained_genre": true,
-      "all_six_requested_labels_absent": true,
-      "remaining_provider_order_preserved": true,
-      "filtered_count_matches_all_visible_entries": true,
-      "no_new_loading_text": true,
-      "no_uncaught_exception": true
+      "details_back_preserves_title_and_top_position": true,
+      "app_process_survives": true,
+      "all_sampled_cards_focused_at_top": true,
+      "native_anchor_bounds_confirm_top": true,
+      "finite_last_item_at_top": true,
+      "all_first_moves_and_rapid_input_retained": true,
+      "actual_provider_page_append": true,
+      "prefetch_ahead_of_viewport": true,
+      "page_append_preserves_screen_focus": true,
+      "no_observed_buffer_edge": true,
+      "no_anchor_or_uncaught_failure": true
     },
+    "samples": [
+      {
+        "stage": "short-first",
+        "expected_index": 0,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Featured"
+      },
+      {
+        "stage": "short-last",
+        "expected_index": null,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 1,
+        "filled_posters": 1,
+        "focused_public_title": "Forky Asks a Question"
+      },
+      {
+        "stage": "titles-0",
+        "expected_index": 0,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Dasher"
+      },
+      {
+        "stage": "titles-1",
+        "expected_index": 1,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Mickey's Home Alone"
+      },
+      {
+        "stage": "titles-2",
+        "expected_index": 2,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Mummies"
+      },
+      {
+        "stage": "titles-20",
+        "expected_index": 20,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Frosty the Snowman"
+      },
+      {
+        "stage": "titles-45",
+        "expected_index": 45,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Finnick"
+      },
+      {
+        "stage": "titles-65",
+        "expected_index": 65,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "The Lion King Sing-Along"
+      },
+      {
+        "stage": "titles-85",
+        "expected_index": 85,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "200% Wolf"
+      },
+      {
+        "stage": "rapid-97",
+        "expected_index": 97,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Inside Out 2"
+      },
+      {
+        "stage": "reverse-77",
+        "expected_index": 77,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Pil's Adventures"
+      },
+      {
+        "stage": "back-restored-77",
+        "expected_index": 77,
+        "rail_top": 130,
+        "focused_top": 130,
+        "visible_cards": 3,
+        "filled_posters": 3,
+        "focused_public_title": "Pil's Adventures"
+      }
+    ],
     "logging_failure": false,
     "playback_verified": false,
-    "observed_genres": [
-      "Featured",
-      "Seasonal",
-      "Animation",
-      "Action/Adventure",
-      "Comedy",
-      "Crime",
-      "Documentary",
-      "Drama",
-      "Family",
-      "Horror",
-      "IMAX Enhanced",
-      "Kids",
-      "Music",
-      "Romance",
-      "Romantic Comedies",
-      "Science Fiction",
-      "Thrillers"
-    ],
     "account_login_verified": true,
     "authenticated_catalog_verified": true,
     "collection_navigation_verified": true,
-    "genre_ui_verified": true,
-    "original_count": 23,
-    "visible_count": 17,
-    "removed_labels": [
-      "Stories Matter",
-      "Genres",
-      "Audio Description",
-      "Music Videos",
-      "Shorts",
-      "Sports"
+    "anchor_events": 105,
+    "highest_anchored_index": 97,
+    "page_appends": [
+      {
+        "previous_rows": 40,
+        "loaded_rows": 80,
+        "appended_rows": 40,
+        "selected_index": 0,
+        "same_screen": true,
+        "focus_preserved": true,
+        "history_depth": 1,
+        "next_page": true
+      },
+      {
+        "previous_rows": 80,
+        "loaded_rows": 120,
+        "appended_rows": 40,
+        "selected_index": 0,
+        "same_screen": true,
+        "focus_preserved": true,
+        "history_depth": 1,
+        "next_page": true
+      },
+      {
+        "previous_rows": 120,
+        "loaded_rows": 160,
+        "appended_rows": 40,
+        "selected_index": 45,
+        "same_screen": true,
+        "focus_preserved": true,
+        "history_depth": 1,
+        "next_page": true
+      },
+      {
+        "previous_rows": 160,
+        "loaded_rows": 200,
+        "appended_rows": 40,
+        "selected_index": 85,
+        "same_screen": true,
+        "focus_preserved": true,
+        "history_depth": 1,
+        "next_page": true
+      }
     ],
-    "app_run_id": "c9a902a7-1c20-4d3d-96eb-8d9d15c045bd",
+    "app_run_id": "b5fd52e8-31d2-409c-8901-f631abdb0702",
     "complete_report_transfer": {
       "actual_content_uri_read": true,
       "received_file_saved": true,
       "filename": "diagnostic-report.jsonl",
-      "bytes": 14035886,
+      "bytes": 15710807,
       "declared_bytes_match": true,
-      "valid_json_lines": 25685,
-      "release": "0.6.12-genre-menu-private",
+      "valid_json_lines": 29415,
+      "release": "0.6.13-top-focus-private",
       "read_permission_granted": true,
-      "sha256": "01b12f02cad8cc402aa6369726cb4d25eea1d77ae0750c6fc0305d1843b34bb7"
+      "sha256": "273e1a0b3cc70fadcf874fe842aad8d9898e0427140c04301f785a3749702f0c"
     },
     "complete_report_file": {
-      "file": "complete-report-genre-menu-filter.jsonl",
-      "bytes": 14035886,
-      "sha256": "01b12f02cad8cc402aa6369726cb4d25eea1d77ae0750c6fc0305d1843b34bb7"
+      "file": "complete-report-top-anchored-rail.jsonl",
+      "bytes": 15710807,
+      "sha256": "273e1a0b3cc70fadcf874fe842aad8d9898e0427140c04301f785a3749702f0c"
     },
     "outcome": "success",
-    "genre_filter_source_verification": {
-      "only_menu_row_filter_and_diagnostics_changed": true,
-      "provider_order_row_objects_art_and_actions_preserved": true,
-      "all_six_arc_sections_artwork_and_lock_unchanged": true,
-      "non_genre_pages_and_player_source_unchanged": true,
-      "six_exclusions_verified_against_real_provider_menu": true
+    "top_rail_source_verification": {
+      "only_rail_focus_scroll_restore_and_diagnostics_changed": true,
+      "card_art_frame_style_click_targets_and_prefetch_method_unchanged": true,
+      "main_activity_genre_filter_artwork_and_player_byte_identical": true,
+      "all_six_arc_sections_and_complete_lock_unchanged": true,
+      "real_initial_final_rapid_reverse_pagination_and_back_bounds_verified": true
     },
     "runtime_source_changes": [
-      "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
+      "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Real authenticated provider genre list, six requested exclusions, full forward order and finite end, reverse, retained catalog action and Back, exact visible arc pixels. Signed-out placeholder shares the source filter but was not separately exercised. No playback retest.",
+  "verification_scope": "Real short collection end, first/second/third card positions, 85 moves across provider pages, rapid input, reverse, details/Back and actual focused-card top bounds. No new stream test.",
   "ui_only_update": true,
   "hulu_studios_update": false,
   "prior_real_playback_verification": {
     "release": "0.6.9-no-loading-text-private",
     "apk_sha256": "ddaed6384d1bad693c3a052cda4ed4fcdfc7340f4aeb61a499afc5da395c5abf",
     "playback_verified": true,
-    "player_session_and_rail_source_unchanged": true,
+    "player_session_and_rail_source_unchanged": false,
+    "rail_top_focus_behavior_changed": true,
     "rail_poster_presentation_only_changed": false,
     "player_status_presentation_only_changed": false,
     "existing_auth_and_playback_transport_methods_unchanged": true,

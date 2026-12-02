@@ -1,22 +1,22 @@
 # Smooth Disney+
 
-## Requested genre-menu removals
+## Content-card focus stays at the top
 
-Version **0.6.12-genre-menu-private** removes Audio Description, Sports, Stories
-Matter, Genres, Music Videos and Shorts from the genre menu. Remaining provider
-entries keep their order, artwork and browse actions. The arc, artwork rendering,
-scrolling, sign-in and player are unchanged.
+Version **0.6.13-top-focus-private** keeps the selected card at the top of the
+left rail. Up/Down scroll the content beneath that position. The final real item
+and restored selections also stay at the top. Card artwork, preloading, genre
+exclusions, the arc, sign-in and playback are preserved.
 
-- [Signed APK](packages/android-tv/0.6.12/Disney-Hulu-Login-Private-0.6.12.apk)
+- [Signed APK](packages/android-tv/0.6.13/Disney-Hulu-Login-Private-0.6.13.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Arc layout lock](source/android-tv/design/ARC_LAYOUT_LOCK.json)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-The actual account menu had 17 remaining entries, all checked forward/backward.
-Retained catalog navigation, Back and original arc pixels passed. Prior licensed
-playback is recorded separately; no stream was retested for this menu-only change.
-Main/testing development upload only; no release promotion.
+Real first moves, rapid/reverse scrolling, provider pagination, the last item and
+return from details passed. Actual screen bounds and 105 bound-card anchors
+confirm top alignment. Prior licensed playback is recorded separately; no stream
+was retested. Main/testing development upload only; no release promotion.
 
 ## Branches
 

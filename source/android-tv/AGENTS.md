@@ -3,8 +3,13 @@
 - This is a separate native Android TV project. Do not modify SMooth Prime or Kodi.
 - Remote Back restores actual parent screens and selection/scroll positions. At
   the landing page it stays in the app; never finish the activity from Back there.
-  Keep the native Back callback enabled. A series and its first returned season
-  load as one navigation step; do not add a blank intermediate series screen.
+  Keep the native Back callback enabled. Latest user correction: every TV show
+  opens a populated Season page, including shows with one available season.
+  Selecting a season opens its Episodes page; selecting an episode plays it.
+  Never automatically select the first season. Back restores the exact episode,
+  season and title selections at their respective parent screens. Continue
+  Watching keeps its explicit Resume action; opening show details uses this same
+  hierarchy. Read design/TV_NAVIGATION.md before changing discovery/navigation.
 - Studio/network and genre content comes from the selected provider collection
   actions and their paginated sets, with deduplication and preloading. Internal
   hero/container entries are not movie cards. Local feed cursors hold only actual

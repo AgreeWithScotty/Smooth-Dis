@@ -241,17 +241,34 @@ final class TvUi {
         s.rail=new ContentRail(context,this,s,page,selected,images,log,actions,(row,index)->{orb.bind(row);remaining.setText(row.info().remaining()>0?(row.info().remaining()/60)+" min left":"");action.setText(row.info().progress()>0?"Resume":"Play");});s.put(s.rail,33,65,142,420);
         if(page.rows().isEmpty()){orb.title.setText("Continue watching");orb.metadata.setText("No titles in progress");orb.setEnabled(false);orb.setFocusable(false);action.setVisibility(View.GONE);}s.button("Genres",59,493,90,29,false,actions::genres);return s;
     }
+    Stage seasons(CatalogBrowser.Page page,Actions actions){
+        Stage s=new Stage();header(s,"Disney+",actions,false);UiData.Info info=page.info();
+        image(s,40,67,420,420,true,titleHero(info.art()),false);
+        if(!info.art().logo().isEmpty()){ImageView logo=new ImageView(context);logo.setScaleType(ImageView.ScaleType.FIT_CENTER);images.show(logo,info.art().logo());s.put(logo,480,70,438,78);}
+        else{TextView title=text(page.title(),40,true);title.setMaxLines(2);title.setAutoSizeTextTypeUniformWithConfiguration(24,40,1,TypedValue.COMPLEX_UNIT_PX);s.put(title,480,70,438,78);}
+        TextView metadata=text(info.metadata(),14,false);metadata.setTextColor(GRAY);metadata.setMaxLines(2);s.put(metadata,480,157,438,37);
+        AutoDescription description=new AutoDescription();description.setFocusable(false);LinearLayout body=new LinearLayout(context);body.setOrientation(LinearLayout.VERTICAL);add(body,info.summary().isEmpty()?page.description():info.summary(),15,GRAY);description.addView(body);s.put(description,480,199,438,72);
+        TextView heading=text("Seasons",22,true);s.put(heading,480,283,290,29);if(page.save()!=null)s.button("Watchlist ☆",795,280,123,32,false,()->actions.save(page.save()));
+        ScrollView list=new ScrollView(context);list.setVerticalScrollBarEnabled(false);list.setSmoothScrollingEnabled(true);s.scroller=list;LinearLayout rows=new LinearLayout(context);rows.setOrientation(LinearLayout.VERTICAL);list.addView(rows);s.put(list,480,322,438,173);View first=null;int count=0;
+        for(int i=0;i<page.rows().size();i++){
+            CatalogBrowser.Row row=page.rows().get(i);if(row.target()==null||!row.target().kind().equals("season"))continue;final int index=i;count++;
+            FrameLayout entry=new FrameLayout(context);entry.setDefaultFocusHighlightEnabled(false);entry.setBackground(control(false));entry.setFocusable(true);entry.setClickable(true);entry.setContentDescription(row.label());rows.addView(entry,new LinearLayout.LayoutParams(-1,57));s.controls.add(entry);s.rowViews.put(index,entry);
+            TextView label=text(row.label(),23,true);FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-1,28);lp.leftMargin=8;lp.topMargin=2;entry.addView(label,lp);
+            TextView summary=text(row.description(),13,false);summary.setTextColor(GRAY);summary.setMaxLines(1);FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(-1,19);sp.leftMargin=8;sp.topMargin=32;entry.addView(summary,sp);
+            entry.setOnClickListener(v->actions.open(row,index));entry.setOnFocusChangeListener((v,focused)->{label.setTextColor(focused?CORAL:IVORY);if(focused){s.selected=index;log.event("season_choice_focused","ui_series","success",null,Diagnostics.obj("index",index,"season_reference",CatalogBrowser.referenceFingerprint(row.target()),"label",row.label()));}});if(first==null)first=entry;
+        }
+        if(first!=null){View target=first;target.post(target::requestFocusFromTouch);}else{TextView empty=text("No seasons are available for this profile.",17,false);empty.setTextColor(GRAY);rows.addView(empty);}
+        log.event("series_season_screen_ready","ui_series","success",null,Diagnostics.obj("season_count",count,"episode_rows_displayed",0,"automatic_season_selection",false,"frames",false,"remote_selection_required",true));return s;
+    }
     Stage episodes(CatalogBrowser.Page page,CatalogBrowser.Page parent,String selectedSeasonId,Actions actions){
         Stage s=new Stage();header(s,"Disney+",actions,false);UiData.Info info=parent==null?page.info():UiData.prefer(page.info(),parent.info());
         image(s,404,10,152,152,true,titleHero(info.art()),false);TextView title=text(parent==null?page.title():parent.title(),41,true);title.setGravity(Gravity.CENTER);title.setMaxLines(1);title.setAutoSizeTextTypeUniformWithConfiguration(24,41,1,TypedValue.COMPLEX_UNIT_PX);s.put(title,160,164,640,45);
         TextView badge=text(info.badge(),14,true);badge.setTextColor(CORAL);badge.setGravity(Gravity.CENTER);s.put(badge,220,210,520,18);TextView credits=text(info.credits(),12,false);credits.setMaxLines(1);credits.setEllipsize(android.text.TextUtils.TruncateAt.END);credits.setGravity(Gravity.CENTER);credits.setTextColor(GRAY);s.put(credits,190,230,580,16);TextView metadata=text(info.metadata(),13,false);metadata.setTextColor(GRAY);metadata.setGravity(Gravity.CENTER);metadata.setMaxLines(2);metadata.setAutoSizeTextTypeUniformWithConfiguration(11,13,1,TypedValue.COMPLEX_UNIT_PX);s.put(metadata,160,248,640,22);
-        LinearLayout tabs=new LinearLayout(context);tabs.setGravity(Gravity.CENTER);HorizontalScrollView tabScroll=new HorizontalScrollView(context);tabScroll.setFillViewport(true);tabScroll.addView(tabs);s.put(tabScroll,227,271,506,29);
-        List<CatalogBrowser.Row> seasons=parent==null?page.rows():parent.rows();
-        for(int i=0;i<seasons.size();i++){CatalogBrowser.Row row=seasons.get(i);if(row.target()==null||!row.target().kind().equals("season"))continue;final int index=i;TextView tab=text(row.label(),16,false);tab.setGravity(Gravity.CENTER);tab.setPadding(12,4,12,4);tab.setBackground(control(false));tab.setFocusable(true);tab.setClickable(true);tab.setOnClickListener(v->actions.open(row,index));boolean selected=row.target().id().equals(selectedSeasonId);tab.setSelected(selected);if(selected){tab.setTextColor(CORAL);tab.setPaintFlags(tab.getPaintFlags()|Paint.UNDERLINE_TEXT_FLAG);}tabs.addView(tab,new LinearLayout.LayoutParams(-2,29));s.controls.add(tab);if(parent==null)s.rowViews.put(index,tab);}
-        if(parent==null&&page.info().kind().equals("series")){if(tabs.getChildCount()>0)tabs.getChildAt(0).post(()->tabs.getChildAt(0).requestFocusFromTouch());return s;}
+        String seasonName="Episodes";if(parent!=null)for(CatalogBrowser.Row season:parent.rows())if(season.target()!=null&&season.target().kind().equals("season")&&season.target().id().equals(selectedSeasonId)){seasonName=season.label();break;}
+        TextView seasonHeading=text(seasonName,18,true);seasonHeading.setTextColor(CORAL);seasonHeading.setGravity(Gravity.CENTER);s.put(seasonHeading,227,273,506,27);
         ScrollView list=new ScrollView(context);s.scroller=list;LinearLayout rows=new LinearLayout(context);rows.setOrientation(LinearLayout.VERTICAL);list.addView(rows);s.put(list,192,306,584,210);View first=null;
         for(int i=0;i<page.rows().size();i++){
-            CatalogBrowser.Row row=page.rows().get(i);final int index=i;FrameLayout entry=new FrameLayout(context);entry.setBackground(control(false));entry.setFocusable(true);entry.setClickable(true);entry.setContentDescription(row.label());rows.addView(entry,new LinearLayout.LayoutParams(-1,70));s.controls.add(entry);
+            CatalogBrowser.Row row=page.rows().get(i);final int index=i;FrameLayout entry=new FrameLayout(context);entry.setDefaultFocusHighlightEnabled(false);entry.setBackground(control(false));entry.setFocusable(true);entry.setClickable(true);entry.setContentDescription(row.label());rows.addView(entry,new LinearLayout.LayoutParams(-1,70));s.controls.add(entry);
             ImageView still=new ImageView(context);still.setScaleType(ImageView.ScaleType.CENTER_CROP);FrameLayout.LayoutParams ip=new FrameLayout.LayoutParams(104,59);ip.leftMargin=5;ip.topMargin=8;entry.addView(still,ip);if(!row.info().art().thumb().isEmpty())images.show(still,row.info().art().thumb());
             TextView label=text((row.info().episode()>0?row.info().episode()+". ":"")+row.label(),19,true);label.setMaxLines(1);label.setAutoSizeTextTypeUniformWithConfiguration(13,19,1,TypedValue.COMPLEX_UNIT_PX);FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(390,26);lp.leftMargin=122;lp.topMargin=5;entry.addView(label,lp);
             TextView synopsis=text(row.description(),13,false);synopsis.setTextColor(GRAY);synopsis.setMaxLines(2);FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(390,32);sp.leftMargin=122;sp.topMargin=35;entry.addView(synopsis,sp);
@@ -259,6 +276,7 @@ final class TvUi {
             entry.setOnClickListener(v->{if(row.play()!=null)actions.play(row.play(),index);else actions.open(row,index);});entry.setOnFocusChangeListener((v,focused)->{if(focused)s.selected=index;});s.rowViews.put(index,entry);if(first==null)first=entry;
         }
         if(page.next()!=null){Button more=new Button(context);more.setText("Next page");style(more);more.setOnClickListener(v->actions.next());rows.addView(more);s.controls.add(more);}
-        if(first!=null){View target=first;target.post(target::requestFocusFromTouch);}return s;
+        if(first!=null){View target=first;target.post(target::requestFocusFromTouch);}else{TextView empty=text("No episodes are available for this season.",17,false);empty.setTextColor(GRAY);rows.addView(empty);}
+        log.event("season_episode_screen_ready","ui_series","success",null,Diagnostics.obj("season_reference",CatalogBrowser.referenceFingerprint(selectedSeasonId==null?null:new CatalogBrowser.Ref("season",selectedSeasonId,0)),"episode_count",page.rows().size(),"series_parent_available",parent!=null,"season_tabs_displayed",false,"frames",false));return s;
     }
 }

@@ -1,9 +1,13 @@
-# Catalog loading and remote Back — December 1, 2026
+# Show, season and episode navigation — December 1, 2026
 
-Version 0.6.16 keeps remote Back within the app. It restores the actual parent
+Version 0.6.17 keeps remote Back within the app. It restores the actual parent
 screen, studio selection, title selection and scroll position. Main-screen Back
-stays on the landing page. Native Back callbacks are explicitly enabled. Series
-and their first returned season load together without an empty intermediate page.
+stays on the landing page. Every TV show opens a populated Season page, including
+single-season shows. Selecting a season opens its Episodes page, then selecting
+an episode plays that episode. Back restores the selected episode, season and
+show. Explicit Continue Watching Resume retains its playback action; opening the
+show artwork uses the same canonical hierarchy. Selected-season pagination follows
+only the returned references for that season and retains all returned episodes.
 
 Studio/network hub cards are expanded into actual titles using only the selected
 provider hub's collection actions. Forty-item collection pages are queued with
@@ -17,10 +21,10 @@ A missing landscape image immediately uses that title's own poster/thumbnail,
 never another selected movie's image. Existing geometry, frames policy, title
 logos, all six protected arc sections and the complete arc lock are unchanged.
 
-Real Marvel, genre, Hulu/FOX/The Simpsons, direct details and Back checks are
-recorded against this exact signed APK, with native top-card positions and
-provider membership. Actual returned trailer and licensed feature playback verify
-the preserved player path. No protected video was captured. Authentication,
+Real Hulu and Disney show/season/episode checks and licensed episode playback are
+recorded against this exact signed APK, with native focus and Back restoration.
+General provider and Android TV research is in design/TV_NAVIGATION.md. Search is
+not implemented or claimed. No protected video was captured. Authentication,
 raw provider requests, title/season/play/trailer/save actions, media/CDM transport,
 ContentRail, ArtworkLoader and dependency pins are preserved. Exact assertions
 and limitations are in evidence/validation.json. Main/testing development only.

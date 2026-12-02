@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.6.16-catalog-navigation-private** opens to the new profile landing
+provider. Current version **0.6.17-season-navigation-private** opens to the new profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -12,9 +12,17 @@ sign-in screens and launcher branding.
 Collections use one frameless left rail with continuous preloaded scrolling.
 The nearly full-height 500-pixel hero circle opens details directly and displays a transparent provider
 title logo (text fallback) plus rating/year/runtime inside its bottom edge.
-Title details, Continue Watching, season tabs and episodes retain their styling. The existing native
+Title details, Continue Watching, season and episode pages use the same styling. The existing native
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
+
+Version 0.6.17 opens every TV show to its Season page. Select a returned season
+to open its Episodes page, then select an episode to play. A single available
+season still has its chooser. Back restores the selected episode, season and
+show in order. Continue Watching keeps its explicit Resume action; opening its
+show artwork uses the same season hierarchy. Selected-season pagination follows
+the provider's returned actions and retains all episodes. The behavior contract
+and primary research sources are in [design/TV_NAVIGATION.md](design/TV_NAVIGATION.md).
 
 Version 0.6.16 restores actual parent screens and selected items with remote Back.
 At the main screen Back stays within the app. Studio/network hubs are expanded
@@ -101,7 +109,7 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.6.16/Disney-Hulu-Login-Private-0.6.16.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.6.17/Disney-Hulu-Login-Private-0.6.17.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
 
 ## Watch and browse genres
@@ -262,7 +270,8 @@ Back restores parent screens and selected items and stays on the main screen.
 Studio/network lists contain actual titles from their returned collections,
 with provider pagination and duplicate removal. Genre selections retain their
 real movie/series collection actions; scoped collections stay within the
-selected studio or network. The Simpsons opens directly to its season/episodes.
+selected studio or network. Every show opens to seasons, then the selected
+season's episodes. Explicit Resume keeps its own playback action.
 Same-title poster artwork fills missing landscape images. Exact native checks,
 provider membership, report hashes and real movie playback evidence are in
 `evidence/validation.json`. All six arc sections remain unchanged.

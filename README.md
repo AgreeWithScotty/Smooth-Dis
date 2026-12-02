@@ -1,22 +1,23 @@
 # Smooth Disney+
 
-## Complete collection loading and remote Back
+## TV shows, seasons and episodes
 
-Version **0.6.16-catalog-navigation-private** restores parent screens and selections with
-the remote Back button and stays on the main screen at the root. Studio/network
-and genre lists load actual titles from their provider collections with paging,
-instead of stopping at hub previews. Hulu/FOX/The Simpsons opens directly to
-seasons/episodes. Matching movie and series genre actions are preserved.
+Version **0.6.17-season-navigation-private** opens TV shows to a Season page, the selected
+season to its Episodes page, and the selected episode to playback. Single-season
+shows also keep the chooser. Remote Back restores each selection and stays on
+the main screen at the root. Existing paginated studio/network/genre catalogs,
+movie details and explicit Continue Watching Resume actions are preserved.
 
-- [Signed APK](packages/android-tv/0.6.16/Disney-Hulu-Login-Private-0.6.16.apk)
+- [Signed APK](packages/android-tv/0.6.17/Disney-Hulu-Login-Private-0.6.17.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Arc layout lock](source/android-tv/design/ARC_LAYOUT_LOCK.json)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-Real Marvel/genre/Hulu navigation, title membership, scrolling, Back and licensed
-movie playback were checked on the authorized TV emulator. Same-title artwork
-fallback and the unchanged arc were checked. Main/testing development upload only.
+Real Hulu/Disney season and episode navigation, Back and licensed episode playback
+were checked on the authorized TV emulator. The arc lock is unchanged. See
+[navigation research and behavior](source/android-tv/design/TV_NAVIGATION.md).
+Main/testing development upload only.
 
 ## Branches
 

@@ -338,7 +338,6 @@ public final class MainActivity extends Activity {
         if(busy||currentProfiles==null)return;
         String profileId=currentProfiles.activeId();
         BrowserPosition previous=position(focus);
-        boolean continuing=browserPage!=null&&focus>=0&&focus<browserPage.rows().size()&&browserPage.rows().get(focus).info().kind().equals("continue_watching");
         if(target.kind().equals("genre")){
             CatalogBrowser.Page page=genrePages.get(target.id());
             if(page==null){status.setText("Reload Genres to browse this category.");return;}
@@ -346,18 +345,32 @@ public final class MainActivity extends Activity {
         }
         run("catalog_browse",op->{
             CatalogBrowser.Page page=auth.catalog(profileId,target,op);
-            if(page.info().kind().equals("series"))for(CatalogBrowser.Row row:page.rows())if(row.target()!=null&&row.target().kind().equals("season")){
-                CatalogBrowser.Page episodes=auth.browse(profileId,row.target(),op);
-                log.event("series_open_resolved","catalog_navigation","success",op,Diagnostics.obj("series_seasons",page.rows().stream().filter(r->r.target()!=null&&r.target().kind().equals("season")).count(),"episode_count",episodes.rows().size(),"first_returned_season",true,"intermediate_empty_screen",false));
-                return new CatalogOpen(episodes,page,row.target().id());
+            if(page.info().kind().equals("series")){
+                log.event("series_seasons_opened","catalog_navigation","success",op,Diagnostics.obj("season_count",page.rows().stream().filter(r->r.target()!=null&&r.target().kind().equals("season")).count(),"returned_seasons",CatalogBrowser.rowStructure(page.rows()),"automatic_season_selection",false,"source_screen",previous.page()==null?previous.screen():previous.page().info().kind()));
+                return new CatalogOpen(page,page,null);
             }
-            return new CatalogOpen(page,target.kind().equals("season")?previous.series():null,target.kind().equals("season")?target.id():null);
+            if(target.kind().equals("season")){
+                CatalogBrowser.Page series=previous.page()!=null&&previous.page().info().kind().equals("series")?previous.page():previous.series();
+                List<CatalogBrowser.Row> episodes=new ArrayList<>(page.rows());java.util.Set<String> seen=new java.util.HashSet<>();for(CatalogBrowser.Row row:episodes)seen.add(CatalogBrowser.titleFingerprint(row));
+                CatalogBrowser.Ref next=page.next();int pages=1;log.event("season_episode_page_loaded","catalog_navigation","success",op,Diagnostics.obj("season_reference",CatalogBrowser.referenceFingerprint(target),"offset",target.offset(),"returned_rows",page.rows().size(),"returned_episodes",CatalogBrowser.rowStructure(page.rows()),"has_next",next!=null));
+                while(next!=null){
+                    if(pages>=50||!next.kind().equals("season")||!next.id().equals(target.id())||next.offset()<=target.offset())throw new IllegalStateException("Season pagination did not stay within the selected season");
+                    CatalogBrowser.Ref requested=next;CatalogBrowser.Page more=auth.browse(profileId,requested,op);pages++;
+                    for(CatalogBrowser.Row row:more.rows())if(seen.add(CatalogBrowser.titleFingerprint(row)))episodes.add(row);
+                    next=more.next();if(next!=null&&next.offset()<=requested.offset())throw new IllegalStateException("Season pagination did not advance");
+                    log.event("season_episode_page_loaded","catalog_navigation","success",op,Diagnostics.obj("season_reference",CatalogBrowser.referenceFingerprint(target),"offset",requested.offset(),"returned_rows",more.rows().size(),"returned_episodes",CatalogBrowser.rowStructure(more.rows()),"has_next",next!=null));
+                }
+                page=new CatalogBrowser.Page(page.title(),page.description(),List.copyOf(episodes),null,page.pagination(),page.structure(),page.play(),page.genres(),page.info(),page.trailer(),page.save(),page.sections());
+                log.event("season_episodes_opened","catalog_navigation","success",op,Diagnostics.obj("season_reference",CatalogBrowser.referenceFingerprint(target),"episode_count",episodes.size(),"provider_pages",pages,"selected_by_user",true,"series_parent_available",series!=null));
+                return new CatalogOpen(page,series,target.id());
+            }
+            return new CatalogOpen(page,null,null);
         },opened->{
             CatalogBrowser.Page page=opened.page();seriesPage=opened.series();
             if(!(previous.page()!=null&&previous.page().info().kind().equals("season")&&target.kind().equals("season")))pushPosition(previous);
             if(previous.page()!=null&&previous.page().sections()!=null)page=page.withSections(previous.page().sections());
             selectedSeasonId=opened.seasonId();
-            showBrowser(continuing?page.withKind("continue_watching"):page,-1,0);
+            showBrowser(page,-1,0);
         });
     }
     private void showBrowser(CatalogBrowser.Page page,int restoreFocus,int restoreScroll){
@@ -366,7 +379,7 @@ public final class MainActivity extends Activity {
         String kind=page.info().kind();TvUi.Actions actions=sceneActions();TvUi.Stage stage;CatalogBrowser.PlayRef preview=page.trailer();
         if(kind.equals("hulu_studios"))stage=ui.studios(page,Math.max(0,restoreFocus),actions);
         else if(kind.equals("brands")||kind.equals("categories")||kind.equals("genres")){stage=ui.arc(page.title(),page.rows(),Math.max(0,restoreFocus),false,actions);stage.containCircleArt();}
-        else if(kind.equals("series"))stage=ui.episodes(page,null,selectedSeasonId,actions);
+        else if(kind.equals("series"))stage=ui.seasons(page,actions);
         else if(kind.equals("season")){
             CatalogBrowser.Page parent=seriesPage;
             if(parent==null)for(java.util.Iterator<BrowserPosition> it=browserHistory.descendingIterator();it.hasNext();){CatalogBrowser.Page candidate=it.next().page();if(candidate!=null&&candidate.info().kind().equals("series")){parent=candidate;break;}}

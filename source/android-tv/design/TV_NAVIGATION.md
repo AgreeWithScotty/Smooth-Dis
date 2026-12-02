@@ -1,0 +1,55 @@
+# TV browsing and navigation contract
+
+Reviewed December 1, 2026 against primary provider and Android TV documentation.
+The user's requested screen hierarchy and visual design take precedence over
+provider-specific layouts. This document records behavior; it is not proof that
+an unimplemented feature works.
+
+| Entry or action | Destination | Remote Back |
+| --- | --- | --- |
+| Studio/network or genre | Its returned, paginated title collections | The selected originating studio/category |
+| Movie artwork or title | Movie description with Play, returned trailer and Watchlist when available | Same title and list position |
+| TV show artwork or title, from any collection | Show description and all returned seasons; even a one-season show keeps this page | Same title and list position |
+| Season | Only that season's returned episodes, following actual pagination | Season chooser with the selected season focused |
+| Episode | Selected episode's authorized playback action | Same episode and scroll position |
+| Continue Watching Resume | The selected returned resume playback action | Same Continue Watching title |
+| Continue Watching artwork/details | Canonical movie description or show/season hierarchy | Same Continue Watching title |
+| Watchlist item | The same canonical movie or show route | Same saved title |
+
+All visible controls must be reachable with the remote D-pad, with a clear coral
+focus indicator and no frames. Season and episode lists scroll using Up/Down.
+Back retraces the actual hierarchy and restores selection. The user's existing
+main-screen Back rule keeps the app visible at its root; this intentionally
+differs from Android's general recommendation to exit from the root. No virtual
+Back button, loading text or new intermediate account screen is introduced.
+Preserve the immutable studio/genre arc and title art/trailer behavior.
+
+Provider order and availability govern seasons/episodes. Never manufacture
+missing seasons, sort by guessed chronology, or fetch an unreturned identifier.
+Explicit selection, not provider order, chooses the season to open. A returned
+empty list gets a useful availability message and diagnostics.
+
+Search and discovery are distinct: provider-backed search should return matching
+titles as a query changes; discovery exposes the provider's Movies, Series,
+studio/network and genre collections. A title reached through search must use
+the same canonical routing. This version does not add or claim a search API;
+the current app has no provider-backed search implementation.
+
+Primary sources:
+
+- [Disney+ navigation](https://help.disneyplus.com/article/disneyplus-navigate-app):
+  hubs, personalized discovery, title/actor search, Movies/Series and Watchlist.
+- [Hulu navigation](https://help.hulu.com/article/hulu-watching-hulu-on-site):
+  Home, TV/Movies/Hubs, title search and separate saved content.
+- [Hulu My Stuff](https://help.hulu.com/article/hulu-my-stuff): show details,
+  episode-level saved items, and distinct Hulu versus Disney+ saved histories.
+- [Netflix season selection](https://help.netflix.com/en/node/125348): explicit
+  season selection, including when provider ordering starts with a later season.
+- [Disney+ episode order](https://help.disneyplus.com/en-GB/article/disneyplus-en-pl-episode-order):
+  returned order may follow broadcast order rather than episode numbering.
+- [Android TV navigation](https://developer.android.com/training/tv/get-started/navigation):
+  predictable hierarchy, previous-destination Back, clear focus, no virtual Back
+  button, and actual D-pad testing of every control.
+
+These sources support the general behavior. The separate Season and Episodes
+pages, including the one-season case, are the user's explicit requirement.

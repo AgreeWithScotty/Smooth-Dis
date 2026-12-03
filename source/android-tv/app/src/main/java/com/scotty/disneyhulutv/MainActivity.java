@@ -424,7 +424,7 @@ public final class MainActivity extends Activity {
         run("playback_prepare",op->auth.playback(profileId,selected,PlaybackController.secureDevice(log,op),op),plan->{
             try{
                 playbackReturn=saved;
-                playbackController=new PlaybackController(this,plan,log,()->stopPlayback("user_back",true),this::showReport,()->{
+                playbackController=new PlaybackController(this,plan,log,()->stopPlayback("ended",true),this::showReport,()->{
                     stopPlayback("user_retry",true);startPlayback(selected,focus);
                 });
                 getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON|WindowManager.LayoutParams.FLAG_SECURE);setContentView(playbackController.view);
@@ -439,7 +439,7 @@ public final class MainActivity extends Activity {
         PlaybackController current=playbackController;playbackController=null;
         if(current!=null)current.release(reason);getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         BrowserPosition previous=playbackReturn;playbackReturn=null;
-        if(restore&&!destroyed&&previous!=null&&previous.page()!=null)restorePosition(previous);
+        if(restore&&!destroyed&&previous!=null&&previous.page()!=null){restorePosition(previous);log.event("playback_parent_restored","navigation","success",null,Diagnostics.obj("reason",reason,"page_kind",previous.page().info().kind(),"selected_index",previous.focus(),"scroll_position",previous.scroll(),"history_depth",browserHistory.size(),"player_active",playbackController!=null));}
     }
     private void startBackgroundTrailer(){
         if(destroyed||activityStopped||playbackController!=null||currentProfiles==null||trailerScene==null||trailerScene!=scene||trailerAction==null||backgroundTrailer!=null||trailerPreparation!=null)return;
@@ -482,13 +482,13 @@ public final class MainActivity extends Activity {
         status.setText("Operation canceled. Retry when ready.");
     }
     private void handleBack(){
-        Diagnostics.Operation operation=new Diagnostics.Operation("remote_back");String before=screenKind();int depth=browserHistory.size();
+        Diagnostics.Operation operation=new Diagnostics.Operation("remote_back");String before=playbackController==null?screenKind():"player";int depth=browserHistory.size();boolean dismissed=false;
         try{
-            if(playbackController!=null)stopPlayback("user_back",true);
+            if(playbackController!=null){dismissed=playbackController.dismissControls();if(!dismissed)stopPlayback("user_back",true);}
             else if(busy)cancelContentOperation();
             else if(mainVisible&&landingVisible){/* Stay on the main screen; Home leaves the app. */}
             else if(postLoginScreen)backFromBrowser();else returnMain();
-            operation.finish(log,"success",Diagnostics.obj("from_screen",before,"to_screen",screenKind(),"history_before",depth,"history_after",browserHistory.size(),"exit_requested",false,"is_finishing",isFinishing()));
+            operation.finish(log,"success",Diagnostics.obj("from_screen",before,"to_screen",playbackController==null?screenKind():"player","history_before",depth,"history_after",browserHistory.size(),"player_controls_dismissed",dismissed,"player_active",playbackController!=null,"exit_requested",false,"is_finishing",isFinishing()));
         }catch(Exception error){operation.finish(log,"failure",Diagnostics.exception(error));throw error;}
     }
     @Override public boolean dispatchKeyEvent(KeyEvent event){

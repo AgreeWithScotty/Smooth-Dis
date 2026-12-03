@@ -1,6 +1,12 @@
-# Show, season and episode navigation — December 1, 2026
+# Player controls, Back and completion — December 2, 2026
 
-Version 0.6.17 keeps remote Back within the app. It restores the actual parent
+Version 0.6.18 hides foreground controls after five seconds without input while
+playing. Back dismisses visible controls without leaving playing or paused media.
+Back with controls hidden restores the saved launching menu and selection. Real
+media completion returns there once, automatically, without an ended banner.
+Background trailer completion keeps its separate artwork-restoration behavior.
+
+Version 0.6.18 keeps remote Back within the app. It restores the actual parent
 screen, studio selection, title selection and scroll position. Main-screen Back
 stays on the landing page. Every TV show opens a populated Season page, including
 single-season shows. Selecting a season opens its Episodes page, then selecting
@@ -21,8 +27,9 @@ A missing landscape image immediately uses that title's own poster/thumbnail,
 never another selected movie's image. Existing geometry, frames policy, title
 logos, all six protected arc sections and the complete arc lock are unchanged.
 
-Real Hulu and Disney show/season/episode checks and licensed episode playback are
-recorded against this exact signed APK, with native focus and Back restoration.
+Real licensed playback, native control visibility, playing/paused Back dismissal
+and actual media-end return are recorded against this exact signed APK. The
+selected episode and its menu focus are restored. No fake end event is used.
 General provider and Android TV research is in design/TV_NAVIGATION.md. Search is
 not implemented or claimed. No protected video was captured. Authentication,
 raw provider requests, title/season/play/trailer/save actions, media/CDM transport,

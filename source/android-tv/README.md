@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.6.17-season-navigation-private** opens to the new profile landing
+provider. Current version **0.6.18-player-controls-private** opens to the new profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -15,6 +15,13 @@ title logo (text fallback) plus rating/year/runtime inside its bottom edge.
 Title details, Continue Watching, season and episode pages use the same styling. The existing native
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
+
+Version 0.6.18 hides foreground controls after five seconds without input during
+playback. Back dismisses visible controls while retaining the playing or paused
+stream; Back with controls hidden restores the launching menu and selection.
+Actual playback completion automatically restores that same menu once. Background
+trailer completion keeps its separate artwork-restoration behavior. Native
+visibility, timeout, remote-input and completion diagnostics record the real run.
 
 Version 0.6.17 opens every TV show to its Season page. Select a returned season
 to open its Episodes page, then select an episode to play. A single available
@@ -109,7 +116,7 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.6.17/Disney-Hulu-Login-Private-0.6.17.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.6.18/Disney-Hulu-Login-Private-0.6.18.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
 
 ## Watch and browse genres
@@ -273,7 +280,7 @@ real movie/series collection actions; scoped collections stay within the
 selected studio or network. Every show opens to seasons, then the selected
 season's episodes. Explicit Resume keeps its own playback action.
 Same-title poster artwork fills missing landscape images. Exact native checks,
-provider membership, report hashes and real movie playback evidence are in
+control visibility, Back dismissal, completion and real playback evidence are in
 `evidence/validation.json`. All six arc sections remain unchanged.
 
 The public TV configuration and anonymous registration were observed on Disney's

@@ -1,21 +1,21 @@
 # Smooth Disney+
 
-## TV shows, seasons and episodes
+## Player controls, Back and playback completion
 
-Version **0.6.17-season-navigation-private** opens TV shows to a Season page, the selected
-season to its Episodes page, and the selected episode to playback. Single-season
-shows also keep the chooser. Remote Back restores each selection and stays on
-the main screen at the root. Existing paginated studio/network/genre catalogs,
-movie details and explicit Continue Watching Resume actions are preserved.
+Version **0.6.18-player-controls-private** hides controls after five seconds of inactivity
+while playing. Back hides visible controls without leaving playing or paused
+media; with controls hidden it restores the launching menu and selection.
+Actual media completion returns there automatically once. Existing TV seasons,
+episodes, paginated catalogs, movie details and background trailers are preserved.
 
-- [Signed APK](packages/android-tv/0.6.17/Disney-Hulu-Login-Private-0.6.17.apk)
+- [Signed APK](packages/android-tv/0.6.18/Disney-Hulu-Login-Private-0.6.18.apk)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Arc layout lock](source/android-tv/design/ARC_LAYOUT_LOCK.json)
 - [Exact verification scope](source/android-tv/evidence/validation.json)
 
-Real Hulu/Disney season and episode navigation, Back and licensed episode playback
-were checked on the authorized TV emulator. The arc lock is unchanged. See
+Real licensed playback, native control visibility, playing/paused Back and actual
+media completion were checked on the authorized TV emulator. The arc is unchanged. See
 [navigation research and behavior](source/android-tv/design/TV_NAVIGATION.md).
 Main/testing development upload only.
 

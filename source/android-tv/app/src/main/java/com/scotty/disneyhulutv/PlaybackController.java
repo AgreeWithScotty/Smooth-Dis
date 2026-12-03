@@ -27,6 +27,8 @@ import org.json.*;
 final class PlaybackController {
     private final Diagnostics log;
     private final Diagnostics.Operation op;
+    private static final int CONTROLS_TIMEOUT_MS=5000;
+    private final Runnable ended;
     interface BackgroundListener {void playing(Diagnostics.Operation operation);void finished(String reason);}
     private final BackgroundListener background;
     private final ExoPlayer player;
@@ -36,7 +38,9 @@ final class PlaybackController {
     private final Button retry;
     private final OkHttpClient streams,licenses;
     final FrameLayout view;
-    private boolean rendered,released,backgroundStarted,backgroundFinished;
+    private boolean rendered,released,backgroundStarted,backgroundFinished,endReturnQueued;
+    private long lastInputAt=SystemClock.elapsedRealtime();
+    private String controlsReason="initial";
     private final android.os.Handler proofTimer=new android.os.Handler(android.os.Looper.getMainLooper());
     private long priorPosition;
     private static final class RequestTrace {final String id=UUID.randomUUID().toString();final AtomicInteger hop=new AtomicInteger();}
@@ -55,14 +59,14 @@ final class PlaybackController {
             return secure;
         }finally{drm.release();}
     }
-    PlaybackController(Context context,PlaybackPlan plan,Diagnostics log,Runnable back,Runnable report,Runnable retryAction){
-        this(context,plan,log,back,report,retryAction,null);
+    PlaybackController(Context context,PlaybackPlan plan,Diagnostics log,Runnable ended,Runnable report,Runnable retryAction){
+        this(context,plan,log,ended,report,retryAction,null);
     }
     PlaybackController(Context context,PlaybackPlan plan,Diagnostics log,BackgroundListener background){
         this(context,plan,log,null,null,null,background);
     }
-    private PlaybackController(Context context,PlaybackPlan plan,Diagnostics log,Runnable back,Runnable report,Runnable retryAction,BackgroundListener background){
-        this.log=log;this.background=background;op=new Diagnostics.Operation(background==null?"player":"background_trailer_player");
+    private PlaybackController(Context context,PlaybackPlan plan,Diagnostics log,Runnable ended,Runnable report,Runnable retryAction,BackgroundListener background){
+        this.log=log;this.background=background;this.ended=ended;op=new Diagnostics.Operation(background==null?"player":"background_trailer_player");
         // Media3's default logger may print signed URLs in exception messages.
         // All operational failures are captured below as redacted structured events.
         androidx.media3.common.util.Log.setLogLevel(androidx.media3.common.util.Log.LOG_LEVEL_OFF);
@@ -75,8 +79,12 @@ final class PlaybackController {
         player=new ExoPlayer.Builder(context).setMediaSourceFactory(sources).build();
         player.setAudioAttributes(AudioAttributes.DEFAULT,true);player.setHandleAudioBecomingNoisy(true);
         if(background!=null)player.setVolume(0);
-        view=new FrameLayout(context);view.setBackgroundColor(Color.BLACK);
+        view=new FrameLayout(context){@Override public boolean dispatchKeyEvent(KeyEvent event){boolean before=controlsVisible();boolean handled=super.dispatchKeyEvent(event);remoteInput(event,before,handled);return handled;}};view.setBackgroundColor(Color.BLACK);
         video=new PlayerView(context);TvUi.borderless(video);video.setPlayer(player);video.setShowSubtitleButton(true);video.setShowNextButton(false);video.setShowPreviousButton(false);
+        if(background==null){
+            video.setControllerAutoShow(false);video.setControllerAnimationEnabled(false);video.setControllerShowTimeoutMs(CONTROLS_TIMEOUT_MS);
+            video.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener)visibility->{if(!released)log.event("player_controls_visibility","player_controls","success",op,Diagnostics.obj("visible",visibility==View.VISIBLE,"fully_visible",video.isControllerFullyVisible(),"visibility",visibility,"timeout_ms",video.getControllerShowTimeoutMs(),"reason",controlsReason,"since_input_ms",SystemClock.elapsedRealtime()-lastInputAt,"is_playing",player.isPlaying(),"play_when_ready",player.getPlayWhenReady(),"state",player.getPlaybackState()));});
+        }
         if(video.findViewById(androidx.media3.ui.R.id.exo_progress) instanceof DefaultTimeBar bar){bar.setPlayedColor(TvUi.CORAL);bar.setScrubberColor(TvUi.CORAL);bar.setBufferedColor(TvUi.GRAY);}
         view.addView(video,new FrameLayout.LayoutParams(-1,-1));
         if(background!=null){video.setUseController(false);video.setControllerAutoShow(false);video.setFocusable(false);video.setClickable(false);view.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);view.setFocusable(false);view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);}
@@ -90,7 +98,10 @@ final class PlaybackController {
             @Override public void onPlaybackStateChanged(int state){
                 if(released)return;
                 if(state==Player.STATE_BUFFERING||state==Player.STATE_READY){status.setText("");banner.setVisibility(View.GONE);}
-                else if(state==Player.STATE_ENDED){if(background==null){banner.setVisibility(View.VISIBLE);status.setText("Playback ended");}op.finish(log,"success",Diagnostics.obj("ended",true,"video_frame_rendered",rendered));finishBackground("ended");}
+                else if(state==Player.STATE_ENDED){
+                    op.finish(log,"success",Diagnostics.obj("ended",true,"video_frame_rendered",rendered));
+                    if(background!=null)finishBackground("ended");else if(!endReturnQueued){endReturnQueued=true;log.event("playback_end_reached","player_completion","success",op,Diagnostics.obj("state",state,"position_ms",player.getCurrentPosition(),"duration_ms",player.getDuration(),"video_frame_rendered",rendered,"return_queued",true));view.post(()->{if(!released&&ended!=null){log.event("playback_end_return_requested","player_completion","success",op,Diagnostics.obj("callback_once",true));ended.run();}});}
+                }
                 log.event("player_state","player","progress",op,Diagnostics.obj("state",state,"loading_text_visible",status.length()>0,"status_banner_visible",banner.getVisibility()==View.VISIBLE));
             }
             @Override public void onRenderedFirstFrame(){
@@ -99,7 +110,8 @@ final class PlaybackController {
                 log.event("video_first_frame","player","success",op,Diagnostics.obj("width",format==null?0:format.width,"height",format==null?0:format.height,"mime_type",format==null?null:format.sampleMimeType));
                 revealBackground();
             }
-            @Override public void onIsPlayingChanged(boolean playing){if(!released){log.event("player_playing","player",playing?"success":"progress",op,Diagnostics.obj("is_playing",playing));revealBackground();}}
+            @Override public void onIsPlayingChanged(boolean playing){if(!released){log.event("player_playing","player",playing?"success":"progress",op,Diagnostics.obj("is_playing",playing));if(playing&&background==null)controlsTimeout("playing");revealBackground();}}
+            @Override public void onPlayWhenReadyChanged(boolean ready,int reason){if(!released&&background==null&&!endReturnQueued){controlsTimeout(ready?"resume":"pause");if(!ready&&player.getPlayerError()==null){controlsReason="pause";video.showController();}}}
             @Override public void onPlayerError(PlaybackException error){
                 if(released)return;
                 if(background==null){banner.setVisibility(View.VISIBLE);status.setText("Playback failed: "+error.getErrorCodeName()+". The diagnostic report has the details.");retry.setVisibility(View.VISIBLE);retry.requestFocus();}
@@ -117,7 +129,7 @@ final class PlaybackController {
         player.setMediaItem(new MediaItem.Builder().setUri(plan.manifest).setMimeType(mime).setDrmConfiguration(protection).build());
         if(background==null&&plan.position>0)player.seekTo(plan.position);
         player.prepare();player.play();if(background==null)video.requestFocus();
-        proofTimer.postDelayed(new Runnable(){@Override public void run(){if(released)return;long position=player.getCurrentPosition();androidx.media3.exoplayer.DecoderCounters counters=player.getVideoDecoderCounters();if(counters!=null)counters.ensureUpdated();log.event("playback_heartbeat","player",player.isPlaying()&&rendered&&position>priorPosition?"success":"progress",op,Diagnostics.obj("is_playing",player.isPlaying(),"position_advanced",position>priorPosition,"video_frame_rendered",rendered,"rendered_output_buffers",counters==null?0:counters.renderedOutputBufferCount));priorPosition=position;proofTimer.postDelayed(this,10000);}},10000);
+        proofTimer.postDelayed(new Runnable(){@Override public void run(){if(released)return;long position=player.getCurrentPosition();androidx.media3.exoplayer.DecoderCounters counters=player.getVideoDecoderCounters();if(counters!=null)counters.ensureUpdated();log.event("playback_heartbeat","player",player.isPlaying()&&rendered&&position>priorPosition?"success":"progress",op,Diagnostics.obj("is_playing",player.isPlaying(),"position_advanced",position>priorPosition,"video_frame_rendered",rendered,"rendered_output_buffers",counters==null?0:counters.renderedOutputBufferCount,"controller_visible",controlsVisible(),"controls_timeout_ms",video.getControllerShowTimeoutMs(),"position_ms",position,"duration_ms",player.getDuration(),"play_when_ready",player.getPlayWhenReady()));priorPosition=position;proofTimer.postDelayed(this,10000);}},10000);
     }
     private void revealBackground(){
         if(background==null||released||backgroundStarted||backgroundFinished||!rendered||!player.isPlaying())return;
@@ -130,7 +142,18 @@ final class PlaybackController {
         view.post(()->{if(!released)background.finished(reason);});
     }
     private Button button(Context context,String label,Runnable action){Button b=new Button(context);b.setText(label);TvUi.style(b);b.setSaveEnabled(false);b.setOnClickListener(v->action.run());return b;}
-    void focusControls(){if(!released){video.requestFocus();video.showController();}}
+    void focusControls(){if(!released&&background==null){lastInputAt=SystemClock.elapsedRealtime();controlsTimeout("initial_focus");video.requestFocus();video.showController();}}
+    private boolean controlsVisible(){return background==null&&video!=null&&video.isControllerFullyVisible();}
+    private void controlsTimeout(String reason){if(released||background!=null)return;controlsReason=reason;video.setControllerShowTimeoutMs(player.getPlayWhenReady()?CONTROLS_TIMEOUT_MS:0);}
+    private void remoteInput(KeyEvent event,boolean before,boolean handled){
+        int key=event.getKeyCode();if(released||background!=null||key==KeyEvent.KEYCODE_BACK||key==KeyEvent.KEYCODE_VOLUME_UP||key==KeyEvent.KEYCODE_VOLUME_DOWN||key==KeyEvent.KEYCODE_VOLUME_MUTE)return;
+        if(event.getAction()==KeyEvent.ACTION_DOWN){lastInputAt=SystemClock.elapsedRealtime();controlsTimeout("remote_input");log.event("player_remote_input","player_controls","success",op,Diagnostics.obj("attempt_id",UUID.randomUUID().toString(),"key_code",key,"repeat_count",event.getRepeatCount(),"input_handled",handled,"controls_before",before,"controls_after",controlsVisible(),"state",player.getPlaybackState(),"play_when_ready",player.getPlayWhenReady(),"position_ms",player.getCurrentPosition(),"duration_ms",player.getDuration(),"seek_forward_increment_ms",player.getSeekForwardIncrement()));}
+    }
+    boolean dismissControls(){
+        if(released||background!=null||!controlsVisible())return false;
+        controlsReason="remote_back";video.hideController();video.requestFocus();
+        log.event("player_back_dismissed_controls","player_controls","success",op,Diagnostics.obj("controls_visible_after",controlsVisible(),"playback_retained",true,"is_playing",player.isPlaying(),"play_when_ready",player.getPlayWhenReady(),"state",player.getPlaybackState(),"position_ms",player.getCurrentPosition()));return true;
+    }
     private OkHttpClient client(String stage,String license,boolean redirects){
         return new OkHttpClient.Builder().connectTimeout(15,TimeUnit.SECONDS).readTimeout(25,TimeUnit.SECONDS).followRedirects(redirects).followSslRedirects(false)
             .addInterceptor(chain->chain.proceed(chain.request().newBuilder().tag(RequestTrace.class,new RequestTrace()).build()))

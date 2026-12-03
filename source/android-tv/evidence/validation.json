@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-02T06:24:48.364614+00:00",
-  "release": "0.6.17-season-navigation-private",
-  "version_code": 25,
+  "verified_utc": "2026-12-03T05:30:22.386027+00:00",
+  "release": "0.6.18-player-controls-private",
+  "version_code": 26,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.6.17.apk",
-    "bytes": 5881986,
-    "sha256": "54e17317bb6fd4590f2a41cdc2d32a0681450095fa9f17c3d8915f5501439cc1",
+    "file": "Disney-Hulu-Login-Private-0.6.18.apk",
+    "bytes": 5884722,
+    "sha256": "0acefd256366e3221eda401a86f20a7533a14ee59560b8c6a4445f3fd7a5183b",
     "signature_verified": true,
     "debuggable": false
   },
@@ -27,12 +27,12 @@
   "continuous_left_rail_verified": true,
   "continuous_scrolling_check": {
     "outcome": "not_retested",
-    "prior_release": "0.6.16-catalog-navigation-private",
+    "prior_release": "0.6.17-season-navigation-private",
     "prior_verified": true
   },
   "landing_destinations_check": {
     "outcome": "not_retested",
-    "prior_release": "0.6.16-catalog-navigation-private",
+    "prior_release": "0.6.17-season-navigation-private",
     "prior_verified": true
   },
   "supplied_wordmark_implemented": true,
@@ -53,56 +53,48 @@
   "lint": {
     "debug": {
       "errors": 0,
-      "warnings": 32
+      "warnings": 31
     },
     "release": {
       "errors": 0,
-      "warnings": 32
+      "warnings": 31
     }
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "34c28053-0a76-41a9-bc9f-ccf774649f1f",
-    "time_utc": "2026-12-02T06:23:39.183759+00:00",
-    "release": "0.6.17-season-navigation-private",
-    "scope_kind": "season_navigation",
-    "apk_sha256": "54e17317bb6fd4590f2a41cdc2d32a0681450095fa9f17c3d8915f5501439cc1",
-    "run_id": "8db6c2a1-6eca-4df7-add2-c2b6b6475cfb",
-    "scope": "Actual authorized Android TV emulator with saved-account restore. Hulu FOX/The Simpsons single available season, Disney Marvel/Loki multiple seasons and explicit different-season selection; episode/season/show focus restoration, licensed selected episode playback, preserved background trailer, live arc and main-screen Back. No fresh pairing, provider search, complete regional catalog audit, secure-video screenshot proof or independent physical-TV run.",
+    "operation_id": "95c8b73f-0a91-463a-885e-630f8a2a01af",
+    "time_utc": "2026-12-03T05:29:15.291125+00:00",
+    "release": "0.6.18-player-controls-private",
+    "scope_kind": "player_controls",
+    "apk_sha256": "0acefd256366e3221eda401a86f20a7533a14ee59560b8c6a4445f3fd7a5183b",
+    "run_id": "fef51c7f-a38c-40e8-905b-a634282f256b",
+    "scope": "Actual authorized TV emulator, saved-account restore, real Hulu episode: native five-second controls hiding; Back while playing and paused retains media; hidden-controls Back restores selected episode; actual paused native timeline seek near end followed by decoded playback to real STATE_ENDED and once-only automatic menu return. Background trailer and immutable arc checked. No simulated terminal event, full-episode watch-through, fresh pairing, independent OEM-TV run or search implementation claimed.",
     "checks": {
-      "content_cards_remain_top_anchored": true,
-      "hulu-simpsons-season-chooser_has_only_season_choices": true,
-      "hulu-simpsons_opens_season_only_after_select": true,
-      "hulu-simpsons_playback_back_restores_episode": true,
-      "hulu-simpsons-episodes-back_has_only_season_choices": true,
-      "hulu-simpsons_back_restores_chosen_season": true,
-      "hulu-simpsons_back_restores_chosen_show": true,
-      "disney-loki-season-chooser_has_only_season_choices": true,
-      "disney-loki_can_choose_different_season": true,
-      "disney-loki_opens_season_only_after_select": true,
-      "disney-loki-episodes-back_has_only_season_choices": true,
-      "disney-loki_back_restores_chosen_season": true,
-      "disney-loki_back_restores_chosen_show": true,
-      "repeated_root_back_preserves_app_process": true,
-      "native_observation_sequence_completed": true,
+      "hidden_controls_back_restores_episode": true,
+      "paused_back_then_resume_and_exit_restores_episode": true,
+      "actual_paused_player_timeline_available": true,
+      "real_media_seek_leaves_decodable_ending": true,
+      "real_end_returns_without_back": true,
+      "root_back_still_preserves_app": true,
+      "native_sequence_completed": true,
       "exact_signed_in_place_tested_apk": true,
-      "real_saved_account_authenticated": true,
-      "single_season_show_keeps_season_chooser": true,
-      "multiple_season_show_keeps_all_returned_season_choices": true,
-      "series_request_never_automatically_loads_a_season": true,
-      "season_requests_follow_explicit_selection_on_season_page": true,
-      "episodes_match_selected_seasons_actual_provider_responses": true,
-      "selected_season_pagination_consumed_and_all_episodes_retained": true,
-      "season_page_has_no_episode_rows": true,
-      "episode_page_keeps_season_parent_and_no_sibling_tabs": true,
-      "native_cards_keep_correct_bound_top_anchor": true,
-      "remote_back_never_requests_exit": true,
-      "arc_lock_and_live_guide_preserved": true,
-      "real_selected_episode_license_frame_and_advancing_video": true,
-      "real_background_trailer_still_renders_and_plays": true,
-      "one_complete_accessible_final_report_from_same_run": true,
-      "no_observed_provider_navigation_playback_or_logging_failure": true,
-      "no_loading_text_introduced": true
+      "real_saved_account_restored": true,
+      "actual_controls_hide_after_finite_inactivity": true,
+      "back_hides_controls_and_retains_playing_video": true,
+      "back_hides_paused_controls_without_leaving_media": true,
+      "back_dismissal_keeps_player_and_navigation_history": true,
+      "hidden_controls_back_returns_selected_episode_menu": true,
+      "actual_licensed_decoded_media_reaches_end": true,
+      "completion_returns_once_without_back": true,
+      "completion_restores_saved_episode_menu_without_active_player": true,
+      "real_ending_was_decoded_after_native_seek": true,
+      "no_ended_banner_or_loading_text": true,
+      "real_licensed_video_advanced_with_controls_hidden": true,
+      "background_trailer_keeps_its_own_playback_path": true,
+      "native_title_rail_anchors_preserved": true,
+      "whole_arc_lock_and_live_guide_preserved": true,
+      "one_complete_accessible_report_from_same_real_run": true,
+      "no_observed_player_navigation_or_logging_failure": true
     },
     "account_login_verified": true,
     "authenticated_catalog_verified": true,
@@ -111,23 +103,41 @@
     "season_episode_navigation_verified": true,
     "genre_ui_verified": false,
     "playback_verified": true,
-    "background_trailer_verified": true,
     "continuous_left_rail_verified": true,
-    "playback_episode": "Diary of a Chimpy Kid",
-    "feature_advancing_heartbeats": 9,
-    "series_season_counts": [
-      1,
-      2
+    "background_trailer_verified": true,
+    "episode": "The Children's Book Job",
+    "completion_seek": {
+      "native_position_seconds": 9,
+      "native_duration_seconds": 1302,
+      "actual_increment_seconds": 15.0,
+      "actual_remaining_seconds": 18,
+      "seek_keys": 85
+    },
+    "playing_back_dismissals": 1,
+    "paused_back_dismissals": 1,
+    "actual_end_count": 1,
+    "advancing_heartbeats": 7,
+    "native_observations": 7,
+    "observation_corrections": [
+      {
+        "stage": "starting_next_test_after_report_export",
+        "previous_failure": "Episode menu was not restored",
+        "correction": "Native episode menu was present with no focused control after report export; start its actual selected episode by its returned label. Back/end restoration checks remain strict."
+      },
+      {
+        "stage": "read_actual_paused_timeline",
+        "previous_failure": "UI stream unavailable after bounded retry; do not run concurrent UI inspections",
+        "correction": "Use an isolated native Android instrumentation reader without UI-idle waiting. It reads only native position/duration/control visibility, with no video or account data. The same real paused episode remains active."
+      },
+      {
+        "stage": "read_actual_paused_timeline",
+        "previous_failure": "",
+        "correction": "Use an isolated native Android instrumentation reader without UI-idle waiting. It reads only native position/duration/control visibility, with no video or account data. The same real paused episode remains active."
+      }
     ],
-    "selected_season_episode_counts": [
-      9,
-      6
-    ],
-    "native_observation_count": 58,
-    "native_top_anchor_count": 94,
     "arc_lock": {
-      "operation_id": "e3f057e0-b86a-4826-8ef1-4f3b7f1078a4",
-      "time_utc": "2026-12-02T06:23:39.167793+00:00",
+      "operation_id": "eeb2d107-9810-475b-9e90-9fc07d5026d8",
+      "time_utc": "2026-12-03T05:29:15.283110+00:00",
       "operation": "arc_layout_lock",
       "stage": "source_and_reference_verification",
       "environment": {
@@ -148,59 +158,48 @@
       "outcome": "success",
       "elapsed_ms": 0
     },
-    "native_observation_limitations": [
-      {
-        "stage": "native_ui_dump_during_protected_playback",
-        "outcome": "failure",
-        "detail": "UI stream unavailable after bounded retry; do not run concurrent UI inspections",
-        "verification": "Use licensed decoded-frame and advancing-heartbeat diagnostics; inspect native hierarchy after remote Back."
-      },
-      {
-        "stage": "disney_test_destination_selection",
-        "outcome": "failure",
-        "detail": "The live brand menu has no The Simpsons studio action. Use its actual Marvel action and the actual returned Loki title instead."
-      }
-    ],
     "report": {
-      "file": "complete-report-season-flow-final.jsonl",
-      "bytes": 11844027,
-      "sha256": "4350196d553e8461ab9a54f9e128a65cbe5143725053d3ac2366b57c3a6b2635",
+      "file": "complete-report-player-behavior-final.jsonl",
+      "bytes": 12671788,
+      "sha256": "50749743fb3b4556fba0a189c1d54ab4263e5dec3aeae28dfc31455520a6c773",
       "transfer": {
         "actual_content_uri_read": true,
         "received_file_saved": true,
         "filename": "diagnostic-report.jsonl",
-        "bytes": 11844027,
+        "bytes": 12671788,
         "declared_bytes_match": true,
-        "valid_json_lines": 19344,
-        "release": "0.6.17-season-navigation-private",
+        "valid_json_lines": 20634,
+        "release": "0.6.18-player-controls-private",
         "read_permission_granted": true,
-        "sha256": "4350196d553e8461ab9a54f9e128a65cbe5143725053d3ac2366b57c3a6b2635"
+        "sha256": "50749743fb3b4556fba0a189c1d54ab4263e5dec3aeae28dfc31455520a6c773"
       }
     },
     "outcome": "success",
     "logging_failure": false,
-    "season_navigation_source_verification": {
-      "comparison_release": "0.6.16",
-      "only_show_season_episode_presentation_routing_and_diagnostics_changed": true,
-      "provider_auth_catalog_parser_player_artwork_rail_dependencies_and_assets_byte_identical": true,
-      "whole_arc_lock_and_all_six_sections_unchanged": true,
-      "actual_single_and_multiple_season_hierarchy_and_episode_playback_verified": true
+    "player_behavior_source_verification": {
+      "comparison_release": "0.6.17",
+      "only_native_controller_visibility_back_completion_and_diagnostics_changed": true,
+      "authentication_catalog_season_parser_artwork_rail_ui_assets_and_dependencies_byte_identical": true,
+      "all_six_arc_sections_and_complete_lock_unchanged": true,
+      "selected_media_widevine_network_transport_and_cleanup_unchanged": true,
+      "background_trailer_reveal_and_finish_methods_unchanged": true,
+      "real_native_visibility_licensed_playing_paused_back_and_decoded_media_end_verified": true
     },
     "runtime_source_changes": [
       "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
-      "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
+      "app/src/main/java/com/scotty/disneyhulutv/PlaybackController.java",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Actual authorized Android TV emulator with saved-account restore. Hulu FOX/The Simpsons single available season, Disney Marvel/Loki multiple seasons and explicit different-season selection; episode/season/show focus restoration, licensed selected episode playback, preserved background trailer, live arc and main-screen Back. No fresh pairing, provider search, complete regional catalog audit, secure-video screenshot proof or independent physical-TV run.",
+  "verification_scope": "Actual authorized TV emulator, saved-account restore, real Hulu episode: native five-second controls hiding; Back while playing and paused retains media; hidden-controls Back restores selected episode; actual paused native timeline seek near end followed by decoded playback to real STATE_ENDED and once-only automatic menu return. Background trailer and immutable arc checked. No simulated terminal event, full-episode watch-through, fresh pairing, independent OEM-TV run or search implementation claimed.",
   "ui_only_update": false,
   "background_trailer_verified": false,
   "hulu_studios_update": false,
   "prior_real_playback_verification": {
-    "release": "0.6.16-catalog-navigation-private",
-    "apk_sha256": "626eee46a1fb069aa2a85c9054622b6008f8a92b7efbe924de4a166a5b743ca2",
+    "release": "0.6.17-season-navigation-private",
+    "apk_sha256": "54e17317bb6fd4590f2a41cdc2d32a0681450095fa9f17c3d8915f5501439cc1",
     "playback_verified": true,
-    "player_session_and_rail_source_unchanged": true,
+    "player_session_and_rail_source_unchanged": false,
     "rail_top_focus_behavior_changed": false,
     "rail_poster_presentation_only_changed": false,
     "player_status_presentation_only_changed": false,
@@ -208,55 +207,47 @@
     "existing_auth_and_playback_transport_methods_unchanged": true,
     "catalog_addition": null,
     "provider_catalog_source_unchanged": true,
-    "native_player_auth_protocol_and_rail_unchanged": true,
-    "show_season_episode_routing_changed": true
+    "player_transport_auth_and_rail_unchanged": true,
+    "native_controller_back_and_completion_changed": true
   },
   "publication": "Development upload authorized for main and testing; no release promotion.",
   "account_login_verified": true,
   "playback_verified": true,
-  "season_navigation_verified": true,
-  "season_navigation_check": {
-    "operation_id": "34c28053-0a76-41a9-bc9f-ccf774649f1f",
-    "time_utc": "2026-12-02T06:23:39.183759+00:00",
-    "release": "0.6.17-season-navigation-private",
-    "scope_kind": "season_navigation",
-    "apk_sha256": "54e17317bb6fd4590f2a41cdc2d32a0681450095fa9f17c3d8915f5501439cc1",
-    "run_id": "8db6c2a1-6eca-4df7-add2-c2b6b6475cfb",
-    "scope": "Actual authorized Android TV emulator with saved-account restore. Hulu FOX/The Simpsons single available season, Disney Marvel/Loki multiple seasons and explicit different-season selection; episode/season/show focus restoration, licensed selected episode playback, preserved background trailer, live arc and main-screen Back. No fresh pairing, provider search, complete regional catalog audit, secure-video screenshot proof or independent physical-TV run.",
+  "player_behavior_verified": true,
+  "player_behavior_check": {
+    "operation_id": "95c8b73f-0a91-463a-885e-630f8a2a01af",
+    "time_utc": "2026-12-03T05:29:15.291125+00:00",
+    "release": "0.6.18-player-controls-private",
+    "scope_kind": "player_controls",
+    "apk_sha256": "0acefd256366e3221eda401a86f20a7533a14ee59560b8c6a4445f3fd7a5183b",
+    "run_id": "fef51c7f-a38c-40e8-905b-a634282f256b",
+    "scope": "Actual authorized TV emulator, saved-account restore, real Hulu episode: native five-second controls hiding; Back while playing and paused retains media; hidden-controls Back restores selected episode; actual paused native timeline seek near end followed by decoded playback to real STATE_ENDED and once-only automatic menu return. Background trailer and immutable arc checked. No simulated terminal event, full-episode watch-through, fresh pairing, independent OEM-TV run or search implementation claimed.",
     "checks": {
-      "content_cards_remain_top_anchored": true,
-      "hulu-simpsons-season-chooser_has_only_season_choices": true,
-      "hulu-simpsons_opens_season_only_after_select": true,
-      "hulu-simpsons_playback_back_restores_episode": true,
-      "hulu-simpsons-episodes-back_has_only_season_choices": true,
-      "hulu-simpsons_back_restores_chosen_season": true,
-      "hulu-simpsons_back_restores_chosen_show": true,
-      "disney-loki-season-chooser_has_only_season_choices": true,
-      "disney-loki_can_choose_different_season": true,
-      "disney-loki_opens_season_only_after_select": true,
-      "disney-loki-episodes-back_has_only_season_choices": true,
-      "disney-loki_back_restores_chosen_season": true,
-      "disney-loki_back_restores_chosen_show": true,
-      "repeated_root_back_preserves_app_process": true,
-      "native_observation_sequence_completed": true,
+      "hidden_controls_back_restores_episode": true,
+      "paused_back_then_resume_and_exit_restores_episode": true,
+      "actual_paused_player_timeline_available": true,
+      "real_media_seek_leaves_decodable_ending": true,
+      "real_end_returns_without_back": true,
+      "root_back_still_preserves_app": true,
+      "native_sequence_completed": true,
       "exact_signed_in_place_tested_apk": true,
-      "real_saved_account_authenticated": true,
-      "single_season_show_keeps_season_chooser": true,
-      "multiple_season_show_keeps_all_returned_season_choices": true,
-      "series_request_never_automatically_loads_a_season": true,
-      "season_requests_follow_explicit_selection_on_season_page": true,
-      "episodes_match_selected_seasons_actual_provider_responses": true,
-      "selected_season_pagination_consumed_and_all_episodes_retained": true,
-      "season_page_has_no_episode_rows": true,
-      "episode_page_keeps_season_parent_and_no_sibling_tabs": true,
-      "native_cards_keep_correct_bound_top_anchor": true,
-      "remote_back_never_requests_exit": true,
-      "arc_lock_and_live_guide_preserved": true,
-      "real_selected_episode_license_frame_and_advancing_video": true,
-      "real_background_trailer_still_renders_and_plays": true,
-      "one_complete_accessible_final_report_from_same_run": true,
-      "no_observed_provider_navigation_playback_or_logging_failure": true,
-      "no_loading_text_introduced": true
+      "real_saved_account_restored": true,
+      "actual_controls_hide_after_finite_inactivity": true,
+      "back_hides_controls_and_retains_playing_video": true,
+      "back_hides_paused_controls_without_leaving_media": true,
+      "back_dismissal_keeps_player_and_navigation_history": true,
+      "hidden_controls_back_returns_selected_episode_menu": true,
+      "actual_licensed_decoded_media_reaches_end": true,
+      "completion_returns_once_without_back": true,
+      "completion_restores_saved_episode_menu_without_active_player": true,
+      "real_ending_was_decoded_after_native_seek": true,
+      "no_ended_banner_or_loading_text": true,
+      "real_licensed_video_advanced_with_controls_hidden": true,
+      "background_trailer_keeps_its_own_playback_path": true,
+      "native_title_rail_anchors_preserved": true,
+      "whole_arc_lock_and_live_guide_preserved": true,
+      "one_complete_accessible_report_from_same_real_run": true,
+      "no_observed_player_navigation_or_logging_failure": true
     },
     "account_login_verified": true,
     "authenticated_catalog_verified": true,
@@ -265,23 +256,41 @@
     "season_episode_navigation_verified": true,
     "genre_ui_verified": false,
     "playback_verified": true,
-    "background_trailer_verified": true,
     "continuous_left_rail_verified": true,
-    "playback_episode": "Diary of a Chimpy Kid",
-    "feature_advancing_heartbeats": 9,
-    "series_season_counts": [
-      1,
-      2
+    "background_trailer_verified": true,
+    "episode": "The Children's Book Job",
+    "completion_seek": {
+      "native_position_seconds": 9,
+      "native_duration_seconds": 1302,
+      "actual_increment_seconds": 15.0,
+      "actual_remaining_seconds": 18,
+      "seek_keys": 85
+    },
+    "playing_back_dismissals": 1,
+    "paused_back_dismissals": 1,
+    "actual_end_count": 1,
+    "advancing_heartbeats": 7,
+    "native_observations": 7,
+    "observation_corrections": [
+      {
+        "stage": "starting_next_test_after_report_export",
+        "previous_failure": "Episode menu was not restored",
+        "correction": "Native episode menu was present with no focused control after report export; start its actual selected episode by its returned label. Back/end restoration checks remain strict."
+      },
+      {
+        "stage": "read_actual_paused_timeline",
+        "previous_failure": "UI stream unavailable after bounded retry; do not run concurrent UI inspections",
+        "correction": "Use an isolated native Android instrumentation reader without UI-idle waiting. It reads only native position/duration/control visibility, with no video or account data. The same real paused episode remains active."
+      },
+      {
+        "stage": "read_actual_paused_timeline",
+        "previous_failure": "",
+        "correction": "Use an isolated native Android instrumentation reader without UI-idle waiting. It reads only native position/duration/control visibility, with no video or account data. The same real paused episode remains active."
+      }
     ],
-    "selected_season_episode_counts": [
-      9,
-      6
-    ],
-    "native_observation_count": 58,
-    "native_top_anchor_count": 94,
     "arc_lock": {
-      "operation_id": "e3f057e0-b86a-4826-8ef1-4f3b7f1078a4",
-      "time_utc": "2026-12-02T06:23:39.167793+00:00",
+      "operation_id": "eeb2d107-9810-475b-9e90-9fc07d5026d8",
+      "time_utc": "2026-12-03T05:29:15.283110+00:00",
       "operation": "arc_layout_lock",
       "stage": "source_and_reference_verification",
       "environment": {
@@ -302,33 +311,20 @@
       "outcome": "success",
       "elapsed_ms": 0
     },
-    "native_observation_limitations": [
-      {
-        "stage": "native_ui_dump_during_protected_playback",
-        "outcome": "failure",
-        "detail": "UI stream unavailable after bounded retry; do not run concurrent UI inspections",
-        "verification": "Use licensed decoded-frame and advancing-heartbeat diagnostics; inspect native hierarchy after remote Back."
-      },
-      {
-        "stage": "disney_test_destination_selection",
-        "outcome": "failure",
-        "detail": "The live brand menu has no The Simpsons studio action. Use its actual Marvel action and the actual returned Loki title instead."
-      }
-    ],
     "report": {
-      "file": "complete-report-season-flow-final.jsonl",
-      "bytes": 11844027,
-      "sha256": "4350196d553e8461ab9a54f9e128a65cbe5143725053d3ac2366b57c3a6b2635",
+      "file": "complete-report-player-behavior-final.jsonl",
+      "bytes": 12671788,
+      "sha256": "50749743fb3b4556fba0a189c1d54ab4263e5dec3aeae28dfc31455520a6c773",
       "transfer": {
         "actual_content_uri_read": true,
         "received_file_saved": true,
         "filename": "diagnostic-report.jsonl",
-        "bytes": 11844027,
+        "bytes": 12671788,
         "declared_bytes_match": true,
-        "valid_json_lines": 19344,
-        "release": "0.6.17-season-navigation-private",
+        "valid_json_lines": 20634,
+        "release": "0.6.18-player-controls-private",
         "read_permission_granted": true,
-        "sha256": "4350196d553e8461ab9a54f9e128a65cbe5143725053d3ac2366b57c3a6b2635"
+        "sha256": "50749743fb3b4556fba0a189c1d54ab4263e5dec3aeae28dfc31455520a6c773"
       }
     },
     "outcome": "success",

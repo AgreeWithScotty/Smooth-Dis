@@ -12,6 +12,8 @@ an unimplemented feature works.
 | TV show artwork or title, from any collection | Show description and all returned seasons; even a one-season show keeps this page | Same title and list position |
 | Season | Only that season's returned episodes, following actual pagination | Season chooser with the selected season focused |
 | Episode | Selected episode's authorized playback action | Same episode and scroll position |
+| Player with controls visible | Back hides controls and retains playing/paused media | Another Back with controls hidden restores the launching menu |
+| Foreground playback reaches its real end | Automatically restores the launching menu and selection | No extra Back required |
 | Continue Watching Resume | The selected returned resume playback action | Same Continue Watching title |
 | Continue Watching artwork/details | Canonical movie description or show/season hierarchy | Same Continue Watching title |
 | Watchlist item | The same canonical movie or show route | Same saved title |
@@ -23,6 +25,15 @@ main-screen Back rule keeps the app visible at its root; this intentionally
 differs from Android's general recommendation to exit from the root. No virtual
 Back button, loading text or new intermediate account screen is introduced.
 Preserve the immutable studio/genre arc and title art/trailer behavior.
+
+Playback correction December 2, 2026: foreground transport controls have a finite
+five-second inactivity timeout while playing. Pause keeps them available until
+dismissed. Back hides visible controls without exiting media; with controls hidden,
+Back returns to the saved launching screen and selected item. Actual completion
+returns to that same screen automatically, once. Background trailer completion
+retains its separate artwork-restoration behavior. Media3's documented native
+controller timeout and visibility API are used; no simulated end event is proof.
+[Media3 PlayerView controls](https://developer.android.com/reference/androidx/media3/ui/PlayerView).
 
 Provider order and availability govern seasons/episodes. Never manufacture
 missing seasons, sort by guessed chronology, or fetch an unreturned identifier.

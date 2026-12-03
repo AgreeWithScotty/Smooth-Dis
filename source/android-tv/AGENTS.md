@@ -1,6 +1,13 @@
 # Combined Disney+ / Hulu Android TV app
 
 - This is a separate native Android TV project. Do not modify SMooth Prime or Kodi.
+- Foreground playback controls hide after five seconds without input while
+  playing. Back dismisses visible controls and retains playback, including when
+  paused; Back with controls hidden returns to the saved launching menu and
+  selection. A real STATE_ENDED returns there automatically, once, without an
+  ended banner or another Back press. Background-trailer completion only restores
+  description artwork. Preserve DRM, returned media actions and the arc. Verify
+  native visibility, retained licensed playback and real media completion.
 - Remote Back restores actual parent screens and selection/scroll positions. At
   the landing page it stays in the app; never finish the activity from Back there.
   Keep the native Back callback enabled. Latest user correction: every TV show

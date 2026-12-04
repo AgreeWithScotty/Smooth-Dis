@@ -1,14 +1,21 @@
 # Combined Disney+ / Hulu Android TV app
 
-- December 4 browsing correction: hide short films, trailer/teaser/promotional
+- Latest December 4 correction overrides every runtime-based exclusion: NEVER
+  infer shorts or trailers from duration, a time threshold, or a title's name.
+  Hide only Disney-returned short/trailer classifications and explicitly labeled
+  short/trailer collections. Preserve unmarked movies, TV episodes and specials
+  regardless of length. Do not assume teasers/promos are trailers without that
+  provider classification. Keep description background trailers enabled.
+
+- December 4 browsing correction: hide Disney-identified short/trailer
   entries and short/trailer collections from browse/search results. Keep the
   selected title's description background trailer, explicitly retained by the
   user. Each network/genre title collection offers All / TV / Movies as applicable.
   Filter using returned title metadata, never guessed provider URLs or unrelated
   global collections. Keep the filter through every cursor/append and Back from
   descriptions/seasons/episodes. Scan onward before presenting a filtered empty
-  batch; keep actionable format controls when a type has no results. Standalone
-  films of at most 40 minutes count as shorts; episode runtime does not exclude TV.
+  batch; keep actionable format controls when a type has no results. Runtime must
+  never exclude a film, TV episode or special.
   Preserve all source parameters, the visible arc, art, startup and native player.
 
 - December 4 root Back correction supersedes every older stay-in-app instruction:

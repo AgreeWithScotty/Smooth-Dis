@@ -1,6 +1,40 @@
 # Working status — December 4, 2026
 
-## Current: 0.7.4 network and genre browse filters
+## Current: 0.7.5 provider-only shorts/trailer classification
+
+Signed private build `0.7.5-provider-classification-private` (code 32), APK SHA-256
+`896da96c217e79fbaa60eefeb33493158e26631bf11b3dc8ec5c441da153464f`,
+passed 44 focused checks, including real provider/native navigation checks.
+The user explicitly rejected the 0.7.4 runtime cutoff; it is removed and must not
+be reintroduced. Runtime is display metadata, never an exclusion rule.
+
+Only explicit Disney short/trailer type fields, exact genre/badge markers and
+labeled short/trailer collections hide content. Ordinary movies, TV episodes and
+specials without those markers stay available regardless of duration. Teaser or
+promo labels alone do not imply a trailer. Mixed Series and Shorts shelves remain
+sources. Description background trailers, All / TV / Movies controls, pagination,
+Back history and the complete arc are unchanged.
+
+The actual signed app now shows and opens Olaf's Frozen Adventure (reported
+1,661,000 ms) and Toy Story: That Time Forgot (1,340,000 ms), with exact Back
+restoration. Animation Movies retains short-length movie entries. Marvel TV
+seasons/episodes and filtered-list restoration passed. Three provider-marked row
+records were excluded in the checked responses. Tests used real D-pad input and
+original Content-URI reports with permission, byte-count and SHA-256 receipts.
+
+Runtime changes are limited to CatalogBrowser classification/policy diagnostics
+and app version. Strict comparison to 0.7.4 preserves every other runtime source,
+authentication, source actions, cache, UI, artwork, player, background trailers,
+DRM and all six arc sections/assets/lock. Build and both lint variants passed.
+Dependencies are unchanged and retain original maintainer verification dates.
+Playback was not repeated for this parser correction; no physical TV remote was
+tested. Unmarked content remains visible rather than receiving a guessed type.
+
+Evidence: `evidence/releases/0.7.5/account-check/provider-classification-verification.json`
+and its three native traces/original complete reports. Development delivery is
+restricted to main/testing; no public release promotion is authorized.
+
+## Previous: 0.7.4 network and genre browse filters
 
 Signed private build `0.7.4-browse-filters-private` (code 31), APK SHA-256
 `9456b21df9e25671155eeac58718d599fcaef69ce3e9fcd2af6a21423b09b883`,

@@ -56,13 +56,13 @@ final class CatalogBrowser {
     static String titleFingerprint(Row row){return UUID.nameUUIDFromBytes(rowKey(row).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();}
     static boolean titleRow(Row row){return Set.of("title","movie","series","episode").contains(row.info().kind())&&(row.play()!=null||row.target()!=null);}
     static List<Row> collections(Page page){return page.rows().stream().filter(r->r.info().kind().equals("collection")&&r.target()!=null&&!r.label().equalsIgnoreCase("hero")&&!hidden(r)).collect(java.util.stream.Collectors.toList());}
-    static boolean hidden(Row row){return Set.of("short","trailer").contains(row.info().kind())||row.info().kind().equals("movie")&&row.info().duration()>0&&row.info().duration()<=40*60*1000L||row.info().kind().equals("collection")&&hiddenCollection(row.label());}
+    static boolean hidden(Row row){return Set.of("short","trailer").contains(row.info().kind())||row.info().kind().equals("collection")&&hiddenCollection(row.label());}
     private static boolean hiddenCollection(String label){
         String name=label.toLowerCase(Locale.ROOT);
         // Mixed shelves such as "Series and Shorts" still contain wanted titles.
         // Traverse them and reject their individual short/trailer entries instead.
         if(name.matches(".*\\b(?:series|shows|tv|television|movies|features)\\b.*"))return false;
-        return name.matches(".*\\b(?:shorts|short films?|shortform|trailers?|teasers?)\\b.*");
+        return name.matches(".*\\b(?:shorts|short films?|shortform|trailers?)\\b.*");
     }
     static void observe(Row row,Set<Format> formats){if(hidden(row))return;if(row.info().kind().equals("movie"))formats.add(Format.MOVIES);else if(Set.of("series","episode").contains(row.info().kind()))formats.add(Format.TV);}
     static Ref feed(String title,UiData.Info info,List<Ref> sources,Page sections){return new Ref("feed","feed_"+UUID.randomUUID(),0,new FeedCursor(title,info,List.copyOf(sources),Set.of(),sections));}
@@ -80,7 +80,7 @@ final class CatalogBrowser {
         List<Ref> pending=new ArrayList<>();searchPages(root,pending,0);
         Ref next=pending.isEmpty()?null:feed("Search",UiData.Info.EMPTY.withKind("search"),pending,null);
         JSONArray containers=new JSONArray();searchStructure(root,containers,0);
-        JSONObject facts=Diagnostics.obj("returned_titles",titles.size(),"pending_search_sets",pending.size(),"rows",rowStructure(titles),"excluded_browse_rows",rowStructure(parser.excluded),"containers",containers,"raw_response_omitted",true);
+        JSONObject facts=Diagnostics.obj("returned_titles",titles.size(),"pending_search_sets",pending.size(),"rows",rowStructure(titles),"excluded_browse_rows",rowStructure(parser.excluded),"containers",containers,"raw_response_omitted",true,"exclusion_policy","provider_identification_only","runtime_used_for_exclusion",false);
         return new Page("Search","",List.copyOf(titles),next,"",facts,null,Map.of(),UiData.Info.EMPTY.withKind("search"),null);
     }
     private static void searchStructure(JSONObject node,JSONArray out,int depth){
@@ -129,6 +129,7 @@ final class CatalogBrowser {
         Map<String,List<Row>> genres=new TreeMap<>();indexGenres(root,genres,0);
         facts.put("genre_count",genres.size());
         facts.put("excluded_browse_rows",rowStructure(parser.excluded));
+        facts.put("exclusion_policy","provider_identification_only");facts.put("runtime_used_for_exclusion",false);
         facts.put("rows",rowStructure(parser.rows));
         facts.put("ignored_hero_sets",parser.heroSets);facts.put("collection_tiles",parser.collectionTiles);facts.put("classification_rule","provider_title_metastrings_or_playback_action");
         facts.put("returned_set_reference_structure",parser.setReferences);
@@ -178,15 +179,22 @@ final class CatalogBrowser {
         }
     }
     private void add(Row row){if(hidden(row)){excluded.add(row);return;}if(rows.size()>=100){truncated++;return;}rows.add(row);if(row.target()==null)unavailable++;}
+    private static String providerExclusion(String value){
+        String kind=value.toLowerCase(Locale.ROOT).trim().replaceAll("[_ -]","");
+        if(Set.of("short","shorts","shortfilm","shortfilms","shortform").contains(kind))return "short";
+        return Set.of("trailer","trailers").contains(kind)?"trailer":"";
+    }
     private static String mediaKind(JSONObject node,String fallback){
         JSONObject v=UiData.object(node,"visuals"),meta=v.optJSONObject("metastringParts");
         for(JSONObject object:List.of(node,v))for(String field:List.of("type","contentType","programType","entityType","mediaType")){
-            String value=text(object,field).toLowerCase(Locale.ROOT).replaceAll("[_ -]","");
-            if(Set.of("trailer","teaser","promo").contains(value))return "trailer";
-            if(Set.of("short","shortfilm","shortform").contains(value))return "short";
+            String marked=providerExclusion(text(object,field));if(!marked.isEmpty())return marked;
         }
+        JSONArray genres=UiData.object(meta,"genres").optJSONArray("values");
+        if(genres!=null)for(int i=0;i<genres.length();i++){Object value=genres.opt(i);if(value instanceof String label){String marked=providerExclusion(label);if(!marked.isEmpty())return marked;}}
+        JSONObject badges=UiData.object(v,"badges");
+        for(String slot:List.of("slot1","slot2","slot3"))for(String field:List.of("brief","full","displayTextTts")){String marked=providerExclusion(text(badges.optJSONObject(slot),field));if(!marked.isEmpty())return marked;}
         if(v.has("episodeTitle"))return "episode";
-        if(meta!=null&&meta.has("runtime")){long duration=UiData.object(meta,"runtime").optLong("runtimeMs",0);return duration>0&&duration<=40*60*1000L?"short":"movie";}
+        if(meta!=null&&meta.has("runtime"))return "movie";
         if(meta!=null&&meta.length()>0)return "series";
         return fallback;
     }

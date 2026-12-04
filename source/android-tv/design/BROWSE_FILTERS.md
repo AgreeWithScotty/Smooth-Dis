@@ -1,7 +1,7 @@
 # Network and genre TV / Movies filters
 
-Requested December 4, 2026. Shorts and trailer entries are hidden from browse and
-search results. The user explicitly kept background trailers on description pages.
+Updated December 4, 2026: hide only content Disney identifies as shorts or trailers.
+The user explicitly prohibited a runtime cutoff and kept background trailers on description pages.
 The same returned trailer action and native background player remain unchanged.
 
 Title collections expose frameless All / TV / Movies choices outside the circle.
@@ -14,16 +14,16 @@ TV contains series and episodes identified from provider metadata. Movies contai
 standalone movie entries with their original browse/playback actions. The existing
 maintained provider mapping distinguishes episodeTitle, movie runtime metadata,
 and other title metastrings; classification now preserves those distinctions.
-Explicit short/trailer/teaser/promo types and short/trailer collections are hidden.
+Explicit Disney short/trailer type fields, exact genre/badge labels and labeled
+short/trailer collections are hidden. Teaser/promo labels alone do not imply a trailer.
 Mixed shelves such as “Series and Shorts” remain sources: only their unwanted
 individual entries are filtered, preserving the series sharing that shelf.
-For standalone films, supplied runtime of at most forty minutes also means short.
-Episode runtimes never use that cutoff. Missing runtime alone never means short.
-Title-name substrings are not used to reject individual films or shows.
-
-The forty-minute film convention is an application filtering choice, informed by
-the [Academy's short-film definition](https://www.oscars.org/saa/apply), rather than
-a claim that Disney explicitly labels every short film. Disney documents separate
+There is no duration threshold. Runtime, including a short runtime, cannot hide
+a title. Regular TV episodes and specials remain available. An individual title's
+name is not a classification field; unmarked content is retained. This supersedes
+the 0.7.4 heuristic. Disney lists
+[Olaf's Frozen Adventure](https://www.disneyplus.com/browse/entity-8ebde131-1ca7-4814-87e6-8adbfae3b987)
+as a movie despite its short runtime. Disney documents separate
 [Movies and Series browsing](https://help.disneyplus.com/article/disneyplus-navigate-app).
 [Android TV navigation guidance](https://developer.android.com/training/tv/get-started/navigation)
 requires testing every control using D-pad input, including empty-list recovery.

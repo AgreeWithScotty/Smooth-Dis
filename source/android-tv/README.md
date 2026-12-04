@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.7.4-browse-filters-private** opens to the profile landing
+provider. Current version **0.7.5-provider-classification-private** opens to the profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -16,12 +16,12 @@ Title details, Continue Watching, season and episode pages use the same styling.
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
 
-Version 0.7.4 removes short films and trailer entries/collections from browsing
-and search. Network and genre title lists have frameless All / TV / Movies choices.
-Filtering stays within the selected returned provider collection, continues across
-pagination and restores when returning from a title or show hierarchy. The
-description page's own background trailer is retained, as requested. Standalone
-films of forty minutes or less count as shorts; short episode runtimes remain TV.
+Version 0.7.5 removes the runtime exclusion introduced in 0.7.4. Only Disney's
+explicit short/trailer type fields, genre labels, badges and labeled collections
+hide content. Unmarked titles, regular episodes and specials remain available
+regardless of length. Network and genre title lists retain All / TV / Movies,
+provider-scoped pagination and Back restoration. Description background trailers
+remain enabled, as requested. Runtime is display metadata, never a hiding rule.
 See [design/BROWSE_FILTERS.md](design/BROWSE_FILTERS.md) for classification and scope.
 
 Version 0.7.3 added main-menu exit confirmation. The first remote Back displays

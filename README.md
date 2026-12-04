@@ -1,10 +1,10 @@
 # Smooth Disney+
 
-Network and genre title lists now offer **All / TV / Movies**. Short films and trailer entries are hidden from browsing. Filtering follows each selected provider collection through pagination and is restored on Back. Mixed shelves such as Series and Shorts retain their TV shows. Description background trailers remain enabled.
+Runtime no longer hides any title. Only Disney's explicit short/trailer classifications and labeled collections are excluded. Unmarked movies, TV episodes and specials stay available regardless of length. TV / Movies filters and description background trailers are preserved.
 
 ## Remote controls and catalog corrections
 
-Version **0.7.4-browse-filters-private** implements documented minimal-remote playback:
+Version **0.7.5-provider-classification-private** implements documented minimal-remote playback:
 Center plays/pauses, Left/Right seeks, held directions scrub, and Up/Down reveals
 the controls. Explicit focus paths connect every screen region, and profile
 popup cancellation returns to the avatar. Nested provider collection tiles are
@@ -15,8 +15,8 @@ The locked arc remains unchanged. Selected studio logos and genre names keep the
 normal colors; the underline alone indicates focus. Dedicated media keys also
 route through the foreground system media session.
 
-- [Signed APK](packages/android-tv/0.7.4/Disney-Hulu-Login-Private-0.7.4.apk)
-- [Full source and redacted run evidence](packages/android-tv/0.7.4/Disney-Hulu-Login-Source-0.7.4.zip)
+- [Signed APK](packages/android-tv/0.7.5/Disney-Hulu-Login-Private-0.7.5.apk)
+- [Full source and redacted run evidence](packages/android-tv/0.7.5/Disney-Hulu-Login-Source-0.7.5.zip)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Behavior audit and research](source/android-tv/design/STREAMING_BEHAVIOR_AUDIT.md)
@@ -87,6 +87,7 @@ These release URLs stay empty until **Update repository** publishes an APK. Comm
 
 
 **Update repository** runs manually from Actions (`workflow_dispatch` on `main`). It publishes the newest `dist/*.apk` on `testing` as the `testing` prerelease (`SmoothDis-testing.apk`, not Latest). When `release` has an APK, it publishes `v<version>` as Latest, including `SmoothDis.apk`.
+
 
 
 

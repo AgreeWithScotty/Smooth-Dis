@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-04T16:56:27.928760+00:00",
-  "release": "0.7.4-browse-filters-private",
-  "version_code": 31,
+  "verified_utc": "2026-12-04T22:19:39.896061+00:00",
+  "release": "0.7.5-provider-classification-private",
+  "version_code": 32,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.7.4.apk",
-    "bytes": 5932882,
-    "sha256": "9456b21df9e25671155eeac58718d599fcaef69ce3e9fcd2af6a21423b09b883",
+    "file": "Disney-Hulu-Login-Private-0.7.5.apk",
+    "bytes": 5932858,
+    "sha256": "896da96c217e79fbaa60eefeb33493158e26631bf11b3dc8ec5c441da153464f",
     "signature_verified": true,
     "debuggable": false
   },
@@ -62,91 +62,26 @@
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "59487402-7499-488a-ad79-7c101d80527d",
-    "time_utc": "2026-12-04T16:55:27.519800+00:00",
-    "release": "0.7.4-browse-filters-private",
-    "apk_sha256": "9456b21df9e25671155eeac58718d599fcaef69ce3e9fcd2af6a21423b09b883",
-    "scope_kind": "browse_formats",
-    "scope": "Real network/genre TV and Movies filtering, short/trailer exclusions, mixed-shelf preservation, pagination, top-anchored scrolling, descriptions/show hierarchy and exact Back",
+    "operation_id": "3f21dc17-769e-4025-8832-8e8613643e4a",
+    "time_utc": "2026-12-04T22:18:58.325490+00:00",
+    "release": "0.7.5-provider-classification-private",
+    "apk_sha256": "896da96c217e79fbaa60eefeb33493158e26631bf11b3dc8ec5c441da153464f",
+    "scope_kind": "provider_classification",
+    "scope": "Remove runtime exclusions; retain actual short-length specials, movie genre results and normal TV episodes while preserving Disney-only short/trailer markers",
     "outcome": "success",
     "checks": {
-      "marvel-actual-remote-run-success": true,
-      "marvel-main-Disney+": true,
-      "marvel-actual-arc-Marvel": true,
-      "marvel-network-has-tv-and-movies-choices": true,
-      "marvel-reachable-Movies": true,
-      "marvel-selected-Movies": true,
-      "marvel-top-anchor-Movies-0": true,
-      "marvel-top-anchor-Movies-25": true,
-      "marvel-top-anchor-Movies-49": true,
-      "marvel-format-retained-through-scroll-Movies": true,
-      "marvel-description-from-Movies": true,
-      "marvel-description-back-restores-Movies": true,
-      "marvel-reachable-TV": true,
-      "marvel-selected-TV": true,
-      "marvel-top-anchor-TV-0": true,
-      "marvel-top-anchor-TV-6": true,
-      "marvel-top-anchor-TV-11": true,
-      "marvel-format-retained-through-scroll-TV": true,
-      "marvel-tv-opens-season-page": true,
-      "marvel-season-opens-episodes": true,
-      "marvel-show-hierarchy-back-restores-tv-filter": true,
-      "marvel-show-hierarchy-back-restores-title": true,
-      "hulu-actual-remote-run-success": true,
-      "hulu-main-Hulu": true,
-      "hulu-actual-arc-FX": true,
-      "hulu-reachable-Movies": true,
-      "hulu-selected-Movies": true,
-      "hulu-end-of-Movies-stays-pinned": true,
-      "hulu-format-retained-through-scroll-Movies": true,
-      "hulu-description-from-Movies": true,
-      "hulu-description-back-restores-Movies": true,
-      "hulu-reachable-TV": true,
-      "hulu-selected-TV": true,
-      "hulu-top-anchor-TV-0": true,
-      "hulu-top-anchor-TV-6": true,
-      "hulu-top-anchor-TV-11": true,
-      "hulu-format-retained-through-scroll-TV": true,
-      "hulu-description-from-TV": true,
-      "hulu-description-back-restores-TV": true,
-      "drama-actual-remote-run-success": true,
-      "drama-main-Disney+": true,
-      "drama-genres-reachable": true,
-      "drama-actual-arc-Drama": true,
-      "drama-reachable-TV": true,
-      "drama-selected-TV": true,
-      "drama-top-anchor-TV-0": true,
-      "drama-top-anchor-TV-6": true,
-      "drama-top-anchor-TV-11": true,
-      "drama-format-retained-through-scroll-TV": true,
-      "drama-description-from-TV": true,
-      "drama-description-back-restores-TV": true,
-      "drama-reachable-Movies": true,
-      "drama-selected-Movies": true,
-      "drama-top-anchor-Movies-0": true,
-      "drama-top-anchor-Movies-6": true,
-      "drama-top-anchor-Movies-11": true,
-      "drama-format-retained-through-scroll-Movies": true,
-      "drama-description-from-Movies": true,
-      "drama-description-back-restores-Movies": true,
-      "drama-reachable-All": true,
-      "drama-selected-All": true,
-      "drama-top-anchor-All-0": true,
-      "drama-top-anchor-All-3": true,
-      "drama-top-anchor-All-5": true,
-      "drama-format-retained-through-scroll-All": true,
-      "animation-actual-remote-run-success": true,
+      "specials-real-native-check-matches-apk": true,
+      "specials-main-Search": true,
+      "specials-special-visible-Frozen Adventure": true,
+      "specials-special-opens-Frozen Adventure": true,
+      "specials-special-back-Frozen Adventure": true,
+      "specials-special-visible-That Time Forgot": true,
+      "specials-special-opens-That Time Forgot": true,
+      "specials-special-back-That Time Forgot": true,
+      "animation-real-native-check-matches-apk": true,
       "animation-main-Disney+": true,
       "animation-genres-reachable": true,
       "animation-actual-arc-Animation": true,
-      "animation-reachable-TV": true,
-      "animation-selected-TV": true,
-      "animation-top-anchor-TV-0": true,
-      "animation-top-anchor-TV-6": true,
-      "animation-top-anchor-TV-11": true,
-      "animation-format-retained-through-scroll-TV": true,
-      "animation-description-from-TV": true,
-      "animation-description-back-restores-TV": true,
       "animation-reachable-Movies": true,
       "animation-selected-Movies": true,
       "animation-top-anchor-Movies-0": true,
@@ -155,347 +90,145 @@
       "animation-format-retained-through-scroll-Movies": true,
       "animation-description-from-Movies": true,
       "animation-description-back-restores-Movies": true,
-      "aande-actual-remote-run-success": true,
-      "aande-main-Hulu": true,
-      "aande-actual-arc-A&E": true,
-      "aande-aande-network-reachable": true,
-      "aande-reachable-Movies": true,
-      "aande-selected-Movies": true,
-      "aande-aande-has-actionable-format-controls": true,
-      "aande-reachable-TV": true,
-      "aande-selected-TV": true,
-      "aande-aande-tv-has-real-titles": true,
-      "sitcoms-actual-remote-run-success": true,
-      "sitcoms-main-Disney+": true,
-      "sitcoms-genres-reachable": true,
-      "sitcoms-actual-arc-Sitcoms": true,
-      "sitcoms-known-absent-movie-option-omitted": true,
-      "sitcoms-reachable-TV": true,
-      "sitcoms-selected-TV": true,
-      "sitcoms-tv-only-genre-has-real-titles": true,
-      "real-movie-rows-have-movie-metadata-and-feature-runtime": true,
-      "real-tv-rows-contain-series-or-episodes": true,
-      "no-short-trailer-rows-enter-any-final-feed": true,
-      "provider-returned-short-films-really-excluded": true,
-      "provider-returned-trailer-entry-really-excluded": true,
-      "mixed-series-and-shorts-collections-retained": true,
-      "filtered-provider-pages-prefetched-and-applied": true,
-      "show-seasons-and-episode-metadata-retained": true,
-      "marvel-same-original-provider-scope-across-formats": true,
-      "marvel-required-formats-actually-displayed": true,
-      "hulu-same-original-provider-scope-across-formats": true,
-      "hulu-required-formats-actually-displayed": true,
-      "drama-same-original-provider-scope-across-formats": true,
-      "drama-required-formats-actually-displayed": true,
-      "animation-same-original-provider-scope-across-formats": true,
-      "animation-required-formats-actually-displayed": true,
-      "aande-same-original-provider-scope-across-formats": true,
-      "aande-required-formats-actually-displayed": true,
-      "sitcoms-same-original-provider-scope-across-formats": true,
-      "sitcoms-required-formats-actually-displayed": true,
-      "all-mode-restores-combined-genre": true,
+      "tv-real-native-check-matches-apk": true,
+      "tv-main-Disney+": true,
+      "tv-actual-arc-Marvel": true,
+      "tv-reachable-TV": true,
+      "tv-selected-TV": true,
+      "tv-top-anchor-TV-0": true,
+      "tv-top-anchor-TV-6": true,
+      "tv-top-anchor-TV-11": true,
+      "tv-format-retained-through-scroll-TV": true,
+      "tv-tv-opens-season-page": true,
+      "tv-season-opens-episodes": true,
+      "tv-show-hierarchy-back-restores-tv-filter": true,
+      "tv-show-hierarchy-back-restores-title": true,
+      "disney-special-retained-as-movie-Frozen Adventure": true,
+      "disney-special-retained-as-movie-That Time Forgot": true,
+      "movies-format-retains-real-movies": true,
+      "short-length-movies-remain-in-genre-results": true,
+      "regular-tv-episodes-and-seasons-remain": true,
+      "live-parser-reports-provider-only-no-runtime-policy": true,
+      "no-ordinary-movie-series-or-episode-excluded": true,
       "installed-signed-apk-bytes-match": true,
-      "retained-authorized-account-was-verified": true,
+      "retained-authorized-account-freshly-verified": true,
       "no-uncaught-exception-or-logging-failure": true,
-      "protected-source-and-arc-verification": true
+      "no-runtime-cutoff-and-all-other-runtime-source-preserved": true
     },
-    "check_count": 128,
+    "check_count": 44,
     "account_login_verified": true,
     "playback_verified": false,
     "navigation_uses_taps": false,
     "source_verification": {
       "outcome": "success",
-      "comparison_release": "0.7.3-back-exit-private",
-      "arc_lock_and_all_six_sections_unchanged": true,
-      "provider_authentication_requests_selected_media_widevine_and_license_transport_unchanged": true,
-      "background_trailer_preparation_playback_and_art_restoration_unchanged": true,
-      "main_exit_confirmation_startup_and_profile_behavior_unchanged": true,
-      "artwork_rail_and_provider_response_queries_unchanged": true,
-      "only_catalog_filtering_filter_controls_feed_cache_fields_and_gallery_focus_changed": true
+      "comparison_release": "0.7.4-browse-filters-private",
+      "no_runtime_based_exclusion": true,
+      "only_explicit_disney_types_genres_badges_and_collection_labels_hide_content": true,
+      "all_ui_filters_pagination_cache_auth_art_player_background_trailers_and_main_exit_sources_byte_identical": true,
+      "all_arc_sections_assets_and_lock_unchanged": true
     },
+    "retained_specials": {
+      "Frozen Adventure": [
+        {
+          "label": "Olaf's Frozen Adventure",
+          "kind": "movie",
+          "reported_duration_ms": 1661000
+        }
+      ],
+      "That Time Forgot": [
+        {
+          "label": "Toy Story: That Time Forgot",
+          "kind": "movie",
+          "reported_duration_ms": 1340000
+        }
+      ]
+    },
+    "accepted_movie_row_records": 120,
+    "excluded_provider_marked_row_records": 3,
     "original_exports": [
       {
-        "file": "complete-report-final-marvel-movies.jsonl",
-        "sha256": "c336ed5e7a60b9e44181e64b3d7d2076e30907d1e0ca6b570b0e22b35557f0e6",
+        "file": "complete-report-final-specials-olaf.jsonl",
+        "sha256": "53cc90d6c6447f697bbf444e7da3b2c2494b62bd2b1d86d2f2507d7417c624f6",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15176505,
+          "bytes": 14318022,
           "declared_bytes_match": true,
-          "valid_json_lines": 17522,
-          "release": "0.7.4-browse-filters-private",
+          "valid_json_lines": 15434,
+          "release": "0.7.5-provider-classification-private",
           "read_permission_granted": true,
-          "sha256": "c336ed5e7a60b9e44181e64b3d7d2076e30907d1e0ca6b570b0e22b35557f0e6"
+          "sha256": "53cc90d6c6447f697bbf444e7da3b2c2494b62bd2b1d86d2f2507d7417c624f6"
         }
       },
       {
-        "file": "complete-report-final-marvel-tv.jsonl",
-        "sha256": "7fa17bad9833f8168ae56317a077f9ca244a46beb893591c09c467f8e05dfc73",
+        "file": "complete-report-final-specials-toy-story.jsonl",
+        "sha256": "ad24d548c40390251dcd5ae238a3b60b5b899f87418c45cf5e4174572396a7d3",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 16398221,
+          "bytes": 14415336,
           "declared_bytes_match": true,
-          "valid_json_lines": 18755,
-          "release": "0.7.4-browse-filters-private",
+          "valid_json_lines": 15600,
+          "release": "0.7.5-provider-classification-private",
           "read_permission_granted": true,
-          "sha256": "7fa17bad9833f8168ae56317a077f9ca244a46beb893591c09c467f8e05dfc73"
-        }
-      },
-      {
-        "file": "complete-report-final-hulu-movies.jsonl",
-        "sha256": "04d83c9fd764e37cdb118967944fc5fa62a50480bad8d57e1576040b5a0fe5d0",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 9410190,
-          "declared_bytes_match": true,
-          "valid_json_lines": 9785,
-          "release": "0.7.4-browse-filters-private",
-          "read_permission_granted": true,
-          "sha256": "04d83c9fd764e37cdb118967944fc5fa62a50480bad8d57e1576040b5a0fe5d0"
-        }
-      },
-      {
-        "file": "complete-report-final-hulu-tv.jsonl",
-        "sha256": "eea91f34539dc1d3599aaa25a6cb53edd1291f9d588a48277f8a724dd6c146c4",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 9709464,
-          "declared_bytes_match": true,
-          "valid_json_lines": 10148,
-          "release": "0.7.4-browse-filters-private",
-          "read_permission_granted": true,
-          "sha256": "eea91f34539dc1d3599aaa25a6cb53edd1291f9d588a48277f8a724dd6c146c4"
-        }
-      },
-      {
-        "file": "complete-report-final-drama-tv.jsonl",
-        "sha256": "f0caf4f6ddd5718245c5451ff33477384b2f753f0f877a28a96d7d4e9e711357",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 10445041,
-          "declared_bytes_match": true,
-          "valid_json_lines": 10926,
-          "release": "0.7.4-browse-filters-private",
-          "read_permission_granted": true,
-          "sha256": "f0caf4f6ddd5718245c5451ff33477384b2f753f0f877a28a96d7d4e9e711357"
-        }
-      },
-      {
-        "file": "complete-report-final-drama-movies.jsonl",
-        "sha256": "c998fa6ab7cf81a5c3b8149b20222f246864a211490d7e50f0c0096d8d3ccac8",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 10826647,
-          "declared_bytes_match": true,
-          "valid_json_lines": 11408,
-          "release": "0.7.4-browse-filters-private",
-          "read_permission_granted": true,
-          "sha256": "c998fa6ab7cf81a5c3b8149b20222f246864a211490d7e50f0c0096d8d3ccac8"
-        }
-      },
-      {
-        "file": "complete-report-final-drama-all.jsonl",
-        "sha256": "1d2878180869199916c991d6f70db3dab79265e319903ee2ca79fad5e985c9ac",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 11008451,
-          "declared_bytes_match": true,
-          "valid_json_lines": 11607,
-          "release": "0.7.4-browse-filters-private",
-          "read_permission_granted": true,
-          "sha256": "1d2878180869199916c991d6f70db3dab79265e319903ee2ca79fad5e985c9ac"
-        }
-      },
-      {
-        "file": "complete-report-final-animation-tv.jsonl",
-        "sha256": "e968451e00e8c49c1f8e5755cf855f839b4128d714da21ddb9038b654c48216c",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 11581936,
-          "declared_bytes_match": true,
-          "valid_json_lines": 12328,
-          "release": "0.7.4-browse-filters-private",
-          "read_permission_granted": true,
-          "sha256": "e968451e00e8c49c1f8e5755cf855f839b4128d714da21ddb9038b654c48216c"
+          "sha256": "ad24d548c40390251dcd5ae238a3b60b5b899f87418c45cf5e4174572396a7d3"
         }
       },
       {
         "file": "complete-report-final-animation-movies.jsonl",
-        "sha256": "508112215348df12bc7e1a46bac41932e6d496cf6e8189f0ef5252bf8120bad3",
+        "sha256": "cfd8c8ada80c417ca0d44b4c906127f52528cc941247c3f51a1e2f5ff71c8b41",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11993260,
+          "bytes": 15031546,
           "declared_bytes_match": true,
-          "valid_json_lines": 12848,
-          "release": "0.7.4-browse-filters-private",
+          "valid_json_lines": 16230,
+          "release": "0.7.5-provider-classification-private",
           "read_permission_granted": true,
-          "sha256": "508112215348df12bc7e1a46bac41932e6d496cf6e8189f0ef5252bf8120bad3"
+          "sha256": "cfd8c8ada80c417ca0d44b4c906127f52528cc941247c3f51a1e2f5ff71c8b41"
         }
       },
       {
-        "file": "complete-report-final-aande-tv.jsonl",
-        "sha256": "2c5238d10b02ec942ae7760a53e03c9fad5a559603b9926ef7d13ea63bc41d29",
+        "file": "complete-report-final-tv-tv.jsonl",
+        "sha256": "4598a96c4bc313eda8a6a2531535a0d1adfed8b108fa49b773f82fd80103a062",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13522066,
+          "bytes": 16713249,
           "declared_bytes_match": true,
-          "valid_json_lines": 14168,
-          "release": "0.7.4-browse-filters-private",
+          "valid_json_lines": 17945,
+          "release": "0.7.5-provider-classification-private",
           "read_permission_granted": true,
-          "sha256": "2c5238d10b02ec942ae7760a53e03c9fad5a559603b9926ef7d13ea63bc41d29"
-        }
-      },
-      {
-        "file": "complete-report-final-sitcoms-tv.jsonl",
-        "sha256": "57b442b021c456947c9293366ab999260b2bc219b1de75cbbb3c1c6fa7c2349f",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 13894121,
-          "declared_bytes_match": true,
-          "valid_json_lines": 14696,
-          "release": "0.7.4-browse-filters-private",
-          "read_permission_granted": true,
-          "sha256": "57b442b021c456947c9293366ab999260b2bc219b1de75cbbb3c1c6fa7c2349f"
+          "sha256": "4598a96c4bc313eda8a6a2531535a0d1adfed8b108fa49b773f82fd80103a062"
         }
       }
     ],
-    "real_provider_counts": {
-      "movie_rows": 727,
-      "tv_rows": 706,
-      "excluded_rows": 332
-    },
-    "provider_scope_checks": {
-      "marvel": {
-        "formats": [
-          "MOVIES",
-          "TV"
-        ],
-        "source_fingerprints": [
-          "9bf057db-03a1-3531-87f8-8abc2af6dad8"
-        ],
-        "visible_counts": [
-          45,
-          42
-        ]
-      },
-      "hulu": {
-        "formats": [
-          "MOVIES",
-          "TV"
-        ],
-        "source_fingerprints": [
-          "1264d471-f722-3824-bf0c-b218b34cdab2"
-        ],
-        "visible_counts": [
-          1,
-          43
-        ]
-      },
-      "drama": {
-        "formats": [
-          "ALL",
-          "MOVIES",
-          "TV"
-        ],
-        "source_fingerprints": [
-          "74b4cd82-0ab2-3e5c-8b1c-d87e535b79dd"
-        ],
-        "visible_counts": [
-          40,
-          40,
-          40
-        ]
-      },
-      "animation": {
-        "formats": [
-          "MOVIES",
-          "TV"
-        ],
-        "source_fingerprints": [
-          "9e39af25-6049-3989-942e-26d1eb991e8e"
-        ],
-        "visible_counts": [
-          40,
-          54
-        ]
-      },
-      "aande": {
-        "formats": [
-          "MOVIES",
-          "TV"
-        ],
-        "source_fingerprints": [
-          "4d808547-4c21-3703-adf7-c115b53dbd0f"
-        ],
-        "visible_counts": [
-          38,
-          61
-        ]
-      },
-      "sitcoms": {
-        "formats": [
-          "TV"
-        ],
-        "source_fingerprints": [
-          "d3b3dae3-208d-305d-97ab-1bba521f88e3"
-        ],
-        "visible_counts": [
-          61
-        ]
-      }
-    },
-    "background_description_trailers_preserved": true,
     "verification_limits": [
-      "Real API 36 Android TV emulator D-pad input; a physical TV remote was not exercised.",
-      "Live catalog checks cover Marvel, Hulu FX/A&E, Drama, Animation and Sitcoms; other collections use the same parser/filter/cursor code but were not all reopened.",
-      "Standalone-film runtime of at most forty minutes is the short-film convention; episodes remain TV regardless of runtime. Missing runtime alone is not a short-film determination.",
-      "Sitcoms was known to contain only TV and omitted Movies before selection. The zero-result format recovery branch was not exercised; small-collection end navigation and available-format switching were exercised.",
-      "Native media playback was not retested for this discovery change. Selected media, authentication, player, license transport and description background trailers are source-identical to their prior verified implementations.",
-      "Unshipped trials exposed a mixed Series and Shorts shelf and an episode-observer class mismatch. Both were corrected before this final run; prototype exports are excluded."
+      "Real API 36 TV emulator checks; a physical TV remote was not exercised.",
+      "Live checks retain Olaf's Frozen Adventure and Toy Story That Time Forgot, Animation movies, and Marvel TV seasons/episodes. Other catalogs use the unchanged filter/cursor code.",
+      "Content without an explicit Disney short/trailer marker stays available, even if its runtime is short or its title sounds like a clip. Duration is never an exclusion condition.",
+      "Only parser classification and policy diagnostics changed. Native media playback was not repeated; UI, account, TV/Movies controls, source selection, player, description trailers, DRM and arc source are unchanged.",
+      "No individually short/trailer-marked row was returned in these live checks; that explicit-marker branch is source-verified. No guessed classification is applied."
     ],
     "logging_failure": false,
-    "browse_filter_source_verification": {
+    "provider_classification_source_verification": {
       "outcome": "success",
-      "comparison_release": "0.7.3-back-exit-private",
-      "arc_lock_and_all_six_sections_unchanged": true,
-      "provider_authentication_requests_selected_media_widevine_and_license_transport_unchanged": true,
-      "background_trailer_preparation_playback_and_art_restoration_unchanged": true,
-      "main_exit_confirmation_startup_and_profile_behavior_unchanged": true,
-      "artwork_rail_and_provider_response_queries_unchanged": true,
-      "only_catalog_filtering_filter_controls_feed_cache_fields_and_gallery_focus_changed": true
+      "comparison_release": "0.7.4-browse-filters-private",
+      "no_runtime_based_exclusion": true,
+      "only_explicit_disney_types_genres_badges_and_collection_labels_hide_content": true,
+      "all_ui_filters_pagination_cache_auth_art_player_background_trailers_and_main_exit_sources_byte_identical": true,
+      "all_arc_sections_assets_and_lock_unchanged": true
     },
     "runtime_source_changes": [
       "app/src/main/java/com/scotty/disneyhulutv/CatalogBrowser.java",
-      "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
-      "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
-      "app/src/main/java/com/scotty/disneyhulutv/MenuCache.java",
-      "app/src/main/java/com/scotty/disneyhulutv/RemoteNavigation.java",
-      "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Real network/genre TV and Movies filtering, short/trailer exclusions, mixed-shelf preservation, pagination, top-anchored scrolling, descriptions/show hierarchy and exact Back",
+  "verification_scope": "Remove runtime exclusions; retain actual short-length specials, movie genre results and normal TV episodes while preserving Disney-only short/trailer markers",
   "ui_only_update": false,
   "background_trailer_verified": false,
   "hulu_studios_update": false,
@@ -511,99 +244,34 @@
     "existing_auth_and_playback_transport_methods_unchanged": true,
     "catalog_addition": null,
     "provider_catalog_source_unchanged": false,
-    "returned_collection_filtering_changed": true,
-    "provider_requests_auth_and_media_protocol_unchanged": true
+    "only_parser_exclusion_policy_changed": true,
+    "provider_requests_auth_and_selected_media_unchanged": true
   },
   "publication": "Development upload authorized for main and testing; no release promotion.",
   "account_login_verified": true,
   "playback_verified": false,
-  "browse_filters_verified": true,
-  "browse_filter_check": {
-    "operation_id": "59487402-7499-488a-ad79-7c101d80527d",
-    "time_utc": "2026-12-04T16:55:27.519800+00:00",
-    "release": "0.7.4-browse-filters-private",
-    "apk_sha256": "9456b21df9e25671155eeac58718d599fcaef69ce3e9fcd2af6a21423b09b883",
-    "scope_kind": "browse_formats",
-    "scope": "Real network/genre TV and Movies filtering, short/trailer exclusions, mixed-shelf preservation, pagination, top-anchored scrolling, descriptions/show hierarchy and exact Back",
+  "provider_classification_verified": true,
+  "provider_classification_check": {
+    "operation_id": "3f21dc17-769e-4025-8832-8e8613643e4a",
+    "time_utc": "2026-12-04T22:18:58.325490+00:00",
+    "release": "0.7.5-provider-classification-private",
+    "apk_sha256": "896da96c217e79fbaa60eefeb33493158e26631bf11b3dc8ec5c441da153464f",
+    "scope_kind": "provider_classification",
+    "scope": "Remove runtime exclusions; retain actual short-length specials, movie genre results and normal TV episodes while preserving Disney-only short/trailer markers",
     "outcome": "success",
     "checks": {
-      "marvel-actual-remote-run-success": true,
-      "marvel-main-Disney+": true,
-      "marvel-actual-arc-Marvel": true,
-      "marvel-network-has-tv-and-movies-choices": true,
-      "marvel-reachable-Movies": true,
-      "marvel-selected-Movies": true,
-      "marvel-top-anchor-Movies-0": true,
-      "marvel-top-anchor-Movies-25": true,
-      "marvel-top-anchor-Movies-49": true,
-      "marvel-format-retained-through-scroll-Movies": true,
-      "marvel-description-from-Movies": true,
-      "marvel-description-back-restores-Movies": true,
-      "marvel-reachable-TV": true,
-      "marvel-selected-TV": true,
-      "marvel-top-anchor-TV-0": true,
-      "marvel-top-anchor-TV-6": true,
-      "marvel-top-anchor-TV-11": true,
-      "marvel-format-retained-through-scroll-TV": true,
-      "marvel-tv-opens-season-page": true,
-      "marvel-season-opens-episodes": true,
-      "marvel-show-hierarchy-back-restores-tv-filter": true,
-      "marvel-show-hierarchy-back-restores-title": true,
-      "hulu-actual-remote-run-success": true,
-      "hulu-main-Hulu": true,
-      "hulu-actual-arc-FX": true,
-      "hulu-reachable-Movies": true,
-      "hulu-selected-Movies": true,
-      "hulu-end-of-Movies-stays-pinned": true,
-      "hulu-format-retained-through-scroll-Movies": true,
-      "hulu-description-from-Movies": true,
-      "hulu-description-back-restores-Movies": true,
-      "hulu-reachable-TV": true,
-      "hulu-selected-TV": true,
-      "hulu-top-anchor-TV-0": true,
-      "hulu-top-anchor-TV-6": true,
-      "hulu-top-anchor-TV-11": true,
-      "hulu-format-retained-through-scroll-TV": true,
-      "hulu-description-from-TV": true,
-      "hulu-description-back-restores-TV": true,
-      "drama-actual-remote-run-success": true,
-      "drama-main-Disney+": true,
-      "drama-genres-reachable": true,
-      "drama-actual-arc-Drama": true,
-      "drama-reachable-TV": true,
-      "drama-selected-TV": true,
-      "drama-top-anchor-TV-0": true,
-      "drama-top-anchor-TV-6": true,
-      "drama-top-anchor-TV-11": true,
-      "drama-format-retained-through-scroll-TV": true,
-      "drama-description-from-TV": true,
-      "drama-description-back-restores-TV": true,
-      "drama-reachable-Movies": true,
-      "drama-selected-Movies": true,
-      "drama-top-anchor-Movies-0": true,
-      "drama-top-anchor-Movies-6": true,
-      "drama-top-anchor-Movies-11": true,
-      "drama-format-retained-through-scroll-Movies": true,
-      "drama-description-from-Movies": true,
-      "drama-description-back-restores-Movies": true,
-      "drama-reachable-All": true,
-      "drama-selected-All": true,
-      "drama-top-anchor-All-0": true,
-      "drama-top-anchor-All-3": true,
-      "drama-top-anchor-All-5": true,
-      "drama-format-retained-through-scroll-All": true,
-      "animation-actual-remote-run-success": true,
+      "specials-real-native-check-matches-apk": true,
+      "specials-main-Search": true,
+      "specials-special-visible-Frozen Adventure": true,
+      "specials-special-opens-Frozen Adventure": true,
+      "specials-special-back-Frozen Adventure": true,
+      "specials-special-visible-That Time Forgot": true,
+      "specials-special-opens-That Time Forgot": true,
+      "specials-special-back-That Time Forgot": true,
+      "animation-real-native-check-matches-apk": true,
       "animation-main-Disney+": true,
       "animation-genres-reachable": true,
       "animation-actual-arc-Animation": true,
-      "animation-reachable-TV": true,
-      "animation-selected-TV": true,
-      "animation-top-anchor-TV-0": true,
-      "animation-top-anchor-TV-6": true,
-      "animation-top-anchor-TV-11": true,
-      "animation-format-retained-through-scroll-TV": true,
-      "animation-description-from-TV": true,
-      "animation-description-back-restores-TV": true,
       "animation-reachable-Movies": true,
       "animation-selected-Movies": true,
       "animation-top-anchor-Movies-0": true,
@@ -612,335 +280,139 @@
       "animation-format-retained-through-scroll-Movies": true,
       "animation-description-from-Movies": true,
       "animation-description-back-restores-Movies": true,
-      "aande-actual-remote-run-success": true,
-      "aande-main-Hulu": true,
-      "aande-actual-arc-A&E": true,
-      "aande-aande-network-reachable": true,
-      "aande-reachable-Movies": true,
-      "aande-selected-Movies": true,
-      "aande-aande-has-actionable-format-controls": true,
-      "aande-reachable-TV": true,
-      "aande-selected-TV": true,
-      "aande-aande-tv-has-real-titles": true,
-      "sitcoms-actual-remote-run-success": true,
-      "sitcoms-main-Disney+": true,
-      "sitcoms-genres-reachable": true,
-      "sitcoms-actual-arc-Sitcoms": true,
-      "sitcoms-known-absent-movie-option-omitted": true,
-      "sitcoms-reachable-TV": true,
-      "sitcoms-selected-TV": true,
-      "sitcoms-tv-only-genre-has-real-titles": true,
-      "real-movie-rows-have-movie-metadata-and-feature-runtime": true,
-      "real-tv-rows-contain-series-or-episodes": true,
-      "no-short-trailer-rows-enter-any-final-feed": true,
-      "provider-returned-short-films-really-excluded": true,
-      "provider-returned-trailer-entry-really-excluded": true,
-      "mixed-series-and-shorts-collections-retained": true,
-      "filtered-provider-pages-prefetched-and-applied": true,
-      "show-seasons-and-episode-metadata-retained": true,
-      "marvel-same-original-provider-scope-across-formats": true,
-      "marvel-required-formats-actually-displayed": true,
-      "hulu-same-original-provider-scope-across-formats": true,
-      "hulu-required-formats-actually-displayed": true,
-      "drama-same-original-provider-scope-across-formats": true,
-      "drama-required-formats-actually-displayed": true,
-      "animation-same-original-provider-scope-across-formats": true,
-      "animation-required-formats-actually-displayed": true,
-      "aande-same-original-provider-scope-across-formats": true,
-      "aande-required-formats-actually-displayed": true,
-      "sitcoms-same-original-provider-scope-across-formats": true,
-      "sitcoms-required-formats-actually-displayed": true,
-      "all-mode-restores-combined-genre": true,
+      "tv-real-native-check-matches-apk": true,
+      "tv-main-Disney+": true,
+      "tv-actual-arc-Marvel": true,
+      "tv-reachable-TV": true,
+      "tv-selected-TV": true,
+      "tv-top-anchor-TV-0": true,
+      "tv-top-anchor-TV-6": true,
+      "tv-top-anchor-TV-11": true,
+      "tv-format-retained-through-scroll-TV": true,
+      "tv-tv-opens-season-page": true,
+      "tv-season-opens-episodes": true,
+      "tv-show-hierarchy-back-restores-tv-filter": true,
+      "tv-show-hierarchy-back-restores-title": true,
+      "disney-special-retained-as-movie-Frozen Adventure": true,
+      "disney-special-retained-as-movie-That Time Forgot": true,
+      "movies-format-retains-real-movies": true,
+      "short-length-movies-remain-in-genre-results": true,
+      "regular-tv-episodes-and-seasons-remain": true,
+      "live-parser-reports-provider-only-no-runtime-policy": true,
+      "no-ordinary-movie-series-or-episode-excluded": true,
       "installed-signed-apk-bytes-match": true,
-      "retained-authorized-account-was-verified": true,
+      "retained-authorized-account-freshly-verified": true,
       "no-uncaught-exception-or-logging-failure": true,
-      "protected-source-and-arc-verification": true
+      "no-runtime-cutoff-and-all-other-runtime-source-preserved": true
     },
-    "check_count": 128,
+    "check_count": 44,
     "account_login_verified": true,
     "playback_verified": false,
     "navigation_uses_taps": false,
     "source_verification": {
       "outcome": "success",
-      "comparison_release": "0.7.3-back-exit-private",
-      "arc_lock_and_all_six_sections_unchanged": true,
-      "provider_authentication_requests_selected_media_widevine_and_license_transport_unchanged": true,
-      "background_trailer_preparation_playback_and_art_restoration_unchanged": true,
-      "main_exit_confirmation_startup_and_profile_behavior_unchanged": true,
-      "artwork_rail_and_provider_response_queries_unchanged": true,
-      "only_catalog_filtering_filter_controls_feed_cache_fields_and_gallery_focus_changed": true
+      "comparison_release": "0.7.4-browse-filters-private",
+      "no_runtime_based_exclusion": true,
+      "only_explicit_disney_types_genres_badges_and_collection_labels_hide_content": true,
+      "all_ui_filters_pagination_cache_auth_art_player_background_trailers_and_main_exit_sources_byte_identical": true,
+      "all_arc_sections_assets_and_lock_unchanged": true
     },
+    "retained_specials": {
+      "Frozen Adventure": [
+        {
+          "label": "Olaf's Frozen Adventure",
+          "kind": "movie",
+          "reported_duration_ms": 1661000
+        }
+      ],
+      "That Time Forgot": [
+        {
+          "label": "Toy Story: That Time Forgot",
+          "kind": "movie",
+          "reported_duration_ms": 1340000
+        }
+      ]
+    },
+    "accepted_movie_row_records": 120,
+    "excluded_provider_marked_row_records": 3,
     "original_exports": [
       {
-        "file": "complete-report-final-marvel-movies.jsonl",
-        "sha256": "c336ed5e7a60b9e44181e64b3d7d2076e30907d1e0ca6b570b0e22b35557f0e6",
+        "file": "complete-report-final-specials-olaf.jsonl",
+        "sha256": "53cc90d6c6447f697bbf444e7da3b2c2494b62bd2b1d86d2f2507d7417c624f6",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15176505,
+          "bytes": 14318022,
           "declared_bytes_match": true,
-          "valid_json_lines": 17522,
-          "release": "0.7.4-browse-filters-private",
+          "valid_json_lines": 15434,
+          "release": "0.7.5-provider-classification-private",
           "read_permission_granted": true,
-          "sha256": "c336ed5e7a60b9e44181e64b3d7d2076e30907d1e0ca6b570b0e22b35557f0e6"
+          "sha256": "53cc90d6c6447f697bbf444e7da3b2c2494b62bd2b1d86d2f2507d7417c624f6"
         }
       },
       {
-        "file": "complete-report-final-marvel-tv.jsonl",
-        "sha256": "7fa17bad9833f8168ae56317a077f9ca244a46beb893591c09c467f8e05dfc73",
+        "file": "complete-report-final-specials-toy-story.jsonl",
+        "sha256": "ad24d548c40390251dcd5ae238a3b60b5b899f87418c45cf5e4174572396a7d3",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 16398221,
+          "bytes": 14415336,
           "declared_bytes_match": true,
-          "valid_json_lines": 18755,
-          "release": "0.7.4-browse-filters-private",
+          "valid_json_lines": 15600,
+          "release": "0.7.5-provider-classification-private",
           "read_permission_granted": true,
-          "sha256": "7fa17bad9833f8168ae56317a077f9ca244a46beb893591c09c467f8e05dfc73"
-        }
-      },
-      {
-        "file": "complete-report-final-hulu-movies.jsonl",
-        "sha256": "04d83c9fd764e37cdb118967944fc5fa62a50480bad8d57e1576040b5a0fe5d0",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 9410190,
-          "declared_bytes_match": true,
-          "valid_json_lines": 9785,
-          "release": "0.7.4-browse-filters-private",
-          "read_permission_granted": true,
-          "sha256": "04d83c9fd764e37cdb118967944fc5fa62a50480bad8d57e1576040b5a0fe5d0"
-        }
-      },
-      {
-        "file": "complete-report-final-hulu-tv.jsonl",
-        "sha256": "eea91f34539dc1d3599aaa25a6cb53edd1291f9d588a48277f8a724dd6c146c4",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 9709464,
-          "declared_bytes_match": true,
-          "valid_json_lines": 10148,
-          "release": "0.7.4-browse-filters-private",
-          "read_permission_granted": true,
-          "sha256": "eea91f34539dc1d3599aaa25a6cb53edd1291f9d588a48277f8a724dd6c146c4"
-        }
-      },
-      {
-        "file": "complete-report-final-drama-tv.jsonl",
-        "sha256": "f0caf4f6ddd5718245c5451ff33477384b2f753f0f877a28a96d7d4e9e711357",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 10445041,
-          "declared_bytes_match": true,
-          "valid_json_lines": 10926,
-          "release": "0.7.4-browse-filters-private",
-          "read_permission_granted": true,
-          "sha256": "f0caf4f6ddd5718245c5451ff33477384b2f753f0f877a28a96d7d4e9e711357"
-        }
-      },
-      {
-        "file": "complete-report-final-drama-movies.jsonl",
-        "sha256": "c998fa6ab7cf81a5c3b8149b20222f246864a211490d7e50f0c0096d8d3ccac8",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 10826647,
-          "declared_bytes_match": true,
-          "valid_json_lines": 11408,
-          "release": "0.7.4-browse-filters-private",
-          "read_permission_granted": true,
-          "sha256": "c998fa6ab7cf81a5c3b8149b20222f246864a211490d7e50f0c0096d8d3ccac8"
-        }
-      },
-      {
-        "file": "complete-report-final-drama-all.jsonl",
-        "sha256": "1d2878180869199916c991d6f70db3dab79265e319903ee2ca79fad5e985c9ac",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 11008451,
-          "declared_bytes_match": true,
-          "valid_json_lines": 11607,
-          "release": "0.7.4-browse-filters-private",
-          "read_permission_granted": true,
-          "sha256": "1d2878180869199916c991d6f70db3dab79265e319903ee2ca79fad5e985c9ac"
-        }
-      },
-      {
-        "file": "complete-report-final-animation-tv.jsonl",
-        "sha256": "e968451e00e8c49c1f8e5755cf855f839b4128d714da21ddb9038b654c48216c",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 11581936,
-          "declared_bytes_match": true,
-          "valid_json_lines": 12328,
-          "release": "0.7.4-browse-filters-private",
-          "read_permission_granted": true,
-          "sha256": "e968451e00e8c49c1f8e5755cf855f839b4128d714da21ddb9038b654c48216c"
+          "sha256": "ad24d548c40390251dcd5ae238a3b60b5b899f87418c45cf5e4174572396a7d3"
         }
       },
       {
         "file": "complete-report-final-animation-movies.jsonl",
-        "sha256": "508112215348df12bc7e1a46bac41932e6d496cf6e8189f0ef5252bf8120bad3",
+        "sha256": "cfd8c8ada80c417ca0d44b4c906127f52528cc941247c3f51a1e2f5ff71c8b41",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11993260,
+          "bytes": 15031546,
           "declared_bytes_match": true,
-          "valid_json_lines": 12848,
-          "release": "0.7.4-browse-filters-private",
+          "valid_json_lines": 16230,
+          "release": "0.7.5-provider-classification-private",
           "read_permission_granted": true,
-          "sha256": "508112215348df12bc7e1a46bac41932e6d496cf6e8189f0ef5252bf8120bad3"
+          "sha256": "cfd8c8ada80c417ca0d44b4c906127f52528cc941247c3f51a1e2f5ff71c8b41"
         }
       },
       {
-        "file": "complete-report-final-aande-tv.jsonl",
-        "sha256": "2c5238d10b02ec942ae7760a53e03c9fad5a559603b9926ef7d13ea63bc41d29",
+        "file": "complete-report-final-tv-tv.jsonl",
+        "sha256": "4598a96c4bc313eda8a6a2531535a0d1adfed8b108fa49b773f82fd80103a062",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13522066,
+          "bytes": 16713249,
           "declared_bytes_match": true,
-          "valid_json_lines": 14168,
-          "release": "0.7.4-browse-filters-private",
+          "valid_json_lines": 17945,
+          "release": "0.7.5-provider-classification-private",
           "read_permission_granted": true,
-          "sha256": "2c5238d10b02ec942ae7760a53e03c9fad5a559603b9926ef7d13ea63bc41d29"
-        }
-      },
-      {
-        "file": "complete-report-final-sitcoms-tv.jsonl",
-        "sha256": "57b442b021c456947c9293366ab999260b2bc219b1de75cbbb3c1c6fa7c2349f",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 13894121,
-          "declared_bytes_match": true,
-          "valid_json_lines": 14696,
-          "release": "0.7.4-browse-filters-private",
-          "read_permission_granted": true,
-          "sha256": "57b442b021c456947c9293366ab999260b2bc219b1de75cbbb3c1c6fa7c2349f"
+          "sha256": "4598a96c4bc313eda8a6a2531535a0d1adfed8b108fa49b773f82fd80103a062"
         }
       }
     ],
-    "real_provider_counts": {
-      "movie_rows": 727,
-      "tv_rows": 706,
-      "excluded_rows": 332
-    },
-    "provider_scope_checks": {
-      "marvel": {
-        "formats": [
-          "MOVIES",
-          "TV"
-        ],
-        "source_fingerprints": [
-          "9bf057db-03a1-3531-87f8-8abc2af6dad8"
-        ],
-        "visible_counts": [
-          45,
-          42
-        ]
-      },
-      "hulu": {
-        "formats": [
-          "MOVIES",
-          "TV"
-        ],
-        "source_fingerprints": [
-          "1264d471-f722-3824-bf0c-b218b34cdab2"
-        ],
-        "visible_counts": [
-          1,
-          43
-        ]
-      },
-      "drama": {
-        "formats": [
-          "ALL",
-          "MOVIES",
-          "TV"
-        ],
-        "source_fingerprints": [
-          "74b4cd82-0ab2-3e5c-8b1c-d87e535b79dd"
-        ],
-        "visible_counts": [
-          40,
-          40,
-          40
-        ]
-      },
-      "animation": {
-        "formats": [
-          "MOVIES",
-          "TV"
-        ],
-        "source_fingerprints": [
-          "9e39af25-6049-3989-942e-26d1eb991e8e"
-        ],
-        "visible_counts": [
-          40,
-          54
-        ]
-      },
-      "aande": {
-        "formats": [
-          "MOVIES",
-          "TV"
-        ],
-        "source_fingerprints": [
-          "4d808547-4c21-3703-adf7-c115b53dbd0f"
-        ],
-        "visible_counts": [
-          38,
-          61
-        ]
-      },
-      "sitcoms": {
-        "formats": [
-          "TV"
-        ],
-        "source_fingerprints": [
-          "d3b3dae3-208d-305d-97ab-1bba521f88e3"
-        ],
-        "visible_counts": [
-          61
-        ]
-      }
-    },
-    "background_description_trailers_preserved": true,
     "verification_limits": [
-      "Real API 36 Android TV emulator D-pad input; a physical TV remote was not exercised.",
-      "Live catalog checks cover Marvel, Hulu FX/A&E, Drama, Animation and Sitcoms; other collections use the same parser/filter/cursor code but were not all reopened.",
-      "Standalone-film runtime of at most forty minutes is the short-film convention; episodes remain TV regardless of runtime. Missing runtime alone is not a short-film determination.",
-      "Sitcoms was known to contain only TV and omitted Movies before selection. The zero-result format recovery branch was not exercised; small-collection end navigation and available-format switching were exercised.",
-      "Native media playback was not retested for this discovery change. Selected media, authentication, player, license transport and description background trailers are source-identical to their prior verified implementations.",
-      "Unshipped trials exposed a mixed Series and Shorts shelf and an episode-observer class mismatch. Both were corrected before this final run; prototype exports are excluded."
+      "Real API 36 TV emulator checks; a physical TV remote was not exercised.",
+      "Live checks retain Olaf's Frozen Adventure and Toy Story That Time Forgot, Animation movies, and Marvel TV seasons/episodes. Other catalogs use the unchanged filter/cursor code.",
+      "Content without an explicit Disney short/trailer marker stays available, even if its runtime is short or its title sounds like a clip. Duration is never an exclusion condition.",
+      "Only parser classification and policy diagnostics changed. Native media playback was not repeated; UI, account, TV/Movies controls, source selection, player, description trailers, DRM and arc source are unchanged.",
+      "No individually short/trailer-marked row was returned in these live checks; that explicit-marker branch is source-verified. No guessed classification is applied."
     ],
     "logging_failure": false
   },
   "playback_retested": false,
   "verification_limits": [
-    "Real API 36 Android TV emulator D-pad input; a physical TV remote was not exercised.",
-    "Live catalog checks cover Marvel, Hulu FX/A&E, Drama, Animation and Sitcoms; other collections use the same parser/filter/cursor code but were not all reopened.",
-    "Standalone-film runtime of at most forty minutes is the short-film convention; episodes remain TV regardless of runtime. Missing runtime alone is not a short-film determination.",
-    "Sitcoms was known to contain only TV and omitted Movies before selection. The zero-result format recovery branch was not exercised; small-collection end navigation and available-format switching were exercised.",
-    "Native media playback was not retested for this discovery change. Selected media, authentication, player, license transport and description background trailers are source-identical to their prior verified implementations.",
-    "Unshipped trials exposed a mixed Series and Shorts shelf and an episode-observer class mismatch. Both were corrected before this final run; prototype exports are excluded."
+    "Real API 36 TV emulator checks; a physical TV remote was not exercised.",
+    "Live checks retain Olaf's Frozen Adventure and Toy Story That Time Forgot, Animation movies, and Marvel TV seasons/episodes. Other catalogs use the unchanged filter/cursor code.",
+    "Content without an explicit Disney short/trailer marker stays available, even if its runtime is short or its title sounds like a clip. Duration is never an exclusion condition.",
+    "Only parser classification and policy diagnostics changed. Native media playback was not repeated; UI, account, TV/Movies controls, source selection, player, description trailers, DRM and arc source are unchanged.",
+    "No individually short/trailer-marked row was returned in these live checks; that explicit-marker branch is source-verified. No guessed classification is applied."
   ],
   "evidence_scope": "Recorded actual signed APK run; not a new test performed during upload."
 }

@@ -1,5 +1,18 @@
 # Combined Disney+ / Hulu Android TV app
 
+- Startup performance correction: fetch the active profile/avatar before large
+  catalogs. Cache only presentation/navigation data with AES-GCM and the freshly
+  verified profile, avatar, language, region, maturity and restriction scope.
+  Never treat cached menus as authentication. Startup loads only brands/global
+  navigation; fetch full genre metadata on first Genres entry, preserving original
+  artwork and all movie/series actions. Keep the provider page query unchanged;
+  reducing inline previews dropped genre artwork in an unshipped prototype.
+  Warm/cache work must not disable the entire landing menu or steal focus.
+  Bound the initial poster head start to 200 ms; continue preloading in background.
+  Record actual avatar/menu readiness, Android fully-drawn timing, cache hit/miss,
+  response bytes/requests and rendering outcomes. Retain environment in report
+  headers after rotation. Preserve credential storage, selected media and the arc.
+
 - Latest December 3 presentation correction: selecting a studio logo or genre
   label keeps its normal colors. Use the existing underline alone for focus;
   never tint the selected mark/text red. Preserve the exact arc, slot positions,

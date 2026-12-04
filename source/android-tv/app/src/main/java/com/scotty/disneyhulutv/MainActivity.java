@@ -66,6 +66,11 @@ public final class MainActivity extends Activity {
     private TvUi ui;
     private TvUi.Stage scene;
     private DisneyAuth.Menus menus;
+    private MenuCache menuCache;
+    private String profileAvatar="",menuAfter;
+    private Diagnostics.Operation menuPreparation;
+    private boolean startupAvatarReady,startupReported;
+    private record ProfileHome(DisneyAuth.Profiles profiles,MenuCache.Snapshot snapshot){}
     private boolean mainVisible,landingVisible,disneyRoot;
     private String pendingMainSelection;
     private int catalogGeneration;
@@ -87,10 +92,10 @@ public final class MainActivity extends Activity {
         super.onCreate(state);getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         if(android.os.Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::handleBack);
         log=new Diagnostics(this);store=new SessionStore(this);auth=new DisneyAuth(log,store);progress=new PlaybackProgress(this,log);playbackHistory=new PlaybackHistory(this,progress,log);
-        artwork=new ArtworkLoader(this,log);ui=new TvUi(this,artwork,log);
+        menuCache=new MenuCache(this,log);artwork=new ArtworkLoader(this,log);ui=new TvUi(this,artwork,log);
         executor.execute(()->PlaybackController.recordEnvironment(log));
         showMainMenu();
-        if(store.exists())run("session_restore",op->auth.restore(op),account->{currentAccount=account;run("profiles",op->auth.profiles(op),profiles->{currentProfiles=profiles;if(profiles.active()!=null){showMainMenu();loadMenus(null);}else{showMainMenu();showProfiles(profiles);}});});
+        if(store.exists())run("session_restore",op->auth.restore(op),account->{currentAccount=account;run("profiles",op->prepareProfileHome(auth.profiles(op),op),this::showProfileHome);});
     }
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private TextView text(String value,int size){TextView view=new TextView(this);view.setText(value);view.setTextSize(size);view.setTextColor(TvUi.IVORY);if(size>=21)view.setTypeface(android.graphics.Typeface.create("serif",android.graphics.Typeface.NORMAL));view.setPadding(0,dp(6),0,dp(8));return view;}
@@ -115,6 +120,7 @@ public final class MainActivity extends Activity {
         public void report(){showReport();}public void genres(){loadGenres();}public void home(){if(currentProfiles==null){pendingMainSelection="__home";showForm();prepare();}else loadHome(currentProfiles.activeId());}
         public void open(CatalogBrowser.Row row,int index){log.event("catalog_selection","catalog_navigation","started",null,Diagnostics.obj("label",row.label(),"index",index,"target_kind",row.target()==null?null:row.target().kind(),"target_fingerprint",CatalogBrowser.referenceFingerprint(row.target()),"screen",screenKind(),"busy",busy));if(mainVisible){if(currentProfiles==null){pendingMainSelection=row.label();showForm();prepare();}else if(row.target()==null)loadMenus(row.label());else openCatalog(row.target(),index);}else if(row.target()!=null)openCatalog(row.target(),index);else if(row.play()!=null)startPlayback(row.play(),index);else if(currentProfiles==null){pendingMainSelection="__category:"+row.label();showForm();prepare();}}
         public void destination(String label){openDestination(label);}
+        public void avatarReady(){startupAvatarReady=true;maybeStartupReady();}
         public void profiles(){if(busy)return;if(currentAccount==null){showForm();prepare();}else loadProfiles();}
         public void details(CatalogBrowser.Row row,int index){if(busy)return;if(row.target()!=null){openCatalog(row.target(),index);return;}CatalogBrowser.Page scope=browserPage==null?null:browserPage.sections();pushPosition(position(index));showBrowser(new CatalogBrowser.Page(row.label(),row.description(),List.of(),null,"",Diagnostics.obj("details_from_returned_row",true),row.play(),Map.of(),row.info().withKind("movie"),null).withSections(scope),-1,0);}
         public void prefetch(int position){prefetchCatalog(position);}
@@ -124,8 +130,8 @@ public final class MainActivity extends Activity {
     };}
     private void showMainMenu(){
         searchGeneration++;clearBrowser();postLoginScreen=true;DisneyAuth.Profile profile=currentProfiles==null?null:currentProfiles.active();
-        displayScene(ui.landing(profile==null?"":profile.name(),menus==null?"":menus.avatar(),profile!=null,sceneActions()));mainVisible=true;landingVisible=true;disneyRoot=false;
-        log.event("main_menu_displayed","ui","success",null,Diagnostics.obj("screen","profile_landing","sign_in_button",currentAccount==null,"sign_out_button",currentAccount!=null,"account_screen",false,"on_screen_back",false,"frames",false,"content_cards",false,"profile_avatar_present",menus!=null&&!menus.avatar().isEmpty(),"profile_values_omitted",true));
+        displayScene(ui.landing(profile==null?"":profile.name(),profileAvatar,profile!=null,sceneActions()));mainVisible=true;landingVisible=true;disneyRoot=false;
+        log.event("main_menu_displayed","ui","success",null,Diagnostics.obj("screen","profile_landing","sign_in_button",currentAccount==null,"sign_out_button",currentAccount!=null,"account_screen",false,"on_screen_back",false,"frames",false,"content_cards",false,"profile_avatar_present",!profileAvatar.isEmpty(),"profile_values_omitted",true));
     }
     private void showDisneyMenu(){showDisneyMenu(0);}
     private void showDisneyMenu(int focus){
@@ -153,9 +159,49 @@ public final class MainActivity extends Activity {
         if(active!=null){active.cancel();active.finish(log,"cancel",Diagnostics.obj("user_requested",true));active=null;}busy=false;clearActivationDisplay();if(currentAccount==null)auth.invalidate();clearForms();showMainMenu();
     }
     private void clearForms(){if(email!=null)email.setText("");if(code!=null)code.setText("");pendingEmail=null;codeRequested=false;}
+    private void startupMark(String milestone){log.event("startup_milestone","startup","success",null,Diagnostics.obj("milestone",milestone,"menus_ready",menus!=null,"profile_verified",currentProfiles!=null&&currentProfiles.active()!=null,"avatar_ready",startupAvatarReady,"controls_enabled",!busy,"private_values_omitted",true));}
+    private void maybeStartupReady(){
+        if(startupReported||destroyed||busy||menus==null||currentProfiles==null||currentProfiles.active()==null||!startupAvatarReady)return;
+        startupReported=true;getWindow().getDecorView().postOnAnimation(()->{if(!destroyed){startupMark("interactive_with_avatar_and_menus");reportFullyDrawn();}});
+    }
+    private ProfileHome prepareProfileHome(DisneyAuth.Profiles profiles,Diagnostics.Operation op){
+        MenuCache.Snapshot snapshot=menuCache.read(profiles.active(),auth.menuContext(),op);String avatar=snapshot.avatar();
+        if(profiles.active()!=null&&avatar.isEmpty())try{avatar=auth.profileAvatar(profiles.active(),op);menuCache.write(profiles.active(),auth.menuContext(),snapshot.menus(),avatar,op);}catch(Exception error){log.event("optional_profile_avatar_unavailable","profile_avatar","failure",op,Diagnostics.obj("exception",Diagnostics.exception(error),"menus_not_blocked",true));}
+        return new ProfileHome(profiles,new MenuCache.Snapshot(snapshot.menus(),avatar));
+    }
+    private void applyMenuAction(String after){
+        if(after==null)return;
+        if("__genres".equals(after)){pushPosition(position(-1));showBrowser(menus.categories(),0,0);return;}
+        if(after.startsWith("__landing:")){openDestination(after.substring(10));return;}
+        if(after.equals("__home")){loadHome(currentProfiles.activeId());return;}
+        String name=after.startsWith("__category:")?after.substring(11):after;List<CatalogBrowser.Row> choices=after.startsWith("__category:")?menus.categories().rows():menus.brands().rows();
+        for(CatalogBrowser.Row row:choices)if(row.label().equalsIgnoreCase(name)){openCatalog(row.target(),0);return;}
+        status.setText("This collection is not available for the current profile.");
+    }
     private void loadMenus(String after){
         if(busy)return;if(currentProfiles==null){pendingMainSelection=after;showForm();prepare();return;}
-        String profileId=currentProfiles.activeId();run("catalog_menus",op->auth.menus(profileId,op),loaded->{menus=loaded;if("__genres".equals(after)){pushPosition(position(-1));showBrowser(menus.categories(),0,0);return;}showMainMenu();if(after!=null){if(after.startsWith("__landing:")){openDestination(after.substring(10));return;}else if(after.equals("__home"))loadHome(profileId);else{String name=after.startsWith("__category:")?after.substring(11):after;List<CatalogBrowser.Row> choices=after.startsWith("__category:")?menus.categories().rows():menus.brands().rows();for(CatalogBrowser.Row row:choices)if(row.label().equalsIgnoreCase(name)){openCatalog(row.target(),0);return;}status.setText("This collection is not available for the current profile.");}}});
+        boolean fullGenres="__genres".equals(after)||after!=null&&after.startsWith("__category:");
+        if(menus!=null&&(!fullGenres||!menus.categories().rows().isEmpty())){applyMenuAction(after);maybeStartupReady();return;}
+        if(menuPreparation!=null){if(after!=null){menuAfter=after;active=menuPreparation;setBusy(true);}return;}
+        DisneyAuth.Profile profile=currentProfiles.active();String profileId=currentProfiles.activeId(),context=auth.menuContext(),avatar=profileAvatar;
+        Diagnostics.Operation op=new Diagnostics.Operation("catalog_menus");menuPreparation=op;menuAfter=after;
+        if(after!=null){active=op;setBusy(true);}
+        log.event("operation_started","catalog_menus","started",op,Diagnostics.obj("background_setup",after==null,"controls_disabled",busy,"loading_text_visible",false));
+        executor.execute(()->{
+            try{DisneyAuth.Menus loaded=fullGenres?auth.menus(profileId,avatar,op):auth.navigationMenus(profileId,avatar,op);op.check();menuCache.write(profile,context,loaded,avatar,op);op.finish(log,"success",Diagnostics.obj("account_verified",auth.verified(),"background_setup",true));
+                runOnUiThread(()->{if(destroyed||menuPreparation!=op)return;menuPreparation=null;
+                    if(currentProfiles==null||!profileId.equals(currentProfiles.activeId())){log.event("menu_result_discarded","startup_menus","cancel",op,Diagnostics.obj("profile_changed",true));return;}
+                    menus=loaded;boolean waiting=active==op;String action=menuAfter;menuAfter=null;
+                    if(waiting){active=null;setBusy(false);status.setText("");}startupMark("menus_ready");maybeStartupReady();
+                    if(waiting&&action!=null)try{applyMenuAction(action);}catch(Exception error){log.event("ui_transition_failure","catalog_menus","failure",op,Diagnostics.exception(error));showRecovery("catalog_menus",()->loadMenus(action));}
+                });
+            }catch(Exception error){op.finish(log,op.cancelled?"cancel":"failure",Diagnostics.obj("exception",Diagnostics.exception(error)));
+                runOnUiThread(()->{if(destroyed||menuPreparation!=op)return;menuPreparation=null;boolean waiting=active==op;String action=menuAfter;menuAfter=null;
+                    if(waiting){active=null;setBusy(false);status.setText(errorMessage(error,op));showRecovery("catalog_menus",()->loadMenus(action));}
+                    else log.event("background_menu_setup_unavailable","startup_menus","failure",op,Diagnostics.obj("retry_on_section_selection",true,"profile_screen_retained",true,"exception",Diagnostics.exception(error)));
+                });
+            }
+        });
     }
     private int scrollValue(){return rootScroll!=null?rootScroll.getScrollY():scene!=null?scene.scrollValue():0;}
     private EditText field(String hint,int type){
@@ -230,7 +276,7 @@ public final class MainActivity extends Activity {
     private void hideKeyboard(){InputMethodManager manager=(InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);if(manager!=null)manager.hideSoftInputFromWindow(getWindow().getDecorView().getWindowToken(),0);}
     private void setBusy(boolean value){
         if(value&&!busy)busyReturnFocus=getWindow().getDecorView().findFocus();busy=value;if(scene!=null)scene.busy(value);for(Button button:screenButtons)if(button!=cancel&&button!=reports)button.setEnabled(!value);if(email!=null)email.setEnabled(!value&&!codeRequested);if(code!=null)code.setEnabled(!value);
-        if(!value){if(scene!=null&&!scene.hasFocus()&&!dialogFocusPending){dialogReturnFocus=busyReturnFocus;dialogFocusPending=true;}busyReturnFocus=null;restoreDialogFocus();}
+        if(!value){if(scene!=null&&!scene.hasFocus()&&!dialogFocusPending){dialogReturnFocus=busyReturnFocus;dialogFocusPending=true;}busyReturnFocus=null;restoreDialogFocus();maybeStartupReady();}
     }
     private interface Job<T>{T call(Diagnostics.Operation operation)throws Exception;}
     private interface Done<T>{void accept(T value);}
@@ -240,8 +286,11 @@ public final class MainActivity extends Activity {
         log.event("operation_started",kind,"started",op,Diagnostics.obj("loading_text_visible",status.length()>0,"controls_disabled",busy));
         executor.execute(()->{
             try{T value=task.call(op);CatalogBrowser.Page loaded=value instanceof CatalogBrowser.Page page?page:value instanceof CatalogOpen opened?opened.page():null;if(loaded!=null&&railPage(loaded)){
-                    artwork.prepare(loaded.rows(),0,Math.min(8,loaded.rows().size()),false).get(45,TimeUnit.SECONDS);
-                    artwork.prepare(loaded.rows(),0,Math.min(3,loaded.rows().size()),true).get(45,TimeUnit.SECONDS);
+                    long artStarted=android.os.SystemClock.elapsedRealtime();boolean completed=true;
+                    java.util.concurrent.CompletableFuture<Void> first=artwork.prepare(loaded.rows(),0,Math.min(3,loaded.rows().size()),false);artwork.prepare(loaded.rows(),0,Math.min(1,loaded.rows().size()),true);
+                    try{first.get(200,TimeUnit.MILLISECONDS);}catch(java.util.concurrent.TimeoutException slowArtwork){completed=false;}
+                    artwork.prepare(loaded.rows(),3,Math.min(8,loaded.rows().size()),false);artwork.prepare(loaded.rows(),1,Math.min(3,loaded.rows().size()),true);
+                    log.event("initial_artwork_budget","catalog_ui","success",op,Diagnostics.obj("budget_ms",200,"elapsed_ms",android.os.SystemClock.elapsedRealtime()-artStarted,"initial_posters_ready",completed,"remaining_artwork_async",true,"catalog_actions_not_blocked_by_artwork",true));
                 }op.check();op.finish(log,"success",Diagnostics.obj("account_verified",auth.verified()));
                 runOnUiThread(()->{if(destroyed||active!=op){log.event("navigation_result_discarded",kind,"cancel",op,Diagnostics.obj("navigation_changed",true,"account_refresh_completed",true));return;}active=null;clearActivationDisplay();setBusy(false);status.setText("");try{done.accept(value);}catch(Exception error){log.event("ui_transition_failure",kind,"failure",op,Diagnostics.exception(error));status.setText("This screen could not open. Try again or open Diagnostic report.");if(retryable(kind))showRecovery(kind,()->run(kind,task,done));}});
             }catch(Exception error){op.finish(log,op.cancelled?"cancel":"failure",Diagnostics.obj("exception",Diagnostics.exception(error)));
@@ -281,10 +330,10 @@ public final class MainActivity extends Activity {
         email.setText("");code.setText("");showForm();status.setText("Sign-in canceled. Enter your email to start again.");setBusy(false);
     }
     private void signOutFromMain(){
-        if(busy)return;run("sign_out",op->{auth.signOut(op);return null;},ignored->{currentAccount=null;currentProfiles=null;menus=null;searchQuery="";lastSearchResults=null;searchGeneration++;watchlistDirty=false;clearForms();showMainMenu();});
+        if(busy)return;run("sign_out",op->{menuCache.clear(op);auth.signOut(op);return null;},ignored->{currentAccount=null;currentProfiles=null;menus=null;profileAvatar="";searchQuery="";lastSearchResults=null;searchGeneration++;watchlistDirty=false;clearForms();showMainMenu();});
     }
     private void enterAccount(DisneyAuth.Account account){
-        currentAccount=account;clearForms();showMainMenu();run("profiles",op->auth.profiles(op),profiles->{currentProfiles=profiles;if(profiles.active()!=null)showProfileHome(profiles);else{showMainMenu();showProfiles(profiles);}});
+        currentAccount=account;clearForms();showMainMenu();run("profiles",op->prepareProfileHome(auth.profiles(op),op),this::showProfileHome);
     }
     private void loadProfiles(){if(!busy){View origin=getWindow().getDecorView().findFocus();run("profiles",op->auth.profiles(op),profiles->showProfiles(profiles,origin));}}
     private void showProfiles(DisneyAuth.Profiles profiles){
@@ -380,10 +429,12 @@ public final class MainActivity extends Activity {
         });pin.requestFocus();
     }
     private void selectProfile(DisneyAuth.Profile profile,String pin){
-        run("profile_select",op->auth.selectProfile(profile.id(),pin,op),this::showProfileHome);
+        run("profile_select",op->prepareProfileHome(auth.selectProfile(profile.id(),pin,op),op),this::showProfileHome);
     }
-    private void showProfileHome(DisneyAuth.Profiles profiles){
-        currentProfiles=profiles;menus=null;searchQuery="";lastSearchResults=null;searchGeneration++;watchlistDirty=false;String pending=pendingMainSelection;pendingMainSelection=null;showMainMenu();loadMenus(pending);
+    private void showProfileHome(ProfileHome ready){
+        DisneyAuth.Profiles profiles=ready.profiles();currentProfiles=profiles;menus=ready.snapshot().menus();profileAvatar=ready.snapshot().avatar();startupAvatarReady=profileAvatar.isEmpty();
+        searchQuery="";lastSearchResults=null;searchGeneration++;watchlistDirty=false;String pending=pendingMainSelection;pendingMainSelection=null;showMainMenu();startupMark("profile_home_displayed");
+        if(profiles.active()!=null)loadMenus(pending);else showProfiles(profiles);
     }
     private void loadHome(String profileId){
         BrowserPosition origin=position(-1);run("catalog_home",op->auth.browse(profileId,new CatalogBrowser.Ref("deeplink","home",0),op),page->{pushPosition(origin);selectedSeasonId=null;showBrowser(page,-1,0);});
@@ -417,7 +468,7 @@ public final class MainActivity extends Activity {
         if(currentProfiles==null){List<CatalogBrowser.Row> rows=new ArrayList<>();for(String label:List.of("Featured","Seasonal","Stories Matter","Animation","Action/Adventure","Comedy"))rows.add(new CatalogBrowser.Row(label,"",null));pushPosition(position(-1));showBrowser(new CatalogBrowser.Page("Disney+","",List.copyOf(rows),null,"",Diagnostics.obj("sign_in_required",true),null,Map.of(),UiData.Info.EMPTY.withKind("categories"),null),1,0);return;}
         CatalogBrowser.Page scope=browserPage==null?null:browserPage.sections();
         if(scope!=null&&!CatalogBrowser.collections(scope).isEmpty()){pushPosition(position(-1));List<CatalogBrowser.Row> rows=CatalogBrowser.collections(scope);log.event("scoped_categories_opened","catalog_navigation","success",null,Diagnostics.obj("scope_title",scope.title(),"returned_collections",rows.size(),"provider_actions_preserved",true));showBrowser(new CatalogBrowser.Page(scope.title(),"",rows,null,"",Diagnostics.obj("network_or_studio_scoped",true),null,Map.of(),UiData.Info.EMPTY.withKind("categories"),null).withSections(scope),0,0);return;}
-        if(menus==null)loadMenus("__genres");else{pushPosition(position(-1));showBrowser(menus.categories(),0,0);}
+        if(menus==null||menus.categories().rows().isEmpty())loadMenus("__genres");else{pushPosition(position(-1));showBrowser(menus.categories(),0,0);}
     }
     private void openCatalog(CatalogBrowser.Ref target,int focus){
         if(busy||currentProfiles==null)return;
@@ -594,7 +645,7 @@ public final class MainActivity extends Activity {
     }
     private void cancelContentOperation(){
         if(active==null){status.setText("No operation is running.");return;}
-        Diagnostics.Operation stopped=active;boolean finishRefresh=stopped.kind.startsWith("catalog_")||stopped.kind.equals("playback_prepare");if(!finishRefresh)stopped.cancel();stopped.finish(log,"cancel",Diagnostics.obj("user_requested",true,"stale_result_will_be_discarded",finishRefresh,"account_refresh_allowed_to_finish",finishRefresh));active=null;setBusy(false);
+        Diagnostics.Operation stopped=active;if(stopped==menuPreparation)menuAfter=null;boolean finishRefresh=stopped.kind.startsWith("catalog_")||stopped.kind.equals("playback_prepare");if(!finishRefresh)stopped.cancel();stopped.finish(log,"cancel",Diagnostics.obj("user_requested",true,"stale_result_will_be_discarded",finishRefresh,"account_refresh_allowed_to_finish",finishRefresh));active=null;setBusy(false);
         status.setText("Operation canceled. Retry when ready.");
     }
     private void handleBack(){
@@ -640,5 +691,5 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onStart(){super.onStart();activityStopped=false;if(playbackController!=null)playbackController.hostStarted();startBackgroundTrailer();}
     @Override protected void onStop(){activityStopped=true;stopBackgroundTrailer("background",false);if(playbackController!=null)playbackController.hostStopped();super.onStop();}
-    @Override protected void onDestroy(){destroyed=true;searchGeneration++;searchTimer.removeCallbacksAndMessages(null);stopBackgroundTrailer("activity_destroyed",true);stopPlayback("activity_destroyed",false);if(active!=null&&!retryable(active.kind)&&!active.kind.equals("profile_select")){active.cancel();active.finish(log,"cancel",Diagnostics.obj("activity_destroyed",true));}active=null;catalogPrefetch=null;clearActivationDisplay();if(email!=null)email.setText("");if(code!=null)code.setText("");pendingEmail=null;if(artwork!=null)artwork.close();executor.shutdown();log.event("activity_destroyed","lifecycle","success",null,Diagnostics.obj("player_released",playbackController==null,"serialized_account_rotation_allowed_to_finish",true,"ui_results_discarded",true));super.onDestroy();}
+    @Override protected void onDestroy(){destroyed=true;searchGeneration++;searchTimer.removeCallbacksAndMessages(null);stopBackgroundTrailer("activity_destroyed",true);stopPlayback("activity_destroyed",false);if(active!=null&&!retryable(active.kind)&&!active.kind.equals("profile_select")){active.cancel();active.finish(log,"cancel",Diagnostics.obj("activity_destroyed",true));}active=null;menuPreparation=null;catalogPrefetch=null;clearActivationDisplay();if(email!=null)email.setText("");if(code!=null)code.setText("");pendingEmail=null;if(artwork!=null)artwork.close();executor.shutdown();log.event("activity_destroyed","lifecycle","success",null,Diagnostics.obj("player_released",playbackController==null,"serialized_account_rotation_allowed_to_finish",true,"ui_results_discarded",true));super.onDestroy();}
 }

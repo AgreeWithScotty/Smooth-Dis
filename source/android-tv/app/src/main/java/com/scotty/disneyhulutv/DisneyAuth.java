@@ -255,7 +255,7 @@ final class DisneyAuth {
         log.event("verified_session_saved","session_storage","success",op,Diagnostics.obj("encrypted",true,"account_verified",true));return account;
     }
     Account restore(Diagnostics.Operation op)throws Exception{
-        long expected=generation();synchronized(this){verified=false;}JSONObject saved=store.read();if(saved==null)throw new Failure("session_restore","no_saved_session",0);
+        long expected=generation();synchronized(this){verified=false;profileCheckpointOperation=null;profileCheckpoint=null;}JSONObject saved=store.read();if(saved==null)throw new Failure("session_restore","no_saved_session",0);
         JSONObject refreshed=graph("refreshToken","refreshToken",REFRESH,Diagnostics.obj("input",Diagnostics.obj("refreshToken",saved.getString("refreshToken"))),"Bearer "+CLIENT_KEY,"session_refresh",op);
         JSONObject session=session(refreshed);
         // Preserve server rotation for the previously verified account even if the next request loses connectivity.
@@ -285,10 +285,15 @@ final class DisneyAuth {
         Account result=new Account(session.getBoolean("isSubscriber"),session.getBoolean("inSupportedLocation"),entitlements==null?0:entitlements.length());
         log.event("account_verified","session_verify","success",op,Diagnostics.obj("account_present",true,"subscriber",result.subscriber(),"supported_location",result.supportedLocation(),"entitlement_count",result.entitlements(),"account_identifiers_omitted",true));return result;
     }
+    private Diagnostics.Operation profileCheckpointOperation;
+    private Profiles profileCheckpoint;
+    private long profileCheckpointEpoch;
     Profiles profiles(Diagnostics.Operation op)throws Exception{
         // Refresh and verify the saved account before accessing profile-specific data.
         ensureVerified(op);long expected=generation();
-        return readProfiles(requiredText(store.read(),"accessToken","profiles"),expected,op);
+        if(profileCheckpointOperation==op&&profileCheckpointEpoch==expected&&profileCheckpoint!=null){op.check();log.event("profile_checkpoint_reused","profiles","success",op,Diagnostics.obj("same_operation",true,"server_verified",true,"private_values_omitted",true));return profileCheckpoint;}
+        Profiles result=readProfiles(requiredText(store.read(),"accessToken","profiles"),expected,op);
+        profileCheckpointOperation=op;profileCheckpointEpoch=expected;profileCheckpoint=result;return result;
     }
     private void ensureVerified(Diagnostics.Operation op)throws Exception{
         boolean fresh; synchronized(this){fresh=verified&&SystemClock.elapsedRealtime()-verifiedAt<15*60*1000;}
@@ -469,7 +474,7 @@ final class DisneyAuth {
     }
     record Menus(CatalogBrowser.Page brands,CatalogBrowser.Page categories,Map<String,CatalogBrowser.Row> destinations,String avatar){}
     private static String categoryKey(String label){String key=label.trim().replaceAll("\\s+"," ").toLowerCase(Locale.ROOT);return Set.of("action/adventure","action & adventure","action and adventure").contains(key)?"action/adventure":key;}
-    Menus menus(String selectedId,Diagnostics.Operation op)throws Exception{
+    Menus menus(String selectedId,String avatar,Diagnostics.Operation op)throws Exception{
         // The current maintained provider client uses this published Brands set.
         // Each selectable brand keeps the actual returned browse action.
         CatalogBrowser.Page brandSource=browse(selectedId,new CatalogBrowser.Ref("set","552e2219-3eba-4bbd-94df-e99fca24553a",0),op,true);
@@ -507,6 +512,21 @@ final class DisneyAuth {
         if(categories.isEmpty())throw new Failure("catalog_menus","no_categories_returned",0);
         CatalogBrowser.Page brandPage=new CatalogBrowser.Page("Disney+","",List.copyOf(brands),null,"",Diagnostics.obj("brand_count",brands.size()),null,Map.of(),UiData.Info.EMPTY.withKind("brands"),null);
         CatalogBrowser.Page categoryPage=new CatalogBrowser.Page("Disney+","",List.copyOf(categories),null,"",Diagnostics.obj("category_count",categories.size()),null,Map.of(),UiData.Info.EMPTY.withKind("categories"),null);
+        Map<String,CatalogBrowser.Row> destinations=menuNavigation(brands,op);
+        log.event("provider_menus_loaded","catalog_menus","success",op,Diagnostics.obj("brand_count",brands.size(),"category_count",categories.size(),"category_art_count",categories.stream().filter(row->!row.info().art().hero().isEmpty()).count(),"featured_art_present",categories.stream().anyMatch(row->row.label().equals("Featured")&&!row.info().art().hero().isEmpty()),"destination_count",destinations.size(),"profile_avatar_returned",!avatar.isEmpty(),"provider_targets_preserved",true));return new Menus(brandPage,categoryPage,Map.copyOf(destinations),avatar);
+    }
+    Menus navigationMenus(String selectedId,String avatar,Diagnostics.Operation op)throws Exception{
+        CatalogBrowser.Page source=browse(selectedId,new CatalogBrowser.Ref("set","552e2219-3eba-4bbd-94df-e99fca24553a",0),op,true);
+        List<CatalogBrowser.Row> brands=new ArrayList<>();for(String name:List.of("Disney","Pixar","Marvel","Star Wars","National Geographic","The Simpsons"))for(CatalogBrowser.Row row:source.rows())if(row.label().equalsIgnoreCase(name)||name.equals("Disney")&&row.label().equalsIgnoreCase("Disney+")){brands.add(new CatalogBrowser.Row(name,row.description(),row.target(),row.play(),row.info()));break;}
+        for(CatalogBrowser.Row row:source.rows())if(row.target()!=null&&brands.stream().noneMatch(r->r.target()!=null&&r.target().equals(row.target())))brands.add(row);
+        if(brands.isEmpty())throw new Failure("catalog_menus","no_brand_collections_returned",0);
+        CatalogBrowser.Page brandPage=new CatalogBrowser.Page("Disney+","",List.copyOf(brands),null,"",Diagnostics.obj("brand_count",brands.size()),null,Map.of(),UiData.Info.EMPTY.withKind("brands"),null);
+        CatalogBrowser.Page deferred=new CatalogBrowser.Page("Disney+","",List.of(),null,"",Diagnostics.obj("deferred_genre_metadata",true),null,Map.of(),UiData.Info.EMPTY.withKind("categories"),null);
+        Map<String,CatalogBrowser.Row> destinations=menuNavigation(brands,op);
+        log.event("navigation_bootstrap","startup_menus","success",op,Diagnostics.obj("brand_count",brands.size(),"destination_count",destinations.size(),"genre_pages_deferred",true,"provider_targets_preserved",true));
+        return new Menus(brandPage,deferred,destinations,avatar);
+    }
+    private Map<String,CatalogBrowser.Row> menuNavigation(List<CatalogBrowser.Row> brands,Diagnostics.Operation op)throws Exception{
         Map<String,CatalogBrowser.Row> destinations=new LinkedHashMap<>();
         try{JSONObject navSpec=configuration(op).getJSONObject("services").getJSONObject("explore").getJSONObject("client").getJSONObject("endpoints").getJSONObject("getGlobalNav");if(!"GET".equals(navSpec.getString("method"))||!"https://disney.api.edge.bamgrid.com/explore/{version}/globalNav".equals(navSpec.getString("href")))throw new Failure("catalog_navigation","unexpected_endpoint",0);
             JSONObject nav=request(navSpec.getString("href").replace("{version}","v1.10"),null,"Bearer "+requiredText(store.read(),"accessToken","catalog_navigation"),"catalog_navigation",op);destinations.putAll(CatalogBrowser.navigation(nav));
@@ -515,10 +535,10 @@ final class DisneyAuth {
         destinations.putIfAbsent("For You",new CatalogBrowser.Row("For You","",new CatalogBrowser.Ref("deeplink","home",0)));
         destinations.putIfAbsent("Watchlist",new CatalogBrowser.Row("Watchlist","",new CatalogBrowser.Ref("deeplink","watchlist",0)));
         for(CatalogBrowser.Row row:brands)if(row.label().equalsIgnoreCase("Hulu")||row.label().equalsIgnoreCase("ESPN"))destinations.putIfAbsent(row.label().equalsIgnoreCase("Hulu")?"Hulu":"ESPN",row);
-        String avatar="";try{Profiles current=readProfiles(requiredText(store.read(),"accessToken","profile_avatar"),generation(),op);if(current.active()!=null)avatar=profileAvatar(current.active(),op);}catch(Exception error){op.check();log.event("optional_profile_avatar_unavailable","profile_avatar","failure",op,Diagnostics.exception(error));}
-        log.event("provider_menus_loaded","catalog_menus","success",op,Diagnostics.obj("brand_count",brands.size(),"category_count",categories.size(),"destination_count",destinations.size(),"profile_avatar_returned",!avatar.isEmpty(),"provider_targets_preserved",true));return new Menus(brandPage,categoryPage,Map.copyOf(destinations),avatar);
+        return Map.copyOf(destinations);
     }
-    private String profileAvatar(Profile profile,Diagnostics.Operation op)throws Exception{
+    String menuContext(){return avatarRegion+"|"+avatarLanguage+"|"+avatarMaturity;}
+    String profileAvatar(Profile profile,Diagnostics.Operation op)throws Exception{
         if(!profile.avatarId().matches("[A-Za-z0-9_-]{1,200}")||!avatarRegion.matches("[A-Za-z]{2}")||!avatarLanguage.matches("[A-Za-z-]{2,20}")||!avatarMaturity.matches("[0-9]{1,6}"))throw new Failure("profile_avatar","missing_avatar_context",0);
         JSONObject spec=configuration(op).getJSONObject("services").getJSONObject("content").getJSONObject("client").getJSONObject("endpoints").getJSONObject("getAvatars");
         String expected="https://disney.api.edge.bamgrid.com/avatar/v1.9/batch?language={appLanguage}&country_code={region}&audience=k-{kidsModeEnabled},l-true&maturity={impliedMaturityRating}&avatarIds={avatarIds}";

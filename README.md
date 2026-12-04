@@ -1,8 +1,12 @@
 # Smooth Disney+
 
+This build speeds up the profile picture and browsing startup. Genre pages are fetched when first entered, with their original artwork preserved. Verified profile-scoped navigation and genre menus use an encrypted cache. Initial artwork waiting is bounded to 200 ms.
+
+On the authorized TV emulator, repeat cold launches were fully drawn in 1.31–1.53 seconds. The picture-readiness median fell from 5.34 seconds to 1.20 seconds. Startup response bodies fell from 4.71 MB to 125 KB. Hardware/network conditions may differ.
+
 ## Remote controls and catalog corrections
 
-Version **0.7.1-remote-navigation-private** implements documented minimal-remote playback:
+Version **0.7.2-startup-private** implements documented minimal-remote playback:
 Center plays/pauses, Left/Right seeks, held directions scrub, and Up/Down reveals
 the controls. Explicit focus paths connect every screen region, and profile
 popup cancellation returns to the avatar. Nested provider collection tiles are
@@ -13,8 +17,8 @@ The locked arc remains unchanged. Selected studio logos and genre names keep the
 normal colors; the underline alone indicates focus. Dedicated media keys also
 route through the foreground system media session.
 
-- [Signed APK](packages/android-tv/0.7.1/Disney-Hulu-Login-Private-0.7.1.apk)
-- [Full source and redacted run evidence](packages/android-tv/0.7.1/Disney-Hulu-Login-Source-0.7.1.zip)
+- [Signed APK](packages/android-tv/0.7.2/Disney-Hulu-Login-Private-0.7.2.apk)
+- [Full source and redacted run evidence](packages/android-tv/0.7.2/Disney-Hulu-Login-Source-0.7.2.zip)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Behavior audit and research](source/android-tv/design/STREAMING_BEHAVIOR_AUDIT.md)
@@ -28,31 +32,61 @@ captured or uploaded. Main/testing development only; no public release.
 
 ## Branches
 
+
+
 - `main` = new builds
+
 - `testing` = test channel
+
 - `release` = public channel
+
+
 
 Updates go `main` -> `testing` -> `release`, never straight to `release`.
 
+
+
 ## Downloads
 
+
+
 - Test: https://github.com/AgreeWithScotty/Smooth-Dis/releases/download/testing/SmoothDis-testing.apk
+
 - Public: https://github.com/AgreeWithScotty/Smooth-Dis/releases/latest/download/SmoothDis.apk
+
+
 
 Pages: https://agreewithscotty.github.io/Smooth-Dis/
 
+
+
 These release URLs stay empty until **Update repository** publishes an APK. Commit the signed file as `dist/SmoothDis-<version>.apk` on `testing` or `release`.
+
+
 
 ## Install with Downloader
 
+
+
 1. On the Android TV, install **Downloader** by AFTVnews from the Play Store if it is not already installed.
+
 2. Open Downloader.
+
 3. Enter the test URL or the public URL above and start the download.
+
 4. When the APK finishes, install it. If Android asks, allow Downloader to install unknown apps, then install again.
+
 5. Open **Smooth Dis** from the app list.
+
+
 
 ## Actions
 
+
+
 **Build APK** runs on pushes to `main` and `testing`, and manually. It succeeds with a notice when the branch has no Android project, or when the project has no Gradle wrapper yet.
 
+
+
 **Update repository** runs manually from Actions (`workflow_dispatch` on `main`). It publishes the newest `dist/*.apk` on `testing` as the `testing` prerelease (`SmoothDis-testing.apk`, not Latest). When `release` has an APK, it publishes `v<version>` as Latest, including `SmoothDis.apk`.
+

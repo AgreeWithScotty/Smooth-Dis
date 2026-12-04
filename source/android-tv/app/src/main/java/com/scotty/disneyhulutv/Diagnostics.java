@@ -14,14 +14,17 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /** Structural facts only. Never pass arbitrary request/response bodies or exception messages. */
 final class Diagnostics {
     private final File current,previous;
+    private final long createdAt=SystemClock.elapsedRealtime();
+    private final JSONObject environment;
     private final String run=UUID.randomUUID().toString();
     private boolean failed;
     private final List<String> pending=new ArrayList<>();
     Diagnostics(Context context){
         current=new File(context.getFilesDir(),"diagnostics.jsonl");previous=new File(context.getFilesDir(),"diagnostics-previous.jsonl");
-        event("environment","startup","success",null,obj("release",BuildConfig.VERSION_NAME,"version_code",BuildConfig.VERSION_CODE,
+        environment=obj("release",BuildConfig.VERSION_NAME,"version_code",BuildConfig.VERSION_CODE,
             "android_api",Build.VERSION.SDK_INT,"android_release",Build.VERSION.RELEASE,"manufacturer",Build.MANUFACTURER,
-            "model",Build.MODEL,"abis",new JSONArray(Arrays.asList(Build.SUPPORTED_ABIS)),"logging_failure",failed));
+            "model",Build.MODEL,"abis",new JSONArray(Arrays.asList(Build.SUPPORTED_ABIS)),"logging_failure",failed);
+        event("environment","startup","success",null,environment);
         Thread.UncaughtExceptionHandler old=Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread,error)->{event("uncaught_exception","runtime","failure",null,exception(error));if(old!=null)old.uncaughtException(thread,error);});
     }
@@ -45,7 +48,7 @@ final class Diagnostics {
         }catch(Exception e){return obj("invalid_route",true);}
     }
     synchronized void event(String name,String stage,String outcome,Operation op,JSONObject details){
-        String line=obj("time_utc",java.time.Instant.now().toString(),"run_id",run,"release",BuildConfig.VERSION_NAME,"event",name,
+        String line=obj("time_utc",java.time.Instant.now().toString(),"since_start_ms",SystemClock.elapsedRealtime()-createdAt,"run_id",run,"release",BuildConfig.VERSION_NAME,"event",name,
             "stage",stage,"outcome",outcome,"operation_id",op==null?null:op.id,"operation",op==null?null:op.kind,
             "elapsed_ms",op==null?0:SystemClock.elapsedRealtime()-op.started,"logging_failure",failed,"details",details).toString();
         try{
@@ -55,7 +58,7 @@ final class Diagnostics {
     }
     synchronized String report(){
         StringBuilder report=new StringBuilder(obj("event","report_status","release",BuildConfig.VERSION_NAME,"run_id",run,
-            "logging_failure",failed,"private_values_included",false).toString()).append('\n');
+            "logging_failure",failed,"private_values_included",false,"environment",environment).toString()).append('\n');
         for(File f:new File[]{previous,current})if(f.isFile())try{report.append(new String(java.nio.file.Files.readAllBytes(f.toPath()),StandardCharsets.UTF_8));}
             catch(IOException error){failed=true;report.append(obj("event","report_read_failure","logging_failure",true,"exception",exception(error))).append('\n');}
         for(String line:pending)report.append(line).append('\n');return report.toString();

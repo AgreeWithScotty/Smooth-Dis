@@ -1,6 +1,55 @@
 # Working status — December 3, 2026
 
-## Current: 0.7.1 remote, catalog and focus corrections
+## Current: 0.7.2 startup performance
+
+Signed private build `0.7.2-startup-private` (code 29), APK SHA-256
+`a7dff9fc7d30f1e45bec7c99315b10b0398595ca502f5a9a6bfc8d99abfa9cdd`, passed 56 focused real-run checks. The account remains signed in.
+Main/testing development upload is authorized; no release promotion is authorized.
+
+The old startup made 21 requests and consumed about 4.71 MB of response bodies
+before showing the actual profile picture/unlocking the menu. Three old runs
+showed the picture after 6,152 / 5,307 / 5,338 ms from diagnostic initialization.
+Current picture readiness is 1,203 ms median; Android's complete cold-launch
+fully-drawn measurements are 1,526 / 1,384 / 1,310 ms. Reopens make four requests
+and consume about 125 KB. Account and profile verification still happen on every
+launch; cached menus are not authentication.
+
+Startup now resolves the profile/avatar and loads only the real Brands set and
+global navigation. Full genre metadata is deferred to first Genres entry, using
+the unchanged provider page query and original artwork. Navigation/genre data
+is cached with AES-GCM, keyed to the freshly verified profile/avatar and full
+presentation/restriction context, with a fifteen-minute freshness bound. Sign-out
+clears the presentation cache. Background menu preparation does not globally lock
+the landing controls or replace the user's scene/focus. Initial title artwork
+waiting is bounded to 200 ms, with existing preloading continuing asynchronously.
+
+Actual checks cover all 31 genre actions/order, 21 Hulu studio actions, cached
+Disney actions, a real combined movie/series genre and title description, twenty
+top-anchored scroll steps, the compound A&E catalog and its show's season page,
+provider search, actual encrypted Finding Nemo playback with accepted native DRM,
+decoded/advancing frames, remote Back/pause/idle hiding and private chooser cancel.
+Original provider genre artwork was visually reviewed after the smaller-response
+prototype was rejected. Arc source/reference/lock bytes are unchanged.
+
+Only MainActivity, DisneyAuth, Diagnostics, MenuCache, TvUi and the app version
+changed. Selected-media/player/DRM, credential storage, rail, remote controls,
+artwork loader and episode/trailer routing bytes match 0.7.1. No dependency changed;
+all 39 runtime dependencies are the previously verified graph. Debug/release
+builds and both lint variants passed. Diagnostics now retain environment in report
+headers after rotation and include monotonic startup timings. Complete reports
+have actual Content-URI receipts and verified hashes.
+
+Evidence is in evidence/releases/0.7.2/account-check/startup-verification.json and
+its original exports, native remote observations and Android framework timings.
+The rejected/unshipped descriptor prototypes remain local and are excluded from
+the source archive. Timings are emulator measurements; physical hardware/network
+performance, fresh activation, other-profile/PIN/Junior changes, cache expiry,
+live media, injected outages and cloud progress sync were not exercised here.
+The broader 208-check 0.7.1 verification below is historical, not rerun wholesale.
+
+# Prior working status — December 3, 2026
+
+## Prior: 0.7.1 remote, catalog and focus corrections
 
 Private signed build `0.7.1-remote-navigation-private` (code 28) passed 208 real
 provider/native checks on the authorized Android TV API 36 emulator. Its APK

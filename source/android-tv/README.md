@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.7.1-remote-navigation-private** opens to the profile landing
+provider. Current version **0.7.2-startup-private** opens to the profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -15,6 +15,21 @@ title logo (text fallback) plus rating/year/runtime inside its bottom edge.
 Title details, Continue Watching, season and episode pages use the same styling. The existing native
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
+
+Version 0.7.2 removes full genre/catalog setup from startup. The active profile
+and its picture resolve first; only brands and provider navigation are needed
+before browsing. Full genre metadata loads on first Genres entry with its original
+artwork, then uses a profile-scoped AES-GCM cache for fifteen minutes. Cache data
+never grants authentication: every launch still verifies the account and profile.
+Menu preparation keeps the landing controls usable. Initial title artwork gets
+a maximum 200 ms head start and continues preloading in the background.
+
+Three real cold reopens on the API 36 TV emulator were fully drawn in
+1.31–1.53 seconds. Picture readiness fell from a 5.34-second median to 1.20 seconds;
+startup response bodies fell from 4.71 MB/21 requests to 125 KB/four requests.
+See [design/STARTUP_PERFORMANCE.md](design/STARTUP_PERFORMANCE.md) for exact metrics,
+real provider/native evidence and physical-device limits. Credential storage,
+player/DRM, remote/rail behavior, artwork fitting and the full arc remain unchanged.
 
 Version 0.7.1 follows Android's documented minimal-remote playback controls:
 Center plays/pauses, Left/Right seeks, holding a direction scrubs, and Up/Down

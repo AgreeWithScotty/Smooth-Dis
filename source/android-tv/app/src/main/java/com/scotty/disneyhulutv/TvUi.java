@@ -17,6 +17,7 @@ final class TvUi {
         boolean signedIn();void back();void account();void report();void genres();void home();
         void open(CatalogBrowser.Row row,int index);void play(CatalogBrowser.PlayRef action,int index);
         void next();void prefetch(int position);void destination(String label);void profiles();void details(CatalogBrowser.Row row,int index);
+        default void avatarReady(){}
         void save(WatchlistAction action);
         void restart(CatalogBrowser.PlayRef action,int index);
     }
@@ -189,7 +190,7 @@ final class TvUi {
         log.event("arc_guide_visibility","arc_ui","success",null,Diagnostics.obj("studio_menu",main,"provider_studios",providerStudios,"continuous_guide",true,"line_path_unchanged",true));return s;
     }
     Stage landing(String profileName,String avatar,boolean signedIn,Actions actions){
-        Stage s=new Stage();header(s,"Smooth Disney+",actions,true);ImageView portrait=image(s,240,54,430,430,true,avatar,false);portrait.setContentDescription("Active profile image");if(!avatar.isEmpty())images.preload(avatar).thenAccept(bitmap->portrait.post(()->{if(portrait.isAttachedToWindow())log.event("profile_avatar_presented","profile_avatar",bitmap!=null?"success":"failure",null,Diagnostics.obj("actual_provider_image",bitmap!=null,"profile_values_omitted",true));}));portrait.setClickable(true);portrait.setFocusable(true);portrait.setOnClickListener(v->actions.profiles());s.controls.add(portrait);portrait.setOnFocusChangeListener((v,has)->{portrait.setAlpha(has?.8f:1f);});
+        Stage s=new Stage();header(s,"Smooth Disney+",actions,true);ImageView portrait=image(s,240,54,430,430,true,avatar,false);portrait.setContentDescription("Active profile image");if(!avatar.isEmpty())images.preload(avatar).thenAccept(bitmap->portrait.post(()->{if(portrait.isAttachedToWindow()){log.event("profile_avatar_presented","profile_avatar",bitmap!=null?"success":"failure",null,Diagnostics.obj("actual_provider_image",bitmap!=null,"profile_values_omitted",true));if(bitmap!=null)actions.avatarReady();}}));portrait.setClickable(true);portrait.setFocusable(true);portrait.setOnClickListener(v->actions.profiles());s.controls.add(portrait);portrait.setOnFocusChangeListener((v,has)->{portrait.setAlpha(has?.8f:1f);});
         if(avatar.isEmpty()){TextView generic=text("◉",170,false);generic.setGravity(Gravity.CENTER);generic.setTextColor(BRONZE);generic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);s.put(generic,325,140,255,240);generic.setClickable(false);}
         TextView name=text(signedIn?profileName:"",32,true);name.setGravity(Gravity.CENTER);name.setMaxLines(1);name.setAutoSizeTextTypeUniformWithConfiguration(22,32,1,TypedValue.COMPLEX_UNIT_PX);s.put(name,190,493,525,36);
         int y=150;TextView first=null;for(String label:List.of("For You","Disney+","Hulu","ESPN","Watchlist","Continue Watching")){TextView item=text(label,19,true);item.setGravity(Gravity.CENTER_VERTICAL);item.setPadding(17,0,0,0);item.setFocusable(true);item.setClickable(true);item.setContentDescription(label);item.setBackground(new LandingFocus());item.setOnFocusChangeListener((v,has)->{item.setTextColor(has?CORAL:IVORY);item.invalidate();});item.setOnClickListener(v->actions.destination(label));s.put(item,724,y,219,38);s.controls.add(item);if(first==null)first=item;y+=39;}

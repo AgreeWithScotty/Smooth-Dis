@@ -53,9 +53,17 @@ final class DisneyAuth {
     synchronized void invalidate(){epoch++;deviceToken=null;deviceRefresh=null;deviceSession=null;deviceRegion=null;pendingEmail=null;verified=false;verifiedSessionId=null;}
     synchronized long generation(){return epoch;}
     synchronized void check(long expected,Diagnostics.Operation op)throws IOException{op.check();if(expected!=epoch)throw new InterruptedIOException("Replaced attempt");}
+    private static boolean catalogReadPath(URI uri){
+        String path=uri.getPath();
+        if(path.matches("/explore/v1\\.10/(?:deeplink|globalNav|search|(?:page|season)/[A-Za-z0-9_-]{1,200})"))return true;
+        if(!uri.getRawPath().matches("/explore/v1\\.10/(?:set|searchSet)/(?:[A-Za-z0-9_.~!()*'-]|%[A-Fa-f0-9]{2}){1,12288}"))return false;
+        String prefix=uri.getRawPath().startsWith("/explore/v1.10/set/")?"/explore/v1.10/set/":"/explore/v1.10/searchSet/";
+        String segment=path.substring(prefix.length());
+        return !segment.equals(".")&&!segment.equals("..")&&segment.length()<=4096&&!segment.contains("/")&&!segment.contains("\\")&&segment.chars().allMatch(c->c>=33&&c<=126);
+    }
     private static boolean validRoute(String address,boolean configOnly){
         try{URI u=new URI(address);if(!"https".equals(u.getScheme())||u.getRawUserInfo()!=null||u.getRawFragment()!=null||(u.getPort()!=-1&&u.getPort()!=443))return false;
-            if(configOnly)return CONFIG.equals(address)||("disney.api.edge.bamgrid.com".equals(u.getHost())&&u.getPath().equals("/avatar/v1.9/batch"))||("disney.api.edge.bamgrid.com".equals(u.getHost())&&u.getPath().matches("/explore/v1\\.10/(?:deeplink|globalNav|search|(?:page|set|season|searchSet)/[A-Za-z0-9_-]{1,200})"));
+            if(configOnly)return CONFIG.equals(address)||("disney.api.edge.bamgrid.com".equals(u.getHost())&&u.getPath().equals("/avatar/v1.9/batch"))||("disney.api.edge.bamgrid.com".equals(u.getHost())&&catalogReadPath(u));
             if(u.getRawQuery()!=null)return false;
             if("disney.playback.edge.bamgrid.com".equals(u.getHost()))return u.getPath().matches("/v7/playback/ctr-(?:high|regular)");
             if("disney.api.edge.bamgrid.com".equals(u.getHost()))return Set.of("/graph/v1/device/graphql","/v1/public/graphql","/token","/explore/v1.10/userState","/telemetry").contains(u.getPath());
@@ -67,7 +75,7 @@ final class DisneyAuth {
     }
     static String userAgent(){return "BAMSDK/v19.0.0 ("+CLIENT+" "+BuildConfig.VERSION_NAME+"; v7.0/v19.0.0; android; tv)";}
     private JSONObject requestBytes(String address,byte[] payload,String contentType,String authorization,String stage,Diagnostics.Operation op)throws Exception{
-        if(!validRoute(address,payload==null))throw new Failure(stage,"untrusted_endpoint",0);
+        if(!validRoute(address,payload==null)){log.event("http_route_rejected",stage,"failure",op,Diagnostics.obj("attempt_id",UUID.randomUUID().toString(),"route",Diagnostics.route(address),"method",payload==null?"GET":"POST","http_status",0,"request_sent",false,"reason","outside_declared_endpoint_path"));throw new Failure(stage,"untrusted_endpoint",0);}
         op.check();String attempt=UUID.randomUUID().toString();long started=SystemClock.elapsedRealtime();int status=0;
         HttpURLConnection c=(HttpURLConnection)new URL(address).openConnection();
         try{
@@ -127,6 +135,7 @@ final class DisneyAuth {
                 else if(lower.contains("unauthoriz")||lower.contains("forbidden"))category="authorization";
                 List<String> protocolTerms=new ArrayList<>();if(stage.equals("playback_media"))for(String term:List.of("playbackId","attributes","codecs","video","supportsMultiCodecMaster","protocol","frameRates","assetInsertionStrategy","playbackInitializationContext","resolution","required","missing","invalid","unknown","unsupported","deserialize","unrecognized","SGAI","ONLINE","h264","header","query","Accept","Authorization","Content-Type","Bearer","X-BAMSDK-Platform","X-BAMSDK-Version","X-BAMSDK-Client","parameter","token","version","platform","client","configuration","field","operation"))if(lower.contains(term.toLowerCase(Locale.ROOT)))protocolTerms.add(term);
                 boolean publicHeaderMessage=stage.equals("playback_media")&&lower.contains("header")&&lower.contains("version")&&!lower.contains("authorization")&&!lower.contains("cookie")&&!lower.contains("token")&&message.matches("[A-Za-z '\".,:;()_-]{1,180}")&&!message.matches(".*[A-Za-z]{24,}.*");
+                if(stage.startsWith("catalog_"))for(String term:List.of("setId","contentSetId","pageId","containerId","collectionId","refId","refIdType","UUID","cursor","pagination","limit","offset","required","missing","invalid","format","filter","parameter","supported","type","pipe","string","identifier","context"))if(lower.contains(term.toLowerCase(Locale.ROOT)))protocolTerms.add(term);
                 summaries.put(Diagnostics.obj("code",safeCode(code),"category",category,"message_length",message.length(),"protocol_terms",new JSONArray(protocolTerms),"public_header_validation",publicHeaderMessage?message:null,"source_locations",positions,"raw_message_omitted",!publicHeaderMessage));
             }
             if(data.has("error"))codes.put(safeCode(data.optString("error_code",data.optString("error"))));
@@ -333,8 +342,15 @@ final class DisneyAuth {
     CatalogBrowser.Page catalog(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op)throws Exception{
         CatalogBrowser.Page root=browse(selectedId,target,op);
         if(!root.info().kind().equals("collection"))return root;
-        List<CatalogBrowser.Row> collections=CatalogBrowser.collections(root);if(collections.isEmpty())return root;
-        List<CatalogBrowser.Ref> sources=collections.stream().map(CatalogBrowser.Row::target).distinct().collect(java.util.stream.Collectors.toList());
+        List<CatalogBrowser.Row> collections=CatalogBrowser.collections(root);
+        if(collections.isEmpty()){
+            List<CatalogBrowser.Row> titles=root.rows().stream().filter(CatalogBrowser::titleRow).collect(java.util.stream.Collectors.toList());
+            long unresolved=root.rows().stream().filter(r->r.info().kind().equals("collection")&&r.target()==null).count();
+            if(unresolved>0){log.event("catalog_unresolved_collections","catalog_feed","failure",op,Diagnostics.obj("source_reference",CatalogBrowser.referenceFingerprint(target),"unresolved_count",unresolved,"structure",root.structure()));if(titles.isEmpty())throw new Failure("catalog_feed","unsupported_returned_collection_reference",0);}
+            return new CatalogBrowser.Page(root.title(),root.description(),List.copyOf(titles),root.next(),root.pagination(),root.structure(),root.play(),root.genres(),root.info(),root.trailer(),root.save(),root.sections());
+        }
+        List<CatalogBrowser.Ref> sources=collections.stream().map(CatalogBrowser.Row::target).distinct().collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+        if(root.next()!=null&&!sources.contains(root.next()))sources.add(root.next());
         log.event("catalog_feed_discovered","catalog_feed","success",op,Diagnostics.obj("source_reference",CatalogBrowser.referenceFingerprint(target),"returned_collections",collections.size(),"provider_collection_actions",CatalogBrowser.rowStructure(collections),"source_scope","selected_provider_hub","guessed_references",false));
         CatalogBrowser.Page first=browseFeed(selectedId,CatalogBrowser.feed(root.title(),root.info(),sources,root),op);
         List<CatalogBrowser.Row> rows=new ArrayList<>();Set<String> seen=new HashSet<>();
@@ -349,13 +365,15 @@ final class DisneyAuth {
             op.check();CatalogBrowser.Ref source=pending.removeFirst();String fingerprint=CatalogBrowser.referenceFingerprint(source);if(!visited.add(fingerprint))continue;
             if(visited.size()>2000||pending.size()>1000)throw new Failure("catalog_feed","provider_collection_graph_bound",0);
             CatalogBrowser.Page page=browse(selectedId,source,op);step++;int before=rows.size();
-            for(CatalogBrowser.Row row:page.rows()){
+            boolean entity=Set.of("movie","series").contains(page.info().kind());
+            if(entity){CatalogBrowser.Row row=new CatalogBrowser.Row(page.title(),page.description(),source,page.play(),page.info());if(seen.add(CatalogBrowser.titleFingerprint(row)))rows.add(row);else duplicates++;}
+            for(CatalogBrowser.Row row:entity?List.<CatalogBrowser.Row>of():page.rows()){
                 if(CatalogBrowser.titleRow(row)){if(seen.add(CatalogBrowser.titleFingerprint(row)))rows.add(row);else duplicates++;}
                 else if(row.info().kind().equals("collection")&&row.target()!=null&&!row.label().equalsIgnoreCase("hero"))pending.addLast(row.target());else structural++;
             }
             if(page.next()!=null){if(page.next().equals(source))throw new Failure("catalog_feed","non_advancing_provider_page",0);pending.addLast(page.next());}
             sources.put(fingerprint);
-            log.event("catalog_feed_source","catalog_feed","success",op,Diagnostics.obj("feed_id",target.id(),"source_fingerprint",fingerprint,"source_kind",source.kind(),"source_offset",source.offset(),"returned_rows",page.rows().size(),"appended_titles",rows.size()-before,"remaining_sources",pending.size(),"provider_next_page",page.next()!=null,"source_step",step));
+            log.event("catalog_feed_source","catalog_feed","success",op,Diagnostics.obj("feed_id",target.id(),"source_fingerprint",fingerprint,"source_kind",source.kind(),"source_offset",source.offset(),"root_kind",page.info().kind(),"direct_entity_preserved",entity,"returned_rows",page.rows().size(),"appended_titles",rows.size()-before,"remaining_sources",pending.size(),"provider_next_page",page.next()!=null,"source_step",step));
         }
         CatalogBrowser.Ref next=pending.isEmpty()?null:new CatalogBrowser.Ref("feed",target.id(),step,new CatalogBrowser.FeedCursor(cursor.title(),cursor.info(),List.copyOf(pending),visited,cursor.sections()));
         JSONObject facts=Diagnostics.obj("feed_id",target.id(),"source_steps",step-target.offset(),"source_fingerprints",sources,"returned_titles",rows.size(),"duplicates_in_batch",duplicates,"structural_rows_filtered",structural,"remaining_sources",pending.size(),"next_page_available",next!=null,"provider_membership",CatalogBrowser.rowStructure(rows),"source_scope","selected_provider_collections");
@@ -381,6 +399,10 @@ final class DisneyAuth {
         }
         String name=switch(resolved.kind()){case "set"->"getSet";case "search_set"->"getSearchSet";case "season"->"getSeason";default->"getPage";};
         String query=resolved.kind().equals("page")?"?disableSmartFocus=true&limit=20&enhancedContainersLimit=20":"?limit="+CatalogBrowser.LIMIT+"&offset="+resolved.offset();
+        if(!resolved.params().isEmpty()){
+            for(Map.Entry<String,String> parameter:new TreeMap<>(resolved.params()).entrySet())if(!Set.of("limit","offset").contains(parameter.getKey()))query+="&"+URLEncoder.encode(parameter.getKey(),StandardCharsets.UTF_8.name())+"="+URLEncoder.encode(parameter.getValue(),StandardCharsets.UTF_8.name());
+            log.event("catalog_returned_parameters","catalog_"+resolved.kind(),"success",op,Diagnostics.obj("source_fingerprint",CatalogBrowser.referenceFingerprint(resolved),"parameter_names",new JSONArray(new TreeSet<>(resolved.params().keySet())),"parameter_count",resolved.params().size(),"scope_values_retained",true,"private_parameter_values_omitted",true,"request_offset",resolved.offset()));
+        }
         String stage="catalog_"+resolved.kind();
         String url=exploreEndpoint(name,resolved.id(),op)+query;
         JSONObject data=request(url,null,"Bearer "+access,stage,op).getJSONObject("data");JSONObject page=data.optJSONObject(resolved.kind());
@@ -428,7 +450,7 @@ final class DisneyAuth {
         String configured=template.replace("{id}",switch(name){case "getSet","getSearchSet"->"{setId}";case "getSeason"->"{seasonId}";default->"{pageId}";});
         if(!"GET".equals(spec.getString("method"))||!configured.equals(spec.getString("href")))throw new Failure("configuration","unexpected_explore_endpoint",0);
         // v1.10 is the inspected maintained client's contract, not an invented app release.
-        String url=template.replace("{version}","v1.10");return pageId==null?url:url.replace("{id}",pageId);
+        String url=template.replace("{version}","v1.10");return pageId==null?url:url.replace("{id}",android.net.Uri.encode(pageId));
     }
     CatalogBrowser.Genres genres(String selectedId,Diagnostics.Operation op)throws Exception{
         List<CatalogBrowser.Page> pages=new ArrayList<>();

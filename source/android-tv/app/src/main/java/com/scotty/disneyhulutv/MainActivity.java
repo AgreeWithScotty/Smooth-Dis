@@ -286,9 +286,11 @@ public final class MainActivity extends Activity {
     private void enterAccount(DisneyAuth.Account account){
         currentAccount=account;clearForms();showMainMenu();run("profiles",op->auth.profiles(op),profiles->{currentProfiles=profiles;if(profiles.active()!=null)showProfileHome(profiles);else{showMainMenu();showProfiles(profiles);}});
     }
-    private void loadProfiles(){if(!busy)run("profiles",op->auth.profiles(op),this::showProfiles);}
+    private void loadProfiles(){if(!busy){View origin=getWindow().getDecorView().findFocus();run("profiles",op->auth.profiles(op),profiles->showProfiles(profiles,origin));}}
     private void showProfiles(DisneyAuth.Profiles profiles){
-        View previous=getWindow().getDecorView().findFocus();
+        showProfiles(profiles,getWindow().getDecorView().findFocus());
+    }
+    private void showProfiles(DisneyAuth.Profiles profiles,View previous){
         currentProfiles=profiles;if(!landingVisible)showMainMenu();
         LinearLayout choices=new LinearLayout(this);choices.setOrientation(LinearLayout.VERTICAL);choices.setPadding(dp(24),dp(8),dp(24),dp(14));
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Choose a profile").setView(choices).create();
@@ -427,6 +429,7 @@ public final class MainActivity extends Activity {
             pushPosition(previous);showBrowser(page,-1,0);return;
         }
         run("catalog_browse",op->{
+            log.event("catalog_selection","catalog_navigation","started",op,Diagnostics.obj("target_kind",target.kind(),"target_fingerprint",CatalogBrowser.referenceFingerprint(target),"target_offset",target.offset(),"source_screen",previous.page()==null?previous.screen():previous.page().info().kind(),"source_selection",previous.focus()));
             CatalogBrowser.Page page=auth.catalog(profileId,target,op);
             if(page.info().kind().equals("series")){
                 log.event("series_seasons_opened","catalog_navigation","success",op,Diagnostics.obj("season_count",page.rows().stream().filter(r->r.target()!=null&&r.target().kind().equals("season")).count(),"returned_seasons",CatalogBrowser.rowStructure(page.rows()),"automatic_season_selection",false,"source_screen",previous.page()==null?previous.screen():previous.page().info().kind()));
@@ -451,7 +454,7 @@ public final class MainActivity extends Activity {
         },opened->{
             CatalogBrowser.Page page=opened.page();seriesPage=opened.series();
             if(!(previous.page()!=null&&previous.page().info().kind().equals("season")&&target.kind().equals("season")))pushPosition(previous);
-            if(previous.page()!=null&&previous.page().sections()!=null)page=page.withSections(previous.page().sections());
+            if(page.sections()==null&&previous.page()!=null&&previous.page().sections()!=null)page=page.withSections(previous.page().sections());
             selectedSeasonId=opened.seasonId();
             showBrowser(page,-1,0);
         });
@@ -541,7 +544,7 @@ public final class MainActivity extends Activity {
                     stopPlayback("user_retry",true);startPlayback(selected,focus);
                 },preferences(),tracking==null?null:tracking::sample,following==null?null:()->{stopPlayback("next_episode",true);startPlayback(following,followingIndex);},awake->{if(awake&&!activityStopped)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);});
                 getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON|WindowManager.LayoutParams.FLAG_SECURE);setContentView(playbackController.view);
-                PlaybackController opened=playbackController;opened.view.post(()->{if(playbackController==opened)opened.focusControls();});
+                PlaybackController opened=playbackController;opened.configureSystemSession(this,recentPlayback(saved,selected).label(),()->{if(playbackController==opened)stopPlayback("media_stop",true);},following==null?null:()->{if(playbackController==opened){stopPlayback("next_episode",true);startPlayback(following,followingIndex);}});opened.view.post(()->{if(playbackController==opened)opened.focusControls();});
             }catch(Exception error){
                 log.event("player_initialization_failure","player","failure",null,Diagnostics.exception(error));
                 stopPlayback("initialization_failure",true);status.setText("The player could not start. Save the diagnostic report for details.");
@@ -605,6 +608,10 @@ public final class MainActivity extends Activity {
         }catch(Exception error){operation.finish(log,"failure",Diagnostics.exception(error));throw error;}
     }
     @Override public boolean dispatchKeyEvent(KeyEvent event){
+        int key=event.getKeyCode();
+        if(key==KeyEvent.KEYCODE_BUTTON_B){if(event.getAction()==KeyEvent.ACTION_UP&&!event.isCanceled())handleBack();return true;}
+        if(key==KeyEvent.KEYCODE_BUTTON_A||key==KeyEvent.KEYCODE_BUTTON_SELECT||key==KeyEvent.KEYCODE_NUMPAD_ENTER)
+            event=new KeyEvent(event.getDownTime(),event.getEventTime(),event.getAction(),KeyEvent.KEYCODE_DPAD_CENTER,event.getRepeatCount(),event.getMetaState(),event.getDeviceId(),event.getScanCode(),event.getFlags(),event.getSource());
         if(android.os.Build.VERSION.SDK_INT<33&&event.getKeyCode()==KeyEvent.KEYCODE_BACK){
             if(event.getAction()==KeyEvent.ACTION_UP&&!event.isCanceled())handleBack();return true;
         }

@@ -150,9 +150,25 @@ final class ArtworkLoader {
         preload(candidates.get(index),secondary).thenAccept(bitmap->onMain(()->{
             if(closed||view.getTag()!=binding)return;
             if(!transparent(bitmap)){studioLogo(view,binding,candidates,index+1,accentSelected);return;}
-            view.setText("");view.setBackground(new StudioLogo(bitmap,accentSelected,log));
-            view.post(()->{if(view.isAttachedToWindow()&&view.getTag()==binding)log.event("studio_logo_presented","artwork_logo","success",null,Diagnostics.obj("candidate_count",candidates.size(),"candidate_index",index,"transparent_bitmap",true,"logo_displayed",true,"text_fallback",false,"click_target_preserved",true));});
+            view.setText("");view.setBackground(new NormalSelectionLogo(new StudioLogo(bitmap,false,log),accentSelected));
+            view.post(()->{if(view.isAttachedToWindow()&&view.getTag()==binding)log.event("studio_logo_presented","artwork_logo","success",null,Diagnostics.obj("candidate_count",candidates.size(),"candidate_index",index,"transparent_bitmap",true,"logo_displayed",true,"text_fallback",false,"click_target_preserved",true,"selected_logo_tint",false,"existing_underline_retained",accentSelected));});
         }));
+    }
+    /** Keep original logo pixels; retain the existing underline at its exact bounds. */
+    private static final class NormalSelectionLogo extends Drawable {
+        private final Drawable original;private final boolean underline;private final Paint paint=new Paint(3);
+        NormalSelectionLogo(Drawable original,boolean underline){this.original=original;this.underline=underline;}
+        @Override protected void onBoundsChange(Rect bounds){original.setBounds(bounds);}
+        @Override public boolean isStateful(){return underline;}
+        @Override protected boolean onStateChange(int[] state){invalidateSelf();return true;}
+        @Override public void draw(Canvas canvas){
+            original.draw(canvas);if(!underline)return;
+            boolean focused=false;for(int state:getState())if(state==android.R.attr.state_selected||state==android.R.attr.state_focused)focused=true;
+            if(focused){Rect bounds=getBounds();paint.setColor(TvUi.CORAL);paint.setStrokeWidth(2);canvas.drawLine(bounds.exactCenterX()-18,bounds.bottom-1,bounds.exactCenterX()+18,bounds.bottom-1,paint);}
+        }
+        @Override public void setAlpha(int alpha){original.setAlpha(alpha);}
+        @Override public void setColorFilter(ColorFilter filter){original.setColorFilter(filter);}
+        @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
     }
     private static final class StudioLogo extends Drawable {
         final Bitmap bitmap;final boolean accentSelected;final Diagnostics log;final Rect visible;final Paint paint=new Paint(3);

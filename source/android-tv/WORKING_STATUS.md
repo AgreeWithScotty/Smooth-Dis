@@ -1,6 +1,62 @@
 # Working status — December 3, 2026
 
-## Current: 0.7.0 streaming behavior audit
+## Current: 0.7.1 remote, catalog and focus corrections
+
+Private signed build `0.7.1-remote-navigation-private` (code 28) passed 208 real
+provider/native checks on the authorized Android TV API 36 emulator. Its APK
+SHA-256 is `f38abeccf5488a40c24e532210eccf9d972ba4a8a4029710945d904b7ed92b12`. The account remains signed in. Main/testing development
+uploads are authorized; release/public/stable promotion is not.
+
+Selected studio logos and genre names keep their normal colors; their existing
+underline identifies focus. The visible line, all six arc source sections, lock,
+reference assets, slot positions, tangent, carousel and logo fitting are unchanged.
+Three actual public screens were reviewed. The two studio screens matched all
+2,124 sampled guide pixels exactly. A cross-screen genre comparison differed at
+59 samples by one RGB level, with the original geometry and source unchanged.
+
+Primary research and the input contract are in design/REMOTE_BEHAVIOR_CONTRACT.md.
+Center toggles playback, Left/Right seeks, held directions scrub, and Up/Down
+reveals native controls/settings without pausing. Explicit focus paths connect
+all screen regions. Deferred rail callbacks cannot reclaim focus after leaving
+it; profile-chooser cancellation restores the invoking avatar. Foreground native
+media sessions route dedicated/global transport keys, report actual state and
+public title/duration, deactivate on Home and release with the player. Stop
+returns to the saved menu without marking completion. No dependency was added.
+
+Returned collection IDs can be compound and require returned entity/layout/set
+parameters. References, requests, identity and every next page preserve that
+complete context. Nested sets expand to actual titles; direct movie/show roots,
+root pagination and each catalog's own collections are retained. No selected
+source, media action, license transport or authentication flow is substituted.
+
+The exact APK passed 141 main/player/library checks, all 31 visible genres, all
+6 Disney hubs and all 21 Hulu network entries. Twenty Hulu networks populated
+real titles; Nickelodeon's selected response explicitly declared unavailable
+with zero containers. ESPN's unavailable event showed an availability state;
+a later explicitly selected returned program opened its canonical page. Back
+restored each selection. Actual provider pagination loaded beyond preview shelves.
+Six foreground sessions received accepted native DRM licenses and decoded frames;
+three produced advancing playback heartbeats. Movie and episode actual completion
+returned once each. Season/episode hierarchy, a one-season show, Next Episode,
+Home pause/retention, Continue Watching Resume/Stop/Back, audio/subtitles and
+Restart passed. No foreground player error occurred in the final run.
+
+Evidence: evidence/releases/0.7.1/account-check/remote-behavior-verification.json,
+its nine final remote proofs, and a merged complete run report. The report manifest
+preserves hashes and actual Content-URI receipts for every original export; the
+merged view removes identical overlap after bounded log rotation. Earlier pilots
+remain local and are not final-APK playback proof. Native public-control inspection
+never captured private account fields or protected movie pixels.
+
+Limits: physical TV hardware/output, fresh activation, other profiles/PIN/Junior
+exit, live-event playback and outage injection were not exercised. Progress/history
+work on this TV; successful cross-device progress sync is not claimed. Existing
+provider media/Widevine, preferences/history, app ID/signing key and all 39 runtime
+dependencies remain unchanged. Debug/release builds and both lint variants passed.
+
+# Previous working status — December 3, 2026
+
+## Prior: 0.7.0 streaming behavior audit
 
 Candidate code 27 implements provider-backed search, Restart, per-profile local
 progress and history, Continue Watching, portable language/subtitle preferences,
@@ -25,9 +81,13 @@ fresh sign-out/pairing, other profiles/PIN/Junior restrictions and physical-TV
 output formats are not claimed. Emulator connectivity switches did not interrupt
 real requests; those attempts are not presented as successful offline tests.
 
-Main/testing development only. The verified package is being uploaded under the
-existing authorization. No public release or workflow dispatch is authorized.
-Release and workflows must stay fixed.
+Uploaded and independently verified on main/testing at `9b60819dcec5d3286554d1fc03a390c02b284649`.
+All 68 target blobs match; 76 non-target blobs are preserved (144 total). Release
+remains `734f5e5fd03dc2201b0dd736ffef67c25a21e0f7`; both workflow blobs
+are unchanged. The committed APK returned HTTP 200 and matches the tested bytes.
+The numbered APK/source ZIP are immutable and were not rewritten after upload.
+No public release or publication workflow was dispatched. Local verification
+metadata is updated after upload; the numbered source archive records its package-time state.
 
 # Prior working status — December 2, 2026
 

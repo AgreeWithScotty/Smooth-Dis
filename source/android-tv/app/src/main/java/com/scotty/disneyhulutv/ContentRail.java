@@ -54,6 +54,9 @@ final class ContentRail extends RecyclerView {
         return super.dispatchKeyEvent(event);
     }
     private int desired(){return focusTarget>=0?focusTarget:selected;}
+    boolean atStart(){return desired()==0;}
+    boolean atEnd(){return desired()>=page.rows().size()-1&&page.next()==null;}
+    void returnFocus(){focus(selected);}
     CatalogBrowser.Row current(){return page.rows().isEmpty()?null:page.rows().get(selected);}
     void update(CatalogBrowser.Page value){page=value;warmed=-1;refreshReady();warm(selected);}
     void controlsEnabled(boolean value){enabled=value;for(int i=0;i<getChildCount();i++)getChildAt(i).setEnabled(value);}
@@ -65,16 +68,19 @@ final class ContentRail extends RecyclerView {
         for(int i=from;i<end;i++){String address=page.rows().get(i).info().art().poster();artwork.preload(address).thenRun(()->post(this::refreshReady));}
         artwork.prepare(page.rows(),Math.max(0,index-1),index+5,true);
     }
-    private void refreshReady(){int before=available;boolean keepFocus=hasFocus();int focused=desired();while(available<page.rows().size()&&artwork.ready(page.rows().get(available).info().art().poster()))available++;if(available>before){cards.notifyItemRangeInserted(before,available-before);if(keepFocus)post(()->{if(enabled&&desired()==focused)focus(focused);});}
+    private void refreshReady(){int before=available;boolean keepFocus=hasFocus();int focused=desired();while(available<page.rows().size()&&artwork.ready(page.rows().get(available).info().art().poster()))available++;if(available>before){cards.notifyItemRangeInserted(before,available-before);if(keepFocus)post(()->{if(enabled&&hasFocus()&&desired()==focused)focus(focused);});}
         if(pending>=0&&pending<available&&hasFocus()){int next=pending;pending=-1;focus(next);}}
     private void focus(int index){
-        if(!enabled||index<0||index>=available)return;focusTarget=index;anchorGeneration++;warm(index);View row=layout.findViewByPosition(index);
-        if(row!=null&&row.getTop()==getPaddingTop()&&getChildAdapterPosition(row)==index&&!isComputingLayout()){finishAnchor();return;}
+        if(!enabled||index<0||index>=available)return;focusTarget=index;anchorGeneration++;warm(index);
         setDescendantFocusability(FOCUS_BEFORE_DESCENDANTS);requestFocusFromTouch();setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
+        View row=layout.findViewByPosition(index);
+        if(row!=null&&row.getTop()==getPaddingTop()&&getChildAdapterPosition(row)==index&&!isComputingLayout()){finishAnchor();return;}
         layout.scrollToPositionWithOffset(index,0);
     }
     private void finishAnchor(){
-        if(focusTarget<0||!enabled||!isAttachedToWindow())return;int requested=focusTarget;View row=layout.findViewByPosition(requested);if(row==null||row.getTop()!=getPaddingTop()||getChildAdapterPosition(row)!=requested)return;
+        if(focusTarget<0||!enabled||!isAttachedToWindow())return;
+        if(!hasFocus()){log.event("content_rail_anchor_discarded","catalog_ui","cancel",null,Diagnostics.obj("generation",anchorGeneration,"index",focusTarget,"focus_left_rail",true));focusTarget=-1;openAfterAnchor=-1;pending=-1;return;}
+        int requested=focusTarget;View row=layout.findViewByPosition(requested);if(row==null||row.getTop()!=getPaddingTop()||getChildAdapterPosition(row)!=requested)return;
         boolean focused=row.hasFocus()||row.requestFocusFromTouch();
         if(focused&&focusTarget==requested){focusTarget=-1;if(selected!=requested)select(requested);}
         log.event("content_rail_anchor","catalog_ui",focused?"success":"failure",null,Diagnostics.obj("attempt_id",java.util.UUID.randomUUID().toString(),"generation",anchorGeneration,"index",requested,"row_top",row.getTop(),"anchor_top",getPaddingTop(),"row_height",row.getHeight(),"viewport_height",getHeight(),"end_padding",getPaddingBottom(),"focused",row.hasFocus(),"bound_index",getChildAdapterPosition(row),"loaded_rows",page.rows().size(),"prepared_rows",available));

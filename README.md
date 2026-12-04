@@ -1,23 +1,28 @@
 # Smooth Disney+
 
-## Streaming behavior audit
+## Remote controls and catalog corrections
 
-Version **0.7.0-streaming-basics-private** adds real Disney/Hulu search, Restart,
-per-profile saved positions and Continue Watching, remembered audio/subtitles,
-playback settings, retained paused playback after Home and actionable recovery.
-Watchlist changes refresh their parent list. Shows open to seasons and episodes;
-Back restores selection, dismisses visible player controls first, and actual media
-completion returns to its menu automatically. The locked arc remains unchanged.
+Version **0.7.1-remote-navigation-private** implements documented minimal-remote playback:
+Center plays/pauses, Left/Right seeks, held directions scrub, and Up/Down reveals
+the controls. Explicit focus paths connect every screen region, and profile
+popup cancellation returns to the avatar. Nested provider collection tiles are
+expanded into actual titles, with pagination and selected collection scopes kept.
+Shows open to seasons and episodes; Back restores selection, dismisses visible
+player controls first, and actual completion returns to its menu automatically.
+The locked arc remains unchanged. Selected studio logos and genre names keep their
+normal colors; the underline alone indicates focus. Dedicated media keys also
+route through the foreground system media session.
 
-- [Signed APK](packages/android-tv/0.7.0/Disney-Hulu-Login-Private-0.7.0.apk)
+- [Signed APK](packages/android-tv/0.7.1/Disney-Hulu-Login-Private-0.7.1.apk)
+- [Full source and redacted run evidence](packages/android-tv/0.7.1/Disney-Hulu-Login-Source-0.7.1.zip)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Behavior audit and research](source/android-tv/design/STREAMING_BEHAVIOR_AUDIT.md)
+- [Documented remote behavior](source/android-tv/design/REMOTE_BEHAVIOR_CONTRACT.md)
 - [Exact real-run verification and limits](source/android-tv/evidence/validation.json)
 - [Arc layout lock](source/android-tv/design/ARC_LAYOUT_LOCK.json)
 
-The configured Disney progress-write endpoint returns HTTP 404. Resume/history
-are retained on this TV; cloud synchronization is not claimed. The authorized
+Resume/history are retained on this TV; cloud synchronization is not claimed. The authorized
 emulator account is preserved. No protected media or account credentials were
 captured or uploaded. Main/testing development only; no public release.
 

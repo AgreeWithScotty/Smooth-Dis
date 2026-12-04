@@ -1,5 +1,41 @@
 # Whole-app streaming behavior audit — December 3, 2026
 
+## 0.7.1 correction and actual remote verification
+
+The 0.7.0 tap-driven checks below are historical; they did not establish minimal
+remote behavior. Before the 0.7.1 correction, primary Android TV/controller/player
+and Disney+ documentation was researched in
+[REMOTE_BEHAVIOR_CONTRACT.md](REMOTE_BEHAVIOR_CONTRACT.md).
+
+The exact signed 0.7.1 APK passed 208 checks: 141 main/player/library checks,
+31 genres, six Disney hubs, 21 Hulu entries, rendered normal-color focus and real
+provider/native evidence. Dedicated keys were checked both through the focused
+native view and Android's global media-session dispatch. Six foreground players
+received native accepted licenses and decoded frames; three had advancing
+heartbeats. Two actual media ends returned once to the exact launching menu.
+Seasons, episodes, one-season shows, Next Episode, Home pause, Resume, Stop,
+settings and Back restoration passed without navigation taps.
+
+Compound set IDs and returned entity/layout parameters are preserved on all
+pages. Twenty Hulu networks returned real titles; Nickelodeon's response explicitly
+returned zero containers and a provider unavailable state. An unavailable ESPN
+event was checked as availability, then a later returned program was explicitly
+selected and opened. No automatic title/source substitution is used.
+
+Selected marks and genre names keep normal colors with the existing underline.
+All six protected arc sections and reference/lock bytes are unchanged. Public
+screens were visually reviewed and rendered guide samples compared. No private
+profile/credential values or protected video pixels were exported.
+
+The private source archive contains `evidence/releases/0.7.1/account-check/`
+verification, the complete merged real run, original export receipts/hashes and
+nine matching-APK remote proofs. Older pilots are retained locally. Physical TV
+output, fresh login/other protected profiles, live playback and injected outages
+remain outside this emulator verification. Cloud progress synchronization is not
+claimed; this TV's local history/progress remains functional.
+
+## Historical 0.7.0 audit
+
 This audit covers the existing Disney+/Hulu Android TV app. User requirements,
 including the immutable studio/genre arc and return-to-menu at playback end,
 take precedence over general platform recommendations. Real provider/native

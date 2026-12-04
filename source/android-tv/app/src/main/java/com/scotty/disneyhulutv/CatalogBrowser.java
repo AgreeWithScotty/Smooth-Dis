@@ -9,9 +9,10 @@ final class CatalogBrowser {
     record FeedCursor(String title,UiData.Info info,List<Ref> remaining,Set<String> visited,Page sections){
         FeedCursor{remaining=List.copyOf(remaining);visited=Set.copyOf(visited);}
     }
-    record Ref(String kind,String id,int offset,FeedCursor feed){
-        Ref(String kind,String id,int offset){this(kind,id,offset,null);}
-        Ref{if(!Set.of("page","set","search_set","season","deeplink","genre","feed").contains(kind)||id==null||!id.matches("[A-Za-z0-9_-]{1,200}")||offset<0||offset>1000000||kind.equals("feed")!=(feed!=null))throw new IllegalArgumentException("Invalid catalog reference");}
+    record Ref(String kind,String id,int offset,FeedCursor feed,Map<String,String> params){
+        Ref(String kind,String id,int offset){this(kind,id,offset,null,Map.of());}
+        Ref(String kind,String id,int offset,FeedCursor feed){this(kind,id,offset,feed,Map.of());}
+        Ref{params=Map.copyOf(params);if(!Set.of("page","set","search_set","season","deeplink","genre","feed").contains(kind)||!validIdentifier(kind,id)||offset<0||offset>1000000||kind.equals("feed")!=(feed!=null)||!params.isEmpty()&&!Set.of("set","search_set").contains(kind))throw new IllegalArgumentException("Invalid catalog reference");}
         @Override public String toString(){return "[catalog reference: "+kind+", offset="+offset+"]";}
     }
     record PlayRef(String resourceId,String deeplinkId,boolean linear){}
@@ -38,15 +39,17 @@ final class CatalogBrowser {
         for(Iterator<String> it=node.keys();it.hasNext();){Object value=node.opt(it.next());if(value instanceof JSONObject child)scanNavigation(child,result,depth+1);else if(value instanceof JSONArray children)for(int i=0;i<Math.min(100,children.length());i++)if(children.optJSONObject(i)!=null)scanNavigation(children.optJSONObject(i),result,depth+1);}}
     static JSONArray navigationStructure(JSONObject node){JSONArray result=new JSONArray();navigationStructure(node,result,"root",0);return result;}
     private static void navigationStructure(JSONObject node,JSONArray result,String path,int depth){if(depth>5||result.length()>=70)return;Set<String> allowed=Set.of("data","globalNav","navigation","items","children","links","sections","hubs","primary","secondary","navItems","title","label","text","name","displayText","visuals","actions","action","id","deeplinkId","pageId","type","style","icon","href","target","menu","menus","destinations","primaryNavigation","secondaryNavigation");List<String> keys=new ArrayList<>();node.keys().forEachRemaining(keys::add);Collections.sort(keys);List<String> safe=new ArrayList<>();for(String key:keys)safe.add(allowed.contains(key)?key:"[other_field]");result.put(Diagnostics.obj("path",path,"keys",new JSONArray(safe)));for(String key:keys){Object value=node.opt(key);String safeKey=allowed.contains(key)?key:"[other_field]";if(value instanceof JSONObject child)navigationStructure(child,result,path+"/"+safeKey,depth+1);else if(value instanceof JSONArray children&&children.optJSONObject(0)!=null)navigationStructure(children.optJSONObject(0),result,path+"/"+safeKey+"/[]",depth+1);}}
-    private static String rowKey(Row row){return row.target()!=null?row.target().kind()+":"+row.target().id():row.play()!=null?String.valueOf(row.play().resourceId())+":"+row.play().deeplinkId():row.label();}
-    static String referenceFingerprint(Ref ref){return ref==null?"":UUID.nameUUIDFromBytes((ref.kind()+":"+ref.id()+":"+ref.offset()).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();}
+    private static String parameterIdentity(Ref ref){return ref.params().isEmpty()?"":":"+new TreeMap<>(ref.params());}
+    private static String rowKey(Row row){return row.target()!=null?row.target().kind()+":"+row.target().id()+parameterIdentity(row.target()):row.play()!=null?String.valueOf(row.play().resourceId())+":"+row.play().deeplinkId():row.label();}
+    static String referenceFingerprint(Ref ref){return ref==null?"":UUID.nameUUIDFromBytes((ref.kind()+":"+ref.id()+":"+ref.offset()+parameterIdentity(ref)).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();}
     static String titleFingerprint(Row row){return UUID.nameUUIDFromBytes(rowKey(row).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();}
-    static boolean titleRow(Row row){return !row.info().kind().equals("collection")&&(row.play()!=null||row.target()!=null&&!row.info().metadata().isEmpty());}
+    static boolean titleRow(Row row){return Set.of("title","movie","series","episode").contains(row.info().kind())&&(row.play()!=null||row.target()!=null);}
     static List<Row> collections(Page page){return page.rows().stream().filter(r->r.info().kind().equals("collection")&&r.target()!=null&&!r.label().equalsIgnoreCase("hero")).collect(java.util.stream.Collectors.toList());}
     static Ref feed(String title,UiData.Info info,List<Ref> sources,Page sections){return new Ref("feed","feed_"+UUID.randomUUID(),0,new FeedCursor(title,info,List.copyOf(sources),Set.of(),sections));}
     static JSONArray rowStructure(List<Row> rows){JSONArray result=new JSONArray();for(Row row:rows)result.put(Diagnostics.obj("label",row.label(),"kind",row.info().kind(),"target_kind",row.target()==null?null:row.target().kind(),"target_fingerprint",referenceFingerprint(row.target()),"title_fingerprint",titleFingerprint(row),"play_action",row.play()!=null,"metadata_present",!row.info().metadata().isEmpty()));return result;}
     private final List<Row> rows=new ArrayList<>();
-    private int collections,seasons,unavailable,truncated;
+    private final JSONArray setReferences=new JSONArray();
+    private int collections,seasons,unavailable,truncated,heroSets,collectionTiles;
     private boolean studioItems;
     private boolean searchItems;
 
@@ -94,7 +97,7 @@ final class CatalogBrowser {
             if(!known)pagination="Disney did not supply pagination information; this response may be incomplete.";
             else if(paging.getBoolean("hasMore")){
                 if(items==null||items.length()==0)throw new JSONException("More pages declared without items");
-                next=new Ref(ref.kind(),ref.id(),ref.offset()+items.length());pagination="More items are available.";
+                next=new Ref(ref.kind(),ref.id(),ref.offset()+items.length(),null,ref.params());pagination="More items are available.";
             }else pagination="End of the returned collection.";
         }
         JSONObject facts=Diagnostics.obj("response_has_visuals",visuals!=null,"response_has_containers",containers!=null,
@@ -105,6 +108,11 @@ final class CatalogBrowser {
         Map<String,List<Row>> genres=new TreeMap<>();indexGenres(root,genres,0);
         facts.put("genre_count",genres.size());
         facts.put("rows",rowStructure(parser.rows));
+        facts.put("ignored_hero_sets",parser.heroSets);facts.put("collection_tiles",parser.collectionTiles);facts.put("classification_rule","provider_title_metastrings_or_playback_action");
+        facts.put("returned_set_reference_structure",parser.setReferences);
+        facts.put("returned_pagination_structure",descriptorShape(root.optJSONObject("pagination"),0));facts.put("returned_cursor_pagination_structure",descriptorShape(root.optJSONObject("cursorPagination"),0));
+        facts.put("returned_container_count",containers==null?0:containers.length());facts.put("provider_empty_state_present",visuals!=null&&visuals.optJSONObject("emptyState")!=null);
+        if(parser.rows.isEmpty())facts.put("empty_page_structure",descriptorShape(root,0));
         String kind=series?"series":info.kind().equals("continue_watching")?"continue_watching":ref.kind().equals("season")?"season":playAction(root)!=null?"movie":"collection";
         return new Page(title,description,List.copyOf(parser.rows),next,pagination,facts,playAction(root),immutableGenres(genres),info.withKind(kind),trailerAction(root),saveAction(root));
     }
@@ -122,7 +130,14 @@ final class CatalogBrowser {
         }
         if(type.equals("set")){
             if(searchItems){JSONArray inline=node.optJSONArray("items");if(inline!=null)for(int i=0;i<inline.length();i++){JSONObject item=inline.optJSONObject(i);if(item!=null)visit(item,depth+1);}return;}
-            Ref target=reference("set",text(node,"id"));
+            String style=text(UiData.object(node,"style"),"name").toLowerCase(Locale.ROOT);
+            if(style.contains("hero")){heroSets++;return;}
+            String identifier=text(node,"id");Ref target=validIdentifier("set",identifier)?new Ref("set",identifier,0,null,setParameters(node)):null;
+            List<String> fields=new ArrayList<>();node.keys().forEachRemaining(key->{if(key.matches("[A-Za-z_][A-Za-z0-9_]{0,60}"))fields.add(key);else fields.add("[other_field]");});Collections.sort(fields);
+            String delimiters=identifier.replaceAll("[A-Za-z0-9_-]","");StringBuilder distinct=new StringBuilder();delimiters.chars().distinct().limit(16).forEach(c->distinct.append((char)c));
+            JSONArray actionTypes=new JSONArray();JSONArray actionList=node.optJSONArray("actions");if(actionList!=null)for(int i=0;i<Math.min(12,actionList.length());i++){String action=text(actionList.optJSONObject(i),"type");actionTypes.put(action.matches("[A-Za-z_-]{1,60}")?action:"[other]");}
+            setReferences.put(Diagnostics.obj("label",label(visuals,"Collection"),"schema_fields",new JSONArray(fields),"id_delimiter_characters",distinct.toString(),"dedicated_set_id_returned",node.has("setId"),"action_types",actionTypes,"params_structure",descriptorShape(node.optJSONObject("params"),0),"pagination_structure",descriptorShape(node.optJSONObject("pagination"),0),"cursor_pagination_structure",descriptorShape(node.optJSONObject("cursorPagination"),0),"private_reference_value_omitted",true));
+            setReferences.put(Diagnostics.obj("label",label(visuals,"Collection"),"id_present",node.has("id"),"id_type",node.opt("id") instanceof String?"string":node.opt("id")==null?"missing":"other","id_length",identifier.length(),"simple_identifier",identifier.matches("[A-Za-z0-9_-]{1,200}"),"reference_accepted",target!=null,"has_slash",identifier.contains("/"),"has_plus",identifier.contains("+"),"has_equals",identifier.contains("="),"has_colon",identifier.contains(":"),"inline_items",node.optJSONArray("items")==null?0:node.optJSONArray("items").length(),"private_reference_value_omitted",true));
             UiData.Info info=UiData.read(node,"collection");JSONArray inline=node.optJSONArray("items");
             if(info.art().hero().isEmpty()&&inline!=null&&inline.optJSONObject(0)!=null)info=info.withArt(UiData.read(inline.optJSONObject(0),"").art());
             add(new Row(label(visuals,"Collection"),"Open collection",target,null,info));collections++;
@@ -131,7 +146,14 @@ final class CatalogBrowser {
         }
         JSONArray children=node.optJSONArray("items");if(children==null)children=node.optJSONArray("containers");
         if(children!=null){for(int i=0;i<children.length();i++){JSONObject child=children.optJSONObject(i);if(child!=null)visit(child,depth+1);}return;}
-        if(visuals!=null)add(new Row(label(visuals,"Untitled item"),brief(visuals),target(node),playAction(node),UiData.read(node,studioItems?"studio":visuals.has("episodeTitle")?"episode":"title")));
+        if(visuals!=null){
+            // The maintained provider client treats actions without title metastrings
+            // as collection pages. Artwork and descriptive text alone are not a movie.
+            JSONObject meta=visuals.optJSONObject("metastringParts");PlayRef play=playAction(node);Ref browse=target(node);
+            String kind=studioItems?"studio":visuals.has("episodeTitle")?"episode":play!=null||meta!=null&&meta.length()>0?"title":"collection";
+            if(kind.equals("collection")){collections++;collectionTiles++;}
+            add(new Row(label(visuals,"Untitled item"),brief(visuals),browse,play,UiData.read(node,kind)));
+        }
     }
     private void add(Row row){if(rows.size()>=100){truncated++;return;}rows.add(row);if(row.target()==null)unavailable++;}
     private static Ref target(JSONObject node){
@@ -147,7 +169,33 @@ final class CatalogBrowser {
             Ref nested=findAction(action.optJSONArray("actions"),type,field,kind,depth+1);if(nested!=null)return nested;
         }return null;
     }
-    private static Ref reference(String kind,String id){return id.matches("[A-Za-z0-9_-]{1,200}")?new Ref(kind,id,0):null;}
+    private static JSONArray descriptorShape(JSONObject node,int depth){
+        JSONArray result=new JSONArray();if(node==null||depth>2)return result;List<String> keys=new ArrayList<>();node.keys().forEachRemaining(keys::add);Collections.sort(keys);
+        for(String key:keys){if(result.length()>=30)break;String safe=key.matches("[A-Za-z_][A-Za-z0-9_]{0,60}")?key:"[other_field]";Object value=node.opt(key);boolean privateField=key.toLowerCase(Locale.ROOT).matches(".*(?:account|profile|session|user|password|cookie|authorization|token).*" );
+            JSONObject field=Diagnostics.obj("field",safe,"type",value instanceof JSONObject?"object":value instanceof JSONArray?"array":value instanceof String?"string":value instanceof Number?"number":value instanceof Boolean?"boolean":"null");
+            if(!privateField){
+                if(value instanceof JSONObject child)try{field.put("fields",descriptorShape(child,depth+1));}catch(JSONException impossible){throw new IllegalStateException(impossible);}
+                else if(value instanceof JSONArray array)try{field.put("length",array.length());if(array.optJSONObject(0)!=null)field.put("first_item_fields",descriptorShape(array.optJSONObject(0),depth+1));}catch(JSONException impossible){throw new IllegalStateException(impossible);}
+                else if(value instanceof String text)try{field.put("length",text.length());if((key.endsWith("Type")||key.equals("type"))&&text.matches("[A-Za-z_]{1,60}"))field.put("protocol_enum",text);else field.put("value_fingerprint",UUID.nameUUIDFromBytes(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString());}catch(JSONException impossible){throw new IllegalStateException(impossible);}
+                else if(value instanceof Number||value instanceof Boolean)try{field.put("value",value);}catch(JSONException impossible){throw new IllegalStateException(impossible);}
+            }
+            result.put(field);
+        }return result;
+    }
+    private static Map<String,String> setParameters(JSONObject node)throws JSONException{
+        JSONObject values=node.optJSONObject("params");if(values==null)return Map.of();Map<String,String> result=new TreeMap<>();int length=0;
+        for(Iterator<String> keys=values.keys();keys.hasNext();){String key=keys.next();Object value=values.opt(key);if(value==null||value==JSONObject.NULL)continue;
+            if(!key.matches("[A-Za-z_][A-Za-z0-9_]{0,60}")||!(value instanceof String||value instanceof Number||value instanceof Boolean))throw new JSONException("Unsupported returned set parameter structure");
+            String text=String.valueOf(value);length+=text.length();if(text.length()>4096||text.chars().anyMatch(Character::isISOControl)||length>16384||result.size()>=32)throw new JSONException("Returned set parameters exceed bounds");result.put(key,text);
+        }return Map.copyOf(result);
+    }
+    private static boolean validIdentifier(String kind,String id){
+        if(id==null||id.isEmpty())return false;
+        // Set IDs are provider-returned opaque path segments, not necessarily UUIDs.
+        // They are encoded at the fixed declared endpoint, never treated as URLs.
+        return Set.of("set","search_set").contains(kind)?id.length()<=4096&&id.chars().allMatch(c->c>=33&&c<=126):id.matches("[A-Za-z0-9_-]{1,200}");
+    }
+    private static Ref reference(String kind,String id){return validIdentifier(kind,id)?new Ref(kind,id,0):null;}
     static PlayRef playAction(JSONObject node){return playAction(node.optJSONArray("actions"),0);}
     private static PlayRef trailerAction(JSONObject node){JSONArray actions=node.optJSONArray("actions");if(actions!=null)for(int i=0;i<actions.length();i++){JSONObject a=actions.optJSONObject(i);if(a!=null&&"trailer".equals(text(a,"type"))&&!text(a,"resourceId").isEmpty())return new PlayRef(text(a,"resourceId"),"",false);}return null;}
     private static WatchlistAction saveAction(JSONObject page){if(!page.has("infoBlock")||page.isNull("infoBlock"))return null;JSONArray actions=page.optJSONArray("actions");if(actions!=null)for(int i=0;i<actions.length();i++){JSONObject a=actions.optJSONObject(i);if(a!=null&&"modifySaves".equals(text(a,"type"))&&a.has("infoBlock")&&!a.isNull("infoBlock"))return new WatchlistAction(page.opt("infoBlock"),a.opt("infoBlock"));}return null;}

@@ -3,6 +3,9 @@ package com.scotty.disneyhulutv;
 import android.content.Context;
 import android.graphics.Color;
 import android.media.MediaDrm;
+import android.media.MediaMetadata;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.os.SystemClock;
 import android.view.*;
 import android.widget.*;
@@ -47,6 +50,10 @@ final class PlaybackController {
     private int trackChangeGeneration;
     private long lastInputAt=SystemClock.elapsedRealtime();
     private String controlsReason="initial";
+    private boolean navigatingControls;
+    private MediaSession systemSession;
+    private String systemTitle="Smooth Disney+";
+    private long systemDuration=-1;
     private final android.os.Handler proofTimer=new android.os.Handler(android.os.Looper.getMainLooper());
     private long priorPosition;
     private static final class RequestTrace {final String id=UUID.randomUUID().toString();final AtomicInteger hop=new AtomicInteger();}
@@ -89,10 +96,10 @@ final class PlaybackController {
         if(preferences!=null)player.setTrackSelectionParameters(preferences.apply(player.getTrackSelectionParameters()));
         player.setAudioAttributes(AudioAttributes.DEFAULT,true);player.setHandleAudioBecomingNoisy(true);
         if(background!=null)player.setVolume(0);
-        view=new FrameLayout(context){@Override public boolean dispatchKeyEvent(KeyEvent event){boolean before=controlsVisible();boolean handled=super.dispatchKeyEvent(event);remoteInput(event,before,handled);return handled;}};view.setBackgroundColor(Color.BLACK);
+        view=new FrameLayout(context){@Override public boolean dispatchKeyEvent(KeyEvent event){boolean before=controlsVisible();boolean handled=transportInput(event)||super.dispatchKeyEvent(event);remoteInput(event,before,handled);return handled;}};view.setBackgroundColor(Color.BLACK);
         video=new PlayerView(context);TvUi.borderless(video);video.setPlayer(player);video.setShowSubtitleButton(true);video.setShowNextButton(false);video.setShowPreviousButton(background==null&&!plan.resolved.linear());
         if(background==null&&!plan.resolved.linear()){View restart=video.findViewById(androidx.media3.ui.R.id.exo_prev);if(restart!=null){restart.setContentDescription("Restart");restart.setOnClickListener(v->{player.seekTo(0);player.play();controlsTimeout("restart");sampleProgress("restart",false);log.event("player_restarted","player_controls","success",op,Diagnostics.obj("position_ms",player.getCurrentPosition(),"same_media",true));});}}
-        if(next!=null&&background==null&&video.findViewById(androidx.media3.ui.R.id.exo_basic_controls) instanceof ViewGroup actions){Button button=button(context,"Next episode",()->{sampleProgress("next_episode",false);next.run();});button.setContentDescription("Next episode");actions.addView(button);}
+        if(next!=null&&background==null&&video.findViewById(androidx.media3.ui.R.id.exo_basic_controls) instanceof ViewGroup actions){Button button=button(context,"Next episode",()->{sampleProgress("next_episode",false);next.run();});button.setContentDescription("Next episode");button.setTag("system_next_episode");actions.addView(button);}
         if(background==null){
             video.setControllerAutoShow(false);video.setControllerAnimationEnabled(false);video.setControllerShowTimeoutMs(CONTROLS_TIMEOUT_MS);
             video.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener)visibility->{if(!released)log.event("player_controls_visibility","player_controls","success",op,Diagnostics.obj("visible",visibility==View.VISIBLE,"fully_visible",video.isControllerFullyVisible(),"visibility",visibility,"timeout_ms",video.getControllerShowTimeoutMs(),"reason",controlsReason,"since_input_ms",SystemClock.elapsedRealtime()-lastInputAt,"is_playing",player.isPlaying(),"play_when_ready",player.getPlayWhenReady(),"state",player.getPlaybackState()));});
@@ -107,6 +114,7 @@ final class PlaybackController {
         retry=button(context,"Retry this title",retryAction);retry.setVisibility(View.GONE);actions.addView(retry);banner.addView(actions);
         view.addView(banner,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
         player.addListener(new Player.Listener(){
+            @Override public void onEvents(Player ignored,Player.Events events){updateSystemState();}
             @Override public void onPlaybackStateChanged(int state){
                 if(released)return;
                 if(state==Player.STATE_BUFFERING||state==Player.STATE_READY){status.setText("");banner.setVisibility(View.GONE);if(state==Player.STATE_READY)checkInitialPosition();}
@@ -148,11 +156,47 @@ final class PlaybackController {
         player.prepare();player.play();if(background==null)video.requestFocus();
         proofTimer.postDelayed(new Runnable(){@Override public void run(){if(released)return;long position=player.getCurrentPosition();androidx.media3.exoplayer.DecoderCounters counters=player.getVideoDecoderCounters();if(counters!=null)counters.ensureUpdated();log.event("playback_heartbeat","player",player.isPlaying()&&rendered&&position>priorPosition?"success":"progress",op,Diagnostics.obj("is_playing",player.isPlaying(),"position_advanced",position>priorPosition,"video_frame_rendered",rendered,"rendered_output_buffers",counters==null?0:counters.renderedOutputBufferCount,"controller_visible",controlsVisible(),"controls_timeout_ms",video.getControllerShowTimeoutMs(),"position_ms",position,"duration_ms",player.getDuration(),"play_when_ready",player.getPlayWhenReady(),"host_suspended",hostSuspended));sampleProgress("interval",false);priorPosition=position;proofTimer.postDelayed(this,10000);}},10000);
     }
+    /** Foreground only: let Android route dedicated transport keys to this player. */
+    void configureSystemSession(Context context,String title,Runnable stop,Runnable next){
+        if(released||background!=null||systemSession!=null)return;
+        systemTitle=title==null||title.isBlank()?"Smooth Disney+":title;
+        systemSession=new MediaSession(context,"SmoothDisneyForeground");
+        systemSession.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS|MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
+        systemSession.setCallback(new MediaSession.Callback(){
+            @Override public void onPlay(){systemCommand("play",()->player.play());}
+            @Override public void onPause(){systemCommand("pause",()->player.pause());}
+            @Override public void onSeekTo(long position){systemCommand("seek",()->{if(player.isCurrentMediaItemSeekable())player.seekTo(Math.max(0,player.getDuration()>0?Math.min(position,player.getDuration()):position));});}
+            @Override public void onFastForward(){systemCommand("forward",()->{if(player.isCurrentMediaItemSeekable())player.seekForward();});}
+            @Override public void onRewind(){systemCommand("rewind",()->{if(player.isCurrentMediaItemSeekable())player.seekBack();});}
+            @Override public void onSkipToPrevious(){systemCommand("restart",()->{if(player.isCurrentMediaItemSeekable()){player.seekTo(0);player.play();}});}
+            @Override public void onSkipToNext(){if(next!=null)systemCommand("next_episode",next);}
+            @Override public void onStop(){systemCommand("stop",stop);}
+        },proofTimer);
+        systemSession.setActive(!hostSuspended);updateSystemState();
+        log.event("player_media_session","player_controls","success",op,Diagnostics.obj("active",systemSession.isActive(),"foreground_only",true,"next_available",next!=null,"stop_returns_to_menu",true,"private_metadata_included",false));
+    }
+    private void systemCommand(String action,Runnable command){
+        String attempt=UUID.randomUUID().toString();long began=SystemClock.elapsedRealtime();
+        if(released||background!=null||hostSuspended||command==null){log.event("player_media_session_action","player_controls","cancel",op,Diagnostics.obj("attempt_id",attempt,"action",action,"released",released,"host_suspended",hostSuspended));return;}
+        long position=player.getCurrentPosition();boolean ready=player.getPlayWhenReady();
+        try{command.run();if(!released){controlsTimeout("system_"+action);sampleProgress("system_"+action,false);updateSystemState();}
+            log.event("player_media_session_action","player_controls","success",op,Diagnostics.obj("attempt_id",attempt,"action",action,"elapsed_ms",SystemClock.elapsedRealtime()-began,"position_before_ms",position,"position_after_ms",released?null:player.getCurrentPosition(),"play_when_ready_before",ready,"play_when_ready_after",released?null:player.getPlayWhenReady(),"player_released",released));
+        }catch(RuntimeException error){log.event("player_media_session_action","player_controls","failure",op,Diagnostics.obj("attempt_id",attempt,"action",action,"elapsed_ms",SystemClock.elapsedRealtime()-began,"exception",Diagnostics.exception(error)));}
+    }
+    private void updateSystemState(){
+        if(released||systemSession==null)return;
+        int state=player.getPlayerError()!=null?PlaybackState.STATE_ERROR:player.getPlaybackState()==Player.STATE_ENDED?PlaybackState.STATE_STOPPED:player.getPlaybackState()==Player.STATE_BUFFERING?PlaybackState.STATE_BUFFERING:player.isPlaying()?PlaybackState.STATE_PLAYING:PlaybackState.STATE_PAUSED;
+        long actions=PlaybackState.ACTION_PLAY|PlaybackState.ACTION_PAUSE|PlaybackState.ACTION_PLAY_PAUSE|PlaybackState.ACTION_STOP;
+        if(player.isCurrentMediaItemSeekable())actions|=PlaybackState.ACTION_SEEK_TO|PlaybackState.ACTION_FAST_FORWARD|PlaybackState.ACTION_REWIND|PlaybackState.ACTION_SKIP_TO_PREVIOUS;
+        if(video.findViewWithTag("system_next_episode")!=null)actions|=PlaybackState.ACTION_SKIP_TO_NEXT;
+        systemSession.setPlaybackState(new PlaybackState.Builder().setActions(actions).setBufferedPosition(player.getBufferedPosition()).setState(state,Math.max(0,player.getCurrentPosition()),player.isPlaying()?player.getPlaybackParameters().speed:0,SystemClock.elapsedRealtime()).build());
+        long duration=player.getDuration();if(duration!=systemDuration){systemDuration=duration;MediaMetadata.Builder meta=new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,systemTitle).putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE,systemTitle);if(duration>0)meta.putLong(MediaMetadata.METADATA_KEY_DURATION,duration);systemSession.setMetadata(meta.build());}
+    }
     private void checkInitialPosition(){if(initialPositionChecked||background!=null)return;long duration=player.getDuration();if(duration<=0)return;initialPositionChecked=true;if(initialPosition>0&&initialPosition>=duration-Math.min(15000,duration/100)){player.seekTo(0);log.event("completed_resume_restarted","player_controls","success",op,Diagnostics.obj("saved_position_ms",initialPosition,"duration_ms",duration));}}
     private void sampleProgress(String reason,boolean completed){if(progress!=null&&rendered&&!released&&player.getDuration()>0)progress.sample(Math.max(0,player.getCurrentPosition()),player.getDuration(),completed,reason);}
     private void rememberTracks(){int generation=++trackChangeGeneration;view.postDelayed(()->{if(!released&&generation==trackChangeGeneration&&preferences!=null)preferences.remember(player.getCurrentTracks(),player.getTrackSelectionParameters());},300);}
-    void hostStopped(){if(released||background!=null)return;hostSuspended=true;sampleProgress("background",false);player.pause();video.onPause();if(awake!=null)awake.accept(false);log.event("player_host_stopped","player_lifecycle","success",op,Diagnostics.obj("paused",!player.getPlayWhenReady(),"position_ms",player.getCurrentPosition(),"player_retained",true));}
-    void hostStarted(){if(released||background!=null||!hostSuspended)return;hostSuspended=false;video.onResume();controlsTimeout("foreground_paused");video.showController();log.event("player_host_started","player_lifecycle","success",op,Diagnostics.obj("paused",!player.getPlayWhenReady(),"position_ms",player.getCurrentPosition(),"user_resume_required",true));}
+    void hostStopped(){if(released||background!=null)return;hostSuspended=true;sampleProgress("background",false);player.pause();if(systemSession!=null)systemSession.setActive(false);video.onPause();if(awake!=null)awake.accept(false);log.event("player_host_stopped","player_lifecycle","success",op,Diagnostics.obj("paused",!player.getPlayWhenReady(),"position_ms",player.getCurrentPosition(),"player_retained",true));}
+    void hostStarted(){if(released||background!=null||!hostSuspended)return;hostSuspended=false;if(systemSession!=null)systemSession.setActive(true);video.onResume();controlsTimeout("foreground_paused");video.showController();log.event("player_host_started","player_lifecycle","success",op,Diagnostics.obj("paused",!player.getPlayWhenReady(),"position_ms",player.getCurrentPosition(),"user_resume_required",true));}
     private void revealBackground(){
         if(background==null||released||backgroundStarted||backgroundFinished||!rendered||!player.isPlaying())return;
         backgroundStarted=true;player.setVolume(1);
@@ -167,13 +211,29 @@ final class PlaybackController {
     void focusControls(){if(!released&&background==null){lastInputAt=SystemClock.elapsedRealtime();controlsTimeout("initial_focus");video.showController();View play=video.findViewById(androidx.media3.ui.R.id.exo_play_pause);if(play!=null)play.requestFocus();else video.requestFocus();}}
     private boolean controlsVisible(){return background==null&&video!=null&&video.isControllerFullyVisible();}
     private void controlsTimeout(String reason){if(released||background!=null)return;controlsReason=reason;video.setControllerShowTimeoutMs(player.getPlayWhenReady()?CONTROLS_TIMEOUT_MS:0);}
+    private boolean transportInput(KeyEvent event){
+        if(released||background!=null||banner.getVisibility()==View.VISIBLE)return false;
+        int key=event.getKeyCode();boolean select=key==KeyEvent.KEYCODE_DPAD_CENTER||key==KeyEvent.KEYCODE_ENTER;
+        boolean seek=key==KeyEvent.KEYCODE_DPAD_LEFT||key==KeyEvent.KEYCODE_DPAD_RIGHT;
+        boolean peek=key==KeyEvent.KEYCODE_DPAD_UP||key==KeyEvent.KEYCODE_DPAD_DOWN;
+        if(!select&&!seek&&!peek)return false;
+        if(!controlsVisible())navigatingControls=false;
+        if(navigatingControls)return false;
+        if(event.getAction()!=KeyEvent.ACTION_DOWN)return true;
+        long before=player.getCurrentPosition();boolean playing=player.getPlayWhenReady();String action;
+        if(select){if(event.getRepeatCount()>0)return true;if(playing)player.pause();else player.play();action=playing?"pause":"play";}
+        else if(seek){if(key==KeyEvent.KEYCODE_DPAD_LEFT)player.seekBack();else player.seekForward();action=event.getRepeatCount()>0?"scrub":"seek";}
+        else{navigatingControls=true;action="peek_controls";}
+        controlsTimeout(action);video.showController();View play=video.findViewById(androidx.media3.ui.R.id.exo_play_pause);if(play!=null)play.requestFocus();
+        log.event("player_dpad_action","player_controls","success",op,Diagnostics.obj("attempt_id",UUID.randomUUID().toString(),"key_code",key,"repeat_count",event.getRepeatCount(),"action",action,"position_before_ms",before,"position_after_ms",player.getCurrentPosition(),"play_when_ready_before",playing,"play_when_ready_after",player.getPlayWhenReady(),"controls_navigation",navigatingControls,"seek_forward_increment_ms",player.getSeekForwardIncrement()));return true;
+    }
     private void remoteInput(KeyEvent event,boolean before,boolean handled){
         int key=event.getKeyCode();if(released||background!=null||key==KeyEvent.KEYCODE_BACK||key==KeyEvent.KEYCODE_VOLUME_UP||key==KeyEvent.KEYCODE_VOLUME_DOWN||key==KeyEvent.KEYCODE_VOLUME_MUTE)return;
         if(event.getAction()==KeyEvent.ACTION_DOWN){lastInputAt=SystemClock.elapsedRealtime();controlsTimeout("remote_input");log.event("player_remote_input","player_controls","success",op,Diagnostics.obj("attempt_id",UUID.randomUUID().toString(),"key_code",key,"repeat_count",event.getRepeatCount(),"input_handled",handled,"controls_before",before,"controls_after",controlsVisible(),"state",player.getPlaybackState(),"play_when_ready",player.getPlayWhenReady(),"position_ms",player.getCurrentPosition(),"duration_ms",player.getDuration(),"seek_forward_increment_ms",player.getSeekForwardIncrement()));}
     }
     boolean dismissControls(){
         if(released||background!=null||!controlsVisible())return false;
-        controlsReason="remote_back";video.hideController();video.requestFocus();
+        controlsReason="remote_back";navigatingControls=false;video.hideController();video.requestFocus();
         log.event("player_back_dismissed_controls","player_controls","success",op,Diagnostics.obj("controls_visible_after",controlsVisible(),"playback_retained",true,"is_playing",player.isPlaying(),"play_when_ready",player.getPlayWhenReady(),"state",player.getPlaybackState(),"position_ms",player.getCurrentPosition()));return true;
     }
     private OkHttpClient client(String stage,String license,boolean redirects){
@@ -198,6 +258,7 @@ final class PlaybackController {
     }
     void release(String reason){
         if(released)return;sampleProgress(reason,reason.equals("ended"));released=true;if(awake!=null)awake.accept(false);
+        if(systemSession!=null){systemSession.setActive(false);systemSession.release();systemSession=null;log.event("player_media_session_released","player_cleanup","success",op,Diagnostics.obj("reason",reason,"active",false));}
         proofTimer.removeCallbacksAndMessages(null);
         op.cancelled=true;video.setPlayer(null);player.release();
         // TLS socket closure may write a close-notify frame. Keep it off Android's UI thread.

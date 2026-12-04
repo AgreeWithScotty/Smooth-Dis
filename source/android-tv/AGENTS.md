@@ -1,5 +1,41 @@
 # Combined Disney+ / Hulu Android TV app
 
+- Latest December 3 presentation correction: selecting a studio logo or genre
+  label keeps its normal colors. Use the existing underline alone for focus;
+  never tint the selected mark/text red. Preserve the exact arc, slot positions,
+  tangent, underline placement and carousel behavior. Keep the arc lock intact.
+
+- Foreground playback owns a native system media session for dedicated keys.
+  Update actual state/position, expose public title/duration only, deactivate on
+  Home and release with the player. No session for background trailers. Stop
+  restores the saved menu without marking completion; Next uses the returned
+  next episode. Keep native DRM and transport unchanged. Provider-declared empty
+  collections retain an availability message, actionable focus and exact Back.
+
+- Hulu collection protocol: returned set IDs can be compound 73-character IDs
+  with a pipe, and their `params` carry entity/network, layout, page resolution,
+  set resolution and style context. Preserve the complete actual scalar parameter
+  map in the reference, request and every next page. Include it in reference
+  identity/deduplication. Never split IDs or infer another set/source. Keep IDs
+  encoded within the declared fixed-host route and log only parameter names,
+  lengths/types and fingerprints. Dropping this context returned dead category
+  cards or failed requests. A&E's real titles loaded after forwarding the context.
+
+- December 3 remote correction: read design/REMOTE_BEHAVIOR_CONTRACT.md before
+  changing controls or discovery. Research primary Android TV/provider behavior
+  before testing it. Tap-driven navigation and dedicated media-key checks are
+  not proof of a usable minimal TV remote. Center toggles foreground playback;
+  Left/Right seek and held directions scrub without changing play/pause;
+  Up/Down reveals controls and enables native action/settings navigation.
+  Preserve the exact arc Left/Right handler and geometry. Explicit region focus
+  keeps all actions reachable; deferred rail layout/art callbacks must not steal
+  focus after leaving the rail. Capture a profile popup's return target before
+  disabling its invoking avatar. Distinguish provider collection tiles from
+  titles using returned metastrings/actions, expand nested returned collections,
+  retain direct movie/show actions and root pagination, and preserve a newly
+  opened catalog's own scoped collections. Never infer a film from artwork alone.
+  Use explicit UTF-8 for source reads and writes on Windows; the locale is CP1252.
+
 - Whole-app audit December 3: preserve real provider search, stale-query guards,
   per-profile local progress/history and portable audio/subtitle/quality settings.
   Home pauses and retains foreground playback. Restore focus on canceled requests

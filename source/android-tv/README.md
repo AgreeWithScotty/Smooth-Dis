@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.7.0-streaming-basics-private** opens to the new profile landing
+provider. Current version **0.7.1-remote-navigation-private** opens to the profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -16,7 +16,29 @@ Title details, Continue Watching, season and episode pages use the same styling.
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
 
-Version 0.7.0 adds provider-backed movie/show/actor search, Restart, per-profile
+Version 0.7.1 follows Android's documented minimal-remote playback controls:
+Center plays/pauses, Left/Right seeks, holding a direction scrubs, and Up/Down
+reveals controls and enables native action/settings navigation. Explicit D-pad
+paths connect the profile, menu, title rail, artwork, Collections and header
+actions. Closing the profile chooser restores the invoking avatar. Delayed
+artwork/layout callbacks cannot reclaim focus after leaving the title rail.
+Studio logos and genre labels keep their normal colors while selected; their
+existing underlines identify focus. The protected arc and logo fitting remain
+unchanged, with actual rendered-screen comparison as well as source checks.
+Dedicated media keys route through the foreground system media session. Home
+deactivates that session and pauses playback; releasing the player releases it.
+Stop returns to the saved menu without marking the title completed.
+
+Provider collection tiles now expand into their actual nested title collections.
+Compound set IDs and returned entity/layout parameters stay intact on requests
+and every next page. This restores full Hulu network collections instead of
+displaying category names as dead title cards.
+Direct returned movie/show actions, root pagination and a new catalog's own
+scoped collections are retained. Artwork alone never makes a collection a movie.
+The documented behavior and verification method are in
+[design/REMOTE_BEHAVIOR_CONTRACT.md](design/REMOTE_BEHAVIOR_CONTRACT.md).
+
+Version 0.7.0 added provider-backed movie/show/actor search, Restart, per-profile
 saved positions and Continue Watching, audio/subtitle preferences and playback
 settings. Home retains the paused player instead of leaving the show. Back and
 request cancellation restore remote focus. Watchlist changes refresh the saved
@@ -24,7 +46,8 @@ library. Foreground trailers and live streams never overwrite movie/episode
 progress. Continue Watching uses provider-returned collections plus the actual
 catalog actions for titles played on this TV, including after app relaunch.
 
-All 40 final signed-build checks passed on the authorized TV emulator. Eight
+The earlier 0.7.0 run passed 40 provider/native checks, but its tap-directed routes
+did not establish minimal-remote navigation. Its eight
 foreground player operations loaded real licenses, decoded frames and advanced;
 Finding Nemo and a Hulu Simpsons episode reached real completion after near-end
 seeking and returned to their saved menus. Subtitle None remained off across a
@@ -137,7 +160,7 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.7.0/Disney-Hulu-Login-Private-0.7.0.apk` over the earlier build. The app
+Install `dist/Disney-Hulu-Login-Private-0.7.0.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
 
 ## Watch and browse genres

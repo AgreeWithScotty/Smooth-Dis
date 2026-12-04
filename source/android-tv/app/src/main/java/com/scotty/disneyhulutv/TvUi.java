@@ -31,6 +31,21 @@ final class TvUi {
     TextView text(String value,float size,boolean serif){TextView t=new TextView(context);t.setDefaultFocusHighlightEnabled(false);t.setText(value);t.setTextSize(TypedValue.COMPLEX_UNIT_PX,size);t.setTextColor(IVORY);t.setTypeface(serif?Typeface.create("serif",Typeface.NORMAL):Typeface.create("sans-serif",Typeface.NORMAL));t.setIncludeFontPadding(false);t.setSaveEnabled(false);return t;}
     final class Stage extends FrameLayout {
         final FrameLayout canvas;final TextView status;final List<View> controls=new ArrayList<>();final Map<Integer,View> rowViews=new HashMap<>();ScrollView scroller;ContentRail rail;int selected;
+        private final RemoteNavigation remote=new RemoteNavigation(this,log);
+        private int neutralStyleSelection=-1;
+        @Override protected void dispatchDraw(Canvas canvas){
+            // Color-only user correction. The locked arc renderer owns every slot,
+            // tangent, guide and selection; presentation never changes those values.
+            if(scroller==null&&rail==null&&!rowViews.isEmpty()){
+                for(View view:rowViews.values())if(view instanceof TextView label){
+                    if(label.getCurrentTextColor()!=IVORY)label.setTextColor(IVORY);
+                    if(android.os.Build.VERSION.SDK_INT>=29){boolean underlined=(label.getPaintFlags()&Paint.UNDERLINE_TEXT_FLAG)!=0;label.getPaint().underlineColor=underlined?CORAL:0;label.getPaint().underlineThickness=underlined?label.getPaint().getUnderlineThickness():0;}
+                }
+                if(neutralStyleSelection!=selected){neutralStyleSelection=selected;log.event("arc_focus_style","arc_ui","success",null,Diagnostics.obj("selected_index",selected,"normal_text_color",true,"selected_logo_tint",false,"underline_retained",true,"guide_or_slot_geometry_changed",false));}
+            }
+            super.dispatchDraw(canvas);
+        }
+        @Override public boolean dispatchKeyEvent(KeyEvent event){String before=RemoteNavigation.name(findFocus());long began=android.os.SystemClock.elapsedRealtime();boolean handled=remote.dispatch(event)||super.dispatchKeyEvent(event);remote.record(event,before,handled,began);return handled;}
         ImageView circleArtwork;
         private View trailerLayer,trailerShade;
         void attachTrailer(View player,Diagnostics.Operation operation){
@@ -212,14 +227,14 @@ final class TvUi {
     Stage gallery(CatalogBrowser.Page page,int selected,Actions actions){
         Stage s=new Stage();header(s,page.title(),actions,false);TitleOrb orb=new TitleOrb();s.put(orb,280,20,500,500);s.controls.add(orb);orb.setOnClickListener(v->{CatalogBrowser.Row row=s.rail.current();if(row!=null)actions.details(row,s.selected);});
         s.rail=new ContentRail(context,this,s,page,selected,images,log,actions,(row,index)->orb.bind(row));s.put(s.rail,33,65,142,420);
-        if(page.rows().isEmpty()){orb.title.setText(page.title());orb.metadata.setText(page.info().kind().equals("search")?"Search for a movie or show":"No titles available");orb.setEnabled(false);orb.setFocusable(false);}s.button(page.sections()==null?"Genres":"Collections",40,493,125,29,false,actions::genres);if(page.info().kind().equals("search"))s.button("Search",803,431,130,36,false,()->actions.destination("Search"));return s;
+        if(page.rows().isEmpty()){orb.title.setText(page.title());orb.metadata.setText(page.info().kind().equals("search")?"Search for a movie or show":"No titles available");orb.setEnabled(false);orb.setFocusable(false);}TextView collections=s.button(page.sections()==null?"Genres":"Collections",40,493,125,29,false,actions::genres);if(page.rows().isEmpty())collections.requestFocus();if(page.info().kind().equals("search"))s.button("Search",803,431,130,36,false,()->actions.destination("Search"));return s;
     }
     private String titleHero(UiData.Art art){return !art.hero().isEmpty()?art.hero():!art.thumb().isEmpty()?art.thumb():art.poster();}
     Stage details(CatalogBrowser.Page page,Actions actions){
         Stage s=new Stage();header(s,"Disney+",actions,false);image(s,18,70,420,420,true,titleHero(page.info().art()),false);
         TextView title=text(page.title(),53,true);title.setMaxLines(2);title.setAutoSizeTextTypeUniformWithConfiguration(26,53,1,TypedValue.COMPLEX_UNIT_PX);s.put(title,480,67,438,79);ImageView titleLogo=new ImageView(context);titleLogo.setScaleType(ImageView.ScaleType.FIT_START);s.put(titleLogo,480,67,438,79);images.showLogo(titleLogo,title,page.info().art().logo());
         ScrollView scroll=new ScrollView(context);LinearLayout body=new LinearLayout(context);body.setOrientation(LinearLayout.VERTICAL);scroll.addView(body);s.put(scroll,480,149,438,262);
-        scroll.setFocusable(true);
+        scroll.setFocusable(false);scroll.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         String summary=page.info().summary().isEmpty()?page.description():page.info().summary();TextView description=text(summary,16,false);description.setTextColor(0xffc5c5bf);description.setLineSpacing(4,1);AutoDescription reading=new AutoDescription();reading.addView(description);body.addView(reading,new LinearLayout.LayoutParams(-1,128));
         add(body,page.info().metadata(),14,GRAY);if(!page.info().badge().isEmpty()){TextView badge=text(page.info().badge().toUpperCase(Locale.ROOT),16,true);badge.setPadding(9,5,9,5);badge.setBackground(shape(0,BRONZE,4));body.addView(badge);}
         add(body,String.join("   ·   ",page.info().genres()),16,IVORY);add(body,page.info().credits(),16,GRAY);
@@ -227,12 +242,12 @@ final class TvUi {
         if(resume&&page.play()!=null)s.button("Restart",584,431,102,39,false,()->actions.restart(page.play(),-1));
         if(page.trailer()!=null)s.button("Trailer  ▷",resume?694:606,431,resume?100:120,39,false,()->actions.play(page.trailer(),-1));
         if(page.save()!=null)s.button("Watchlist ☆",resume?802:739,431,resume?116:132,39,false,()->actions.save(page.save()));else s.button("Genres",resume?802:739,431,110,39,false,actions::genres);TextView service=text(page.info().service(),15,false);service.setTextColor(CORAL);s.put(service,480,484,438,25);
-        if(play!=null)play.post(play::requestFocusFromTouch);else scroll.setFocusable(true);return s;
+        if(play!=null)play.post(play::requestFocusFromTouch);else scroll.setFocusable(false);scroll.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);return s;
     }
     private void add(LinearLayout body,String value,int size,int color){if(value.isEmpty())return;TextView text=text(value,size,false);text.setTextColor(color);text.setPadding(0,10,0,9);body.addView(text);}
     private final class AutoDescription extends ScrollView {
         long resumeAt;float position;boolean started;final Runnable tick=new Runnable(){public void run(){if(!isAttachedToWindow())return;if(!hasWindowFocus()){postDelayed(this,80);return;}int end=getChildCount()==0?0:Math.max(0,getChildAt(0).getHeight()-getHeight());long now=android.os.SystemClock.uptimeMillis();if(end>0&&now>=resumeAt){if(!started){started=true;log.event("description_auto_scroll","ui_description","success",null,Diagnostics.obj("viewport_height",getHeight(),"content_height",getChildAt(0).getHeight(),"initial_delay_ms",4000,"pixels_per_second",10));}if(position>=end){position=0;resumeAt=now+4000;log.event("description_scroll_cycle","ui_description","success",null,Diagnostics.obj("returned_to_start",true));}else{position=Math.min(end,position+.8f);if(position>=end)resumeAt=now+5000;}scrollTo(0,(int)position);}postDelayed(this,80);}};
-        AutoDescription(){super(context);setFocusable(true);setVerticalScrollBarEnabled(false);setVerticalFadingEdgeEnabled(true);setFadingEdgeLength(12);}
+        AutoDescription(){super(context);setFocusable(false);setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);setVerticalScrollBarEnabled(false);setVerticalFadingEdgeEnabled(true);setFadingEdgeLength(12);}
         @Override protected void onAttachedToWindow(){super.onAttachedToWindow();resumeAt=android.os.SystemClock.uptimeMillis()+4000;postDelayed(tick,80);}
         @Override protected void onDetachedFromWindow(){removeCallbacks(tick);super.onDetachedFromWindow();}
         @Override public boolean onTouchEvent(MotionEvent event){resumeAt=android.os.SystemClock.uptimeMillis()+6000;boolean used=super.onTouchEvent(event);position=getScrollY();return used;}
@@ -277,7 +292,7 @@ final class TvUi {
             TextView label=text((row.info().episode()>0?row.info().episode()+". ":"")+row.label(),19,true);label.setMaxLines(1);label.setAutoSizeTextTypeUniformWithConfiguration(13,19,1,TypedValue.COMPLEX_UNIT_PX);FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(390,26);lp.leftMargin=122;lp.topMargin=5;entry.addView(label,lp);
             String progress=row.info().progress()>=99?"Watched · ":row.info().progress()>0?"Resume · ":"";TextView synopsis=text(progress+row.description(),13,false);synopsis.setTextColor(GRAY);synopsis.setMaxLines(2);FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(390,32);sp.leftMargin=122;sp.topMargin=35;entry.addView(synopsis,sp);
             if(row.info().duration()>0){TextView duration=text((row.info().duration()/60000)+"m",13,false);duration.setTextColor(GRAY);FrameLayout.LayoutParams dp=new FrameLayout.LayoutParams(46,22);dp.leftMargin=531;dp.topMargin=27;entry.addView(duration,dp);}
-            entry.setOnClickListener(v->{if(row.play()!=null)actions.play(row.play(),index);else actions.open(row,index);});entry.setOnFocusChangeListener((v,focused)->{if(focused)s.selected=index;});s.rowViews.put(index,entry);if(first==null)first=entry;
+            entry.setOnClickListener(v->{if(row.play()!=null)actions.play(row.play(),index);else actions.open(row,index);});entry.setOnFocusChangeListener((v,focused)->{label.setTextColor(focused?CORAL:IVORY);if(focused)s.selected=index;});s.rowViews.put(index,entry);if(first==null)first=entry;
             if(row.play()!=null)entry.setOnLongClickListener(v->{episodeOptions(row,index,entry,actions);return true;});
         }
         if(page.next()!=null){Button more=new Button(context);more.setText("Next page");style(more);more.setOnClickListener(v->actions.next());rows.addView(more);s.controls.add(more);}

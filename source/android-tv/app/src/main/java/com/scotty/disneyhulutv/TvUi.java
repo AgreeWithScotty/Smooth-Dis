@@ -18,6 +18,7 @@ final class TvUi {
         void open(CatalogBrowser.Row row,int index);void play(CatalogBrowser.PlayRef action,int index);
         void next();void prefetch(int position);void destination(String label);void profiles();void details(CatalogBrowser.Row row,int index);
         default void avatarReady(){}
+        void format(CatalogBrowser.Format format);
         void save(WatchlistAction action);
         void restart(CatalogBrowser.PlayRef action,int index);
     }
@@ -228,7 +229,16 @@ final class TvUi {
     Stage gallery(CatalogBrowser.Page page,int selected,Actions actions){
         Stage s=new Stage();header(s,page.title(),actions,false);TitleOrb orb=new TitleOrb();s.put(orb,280,20,500,500);s.controls.add(orb);orb.setOnClickListener(v->{CatalogBrowser.Row row=s.rail.current();if(row!=null)actions.details(row,s.selected);});
         s.rail=new ContentRail(context,this,s,page,selected,images,log,actions,(row,index)->orb.bind(row));s.put(s.rail,33,65,142,420);
-        if(page.rows().isEmpty()){orb.title.setText(page.title());orb.metadata.setText(page.info().kind().equals("search")?"Search for a movie or show":"No titles available");orb.setEnabled(false);orb.setFocusable(false);}TextView collections=s.button(page.sections()==null?"Genres":"Collections",40,493,125,29,false,actions::genres);if(page.rows().isEmpty())collections.requestFocus();if(page.info().kind().equals("search"))s.button("Search",803,431,130,36,false,()->actions.destination("Search"));return s;
+        if(page.rows().isEmpty()){orb.title.setText(page.title());orb.metadata.setText(page.info().kind().equals("search")?"Search for a movie or show":"No titles available");orb.setEnabled(false);orb.setFocusable(false);}TextView collections=s.button(page.sections()==null?"Genres":"Collections",40,493,125,29,false,actions::genres);if(page.rows().isEmpty())collections.requestFocus();if(page.info().kind().equals("search"))s.button("Search",803,431,130,36,false,()->actions.destination("Search"));formatChoices(s,page,actions);return s;
+    }
+    private void formatChoices(Stage stage,CatalogBrowser.Page page,Actions actions){
+        CatalogBrowser.BrowseSelection selection=page.selection();if(selection==null||selection.origin()==null)return;int y=285;
+        for(CatalogBrowser.Format format:CatalogBrowser.Format.values()){
+            if(format!=CatalogBrowser.Format.ALL&&selection.complete()&&!selection.observed().contains(format)&&selection.format()!=format)continue;
+            TextView choice=stage.button(format.label,803,y,130,36,false,()->actions.format(format));choice.setContentDescription(format.label);choice.setSelected(selection.format()==format);
+            StateListDrawable mark=new StateListDrawable();mark.addState(new int[]{android.R.attr.state_focused},new FocusMark());mark.addState(new int[]{android.R.attr.state_selected},new FocusMark());mark.addState(new int[]{},new ColorDrawable(Color.TRANSPARENT));choice.setBackground(mark);y+=44;
+        }
+        log.event("catalog_format_controls","catalog_filter","success",null,Diagnostics.obj("format",selection.format().name(),"fully_scanned",selection.complete(),"normal_text_color",true,"frames",false,"provider_reference",CatalogBrowser.referenceFingerprint(selection.origin())));
     }
     private String titleHero(UiData.Art art){return !art.hero().isEmpty()?art.hero():!art.thumb().isEmpty()?art.thumb():art.poster();}
     Stage details(CatalogBrowser.Page page,Actions actions){

@@ -6,8 +6,15 @@ import java.util.*;
 /** Provider actions and metadata mapped to a plain, read-only TV browser. */
 final class CatalogBrowser {
     static final int LIMIT=40;
-    record FeedCursor(String title,UiData.Info info,List<Ref> remaining,Set<String> visited,Page sections){
-        FeedCursor{remaining=List.copyOf(remaining);visited=Set.copyOf(visited);}
+    enum Format {
+        ALL("All"),TV("TV"),MOVIES("Movies");
+        final String label;Format(String label){this.label=label;}
+        boolean accepts(Row row){return !hidden(row)&&(this==ALL||this==TV&&Set.of("series","episode").contains(row.info().kind())||this==MOVIES&&row.info().kind().equals("movie"));}
+    }
+    record BrowseSelection(Ref origin,Format format,Set<Format> observed,boolean complete){BrowseSelection{observed=Set.copyOf(observed);}}
+    record FeedCursor(String title,UiData.Info info,List<Ref> remaining,Set<String> visited,Page sections,Format format,Set<Format> observed){
+        FeedCursor(String title,UiData.Info info,List<Ref> remaining,Set<String> visited,Page sections){this(title,info,remaining,visited,sections,Format.ALL,Set.of());}
+        FeedCursor{remaining=List.copyOf(remaining);visited=Set.copyOf(visited);observed=Set.copyOf(observed);}
     }
     record Ref(String kind,String id,int offset,FeedCursor feed,Map<String,String> params){
         Ref(String kind,String id,int offset){this(kind,id,offset,null,Map.of());}
@@ -17,17 +24,21 @@ final class CatalogBrowser {
     }
     record PlayRef(String resourceId,String deeplinkId,boolean linear){}
     record Row(String label,String description,Ref target,PlayRef play,UiData.Info info){Row(String label,String description,Ref target){this(label,description,target,null,UiData.Info.EMPTY);}Row(String label,String description,Ref target,PlayRef play){this(label,description,target,play,UiData.Info.EMPTY);}}
-    record Page(String title,String description,List<Row> rows,Ref next,String pagination,JSONObject structure,PlayRef play,Map<String,List<Row>> genres,UiData.Info info,PlayRef trailer,WatchlistAction save,Page sections){
+    record Page(String title,String description,List<Row> rows,Ref next,String pagination,JSONObject structure,PlayRef play,Map<String,List<Row>> genres,UiData.Info info,PlayRef trailer,WatchlistAction save,Page sections,BrowseSelection selection){
+        Page(String title,String description,List<Row> rows,Ref next,String pagination,JSONObject structure,PlayRef play,Map<String,List<Row>> genres,UiData.Info info,PlayRef trailer,WatchlistAction save,Page sections){this(title,description,rows,next,pagination,structure,play,genres,info,trailer,save,sections,null);}
         Page(String title,String description,List<Row> rows,Ref next,String pagination,JSONObject structure,PlayRef play,Map<String,List<Row>> genres,UiData.Info info,PlayRef trailer,WatchlistAction save){this(title,description,rows,next,pagination,structure,play,genres,info,trailer,save,null);}
         Page(String title,String description,List<Row> rows,Ref next,String pagination,JSONObject structure,PlayRef play,Map<String,List<Row>> genres){this(title,description,rows,next,pagination,structure,play,genres,UiData.Info.EMPTY,null,null);}
         Page(String title,String description,List<Row> rows,Ref next,String pagination,JSONObject structure,PlayRef play,Map<String,List<Row>> genres,UiData.Info info,PlayRef trailer){this(title,description,rows,next,pagination,structure,play,genres,info,trailer,null);}
-        Page withKind(String kind){return new Page(title,description,rows,next,pagination,structure,play,genres,info.withKind(kind),trailer,save,sections);}
-        Page withSections(Page value){return new Page(title,description,rows,next,pagination,structure,play,genres,info,trailer,save,value);}
+        Page withKind(String kind){return new Page(title,description,rows,next,pagination,structure,play,genres,info.withKind(kind),trailer,save,sections,selection);}
+        Page withSections(Page value){return new Page(title,description,rows,next,pagination,structure,play,genres,info,trailer,save,value,selection);}
+        Page withSelection(BrowseSelection value){return new Page(title,description,rows,next,pagination,structure,play,genres,info,trailer,save,sections,value);}
         Page append(Page following){
             List<Row> joined=new ArrayList<>(rows);Set<String> seen=new HashSet<>();for(Row row:rows)seen.add(rowKey(row));
             for(Row row:following.rows())if(row.target()==null&&row.play()==null||seen.add(rowKey(row)))joined.add(row);
             JSONObject facts=Diagnostics.obj("display_rows",joined.size(),"appended_rows",joined.size()-rows.size(),"next_page_available",following.next()!=null,"continuous_append",true,"raw_catalog_and_private_values_omitted",true);
-            return new Page(title,description,List.copyOf(joined),following.next(),following.pagination(),facts,play,genres,info,trailer,save,sections);
+            Set<Format> observed=new HashSet<>();if(selection!=null)observed.addAll(selection.observed());if(following.selection()!=null)observed.addAll(following.selection().observed());
+            BrowseSelection selected=selection==null?null:new BrowseSelection(selection.origin(),selection.format(),observed,following.next()==null);
+            return new Page(title,description,List.copyOf(joined),following.next(),following.pagination(),facts,play,genres,info,trailer,save,sections,selected);
         }
     }
     record Genres(Page menu,Map<String,Page> pages){}
@@ -44,11 +55,21 @@ final class CatalogBrowser {
     static String referenceFingerprint(Ref ref){return ref==null?"":UUID.nameUUIDFromBytes((ref.kind()+":"+ref.id()+":"+ref.offset()+parameterIdentity(ref)).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();}
     static String titleFingerprint(Row row){return UUID.nameUUIDFromBytes(rowKey(row).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();}
     static boolean titleRow(Row row){return Set.of("title","movie","series","episode").contains(row.info().kind())&&(row.play()!=null||row.target()!=null);}
-    static List<Row> collections(Page page){return page.rows().stream().filter(r->r.info().kind().equals("collection")&&r.target()!=null&&!r.label().equalsIgnoreCase("hero")).collect(java.util.stream.Collectors.toList());}
+    static List<Row> collections(Page page){return page.rows().stream().filter(r->r.info().kind().equals("collection")&&r.target()!=null&&!r.label().equalsIgnoreCase("hero")&&!hidden(r)).collect(java.util.stream.Collectors.toList());}
+    static boolean hidden(Row row){return Set.of("short","trailer").contains(row.info().kind())||row.info().kind().equals("movie")&&row.info().duration()>0&&row.info().duration()<=40*60*1000L||row.info().kind().equals("collection")&&hiddenCollection(row.label());}
+    private static boolean hiddenCollection(String label){
+        String name=label.toLowerCase(Locale.ROOT);
+        // Mixed shelves such as "Series and Shorts" still contain wanted titles.
+        // Traverse them and reject their individual short/trailer entries instead.
+        if(name.matches(".*\\b(?:series|shows|tv|television|movies|features)\\b.*"))return false;
+        return name.matches(".*\\b(?:shorts|short films?|shortform|trailers?|teasers?)\\b.*");
+    }
+    static void observe(Row row,Set<Format> formats){if(hidden(row))return;if(row.info().kind().equals("movie"))formats.add(Format.MOVIES);else if(Set.of("series","episode").contains(row.info().kind()))formats.add(Format.TV);}
     static Ref feed(String title,UiData.Info info,List<Ref> sources,Page sections){return new Ref("feed","feed_"+UUID.randomUUID(),0,new FeedCursor(title,info,List.copyOf(sources),Set.of(),sections));}
-    static JSONArray rowStructure(List<Row> rows){JSONArray result=new JSONArray();for(Row row:rows)result.put(Diagnostics.obj("label",row.label(),"kind",row.info().kind(),"target_kind",row.target()==null?null:row.target().kind(),"target_fingerprint",referenceFingerprint(row.target()),"title_fingerprint",titleFingerprint(row),"play_action",row.play()!=null,"metadata_present",!row.info().metadata().isEmpty()));return result;}
+    static JSONArray rowStructure(List<Row> rows){JSONArray result=new JSONArray();for(Row row:rows)result.put(Diagnostics.obj("label",row.label(),"kind",row.info().kind(),"duration_ms",row.info().duration(),"target_kind",row.target()==null?null:row.target().kind(),"target_fingerprint",referenceFingerprint(row.target()),"title_fingerprint",titleFingerprint(row),"play_action",row.play()!=null,"metadata_present",!row.info().metadata().isEmpty()));return result;}
     private final List<Row> rows=new ArrayList<>();
     private final JSONArray setReferences=new JSONArray();
+    private final List<Row> excluded=new ArrayList<>();
     private int collections,seasons,unavailable,truncated,heroSets,collectionTiles;
     private boolean studioItems;
     private boolean searchItems;
@@ -59,7 +80,7 @@ final class CatalogBrowser {
         List<Ref> pending=new ArrayList<>();searchPages(root,pending,0);
         Ref next=pending.isEmpty()?null:feed("Search",UiData.Info.EMPTY.withKind("search"),pending,null);
         JSONArray containers=new JSONArray();searchStructure(root,containers,0);
-        JSONObject facts=Diagnostics.obj("returned_titles",titles.size(),"pending_search_sets",pending.size(),"rows",rowStructure(titles),"containers",containers,"raw_response_omitted",true);
+        JSONObject facts=Diagnostics.obj("returned_titles",titles.size(),"pending_search_sets",pending.size(),"rows",rowStructure(titles),"excluded_browse_rows",rowStructure(parser.excluded),"containers",containers,"raw_response_omitted",true);
         return new Page("Search","",List.copyOf(titles),next,"",facts,null,Map.of(),UiData.Info.EMPTY.withKind("search"),null);
     }
     private static void searchStructure(JSONObject node,JSONArray out,int depth){
@@ -107,6 +128,7 @@ final class CatalogBrowser {
             "request_offset",ref.offset(),"request_limit",paged?LIMIT:20,"raw_catalog_and_private_values_omitted",true);
         Map<String,List<Row>> genres=new TreeMap<>();indexGenres(root,genres,0);
         facts.put("genre_count",genres.size());
+        facts.put("excluded_browse_rows",rowStructure(parser.excluded));
         facts.put("rows",rowStructure(parser.rows));
         facts.put("ignored_hero_sets",parser.heroSets);facts.put("collection_tiles",parser.collectionTiles);facts.put("classification_rule","provider_title_metastrings_or_playback_action");
         facts.put("returned_set_reference_structure",parser.setReferences);
@@ -150,12 +172,24 @@ final class CatalogBrowser {
             // The maintained provider client treats actions without title metastrings
             // as collection pages. Artwork and descriptive text alone are not a movie.
             JSONObject meta=visuals.optJSONObject("metastringParts");PlayRef play=playAction(node);Ref browse=target(node);
-            String kind=studioItems?"studio":visuals.has("episodeTitle")?"episode":play!=null||meta!=null&&meta.length()>0?"title":"collection";
+            String kind=studioItems?"studio":mediaKind(node,play!=null||meta!=null&&meta.length()>0?"title":"collection");
             if(kind.equals("collection")){collections++;collectionTiles++;}
             add(new Row(label(visuals,"Untitled item"),brief(visuals),browse,play,UiData.read(node,kind)));
         }
     }
-    private void add(Row row){if(rows.size()>=100){truncated++;return;}rows.add(row);if(row.target()==null)unavailable++;}
+    private void add(Row row){if(hidden(row)){excluded.add(row);return;}if(rows.size()>=100){truncated++;return;}rows.add(row);if(row.target()==null)unavailable++;}
+    private static String mediaKind(JSONObject node,String fallback){
+        JSONObject v=UiData.object(node,"visuals"),meta=v.optJSONObject("metastringParts");
+        for(JSONObject object:List.of(node,v))for(String field:List.of("type","contentType","programType","entityType","mediaType")){
+            String value=text(object,field).toLowerCase(Locale.ROOT).replaceAll("[_ -]","");
+            if(Set.of("trailer","teaser","promo").contains(value))return "trailer";
+            if(Set.of("short","shortfilm","shortform").contains(value))return "short";
+        }
+        if(v.has("episodeTitle"))return "episode";
+        if(meta!=null&&meta.has("runtime")){long duration=UiData.object(meta,"runtime").optLong("runtimeMs",0);return duration>0&&duration<=40*60*1000L?"short":"movie";}
+        if(meta!=null&&meta.length()>0)return "series";
+        return fallback;
+    }
     private static Ref target(JSONObject node){
         Ref browse=findAction(node.optJSONArray("actions"),"browse","pageId","page",0);if(browse!=null)return browse;
         Ref deep=reference("deeplink",text(node,"deeplinkId"));if(deep!=null)return deep;
@@ -216,10 +250,10 @@ final class CatalogBrowser {
         JSONObject g=meta==null?null:meta.optJSONObject("genres");JSONArray values=g==null?null:g.optJSONArray("values");
         if(values!=null){
             Ref target=target(node);PlayRef play=playAction(node);
+            Row row=new Row(label(v,"Untitled item"),brief(v),target,play,UiData.read(node,mediaKind(node,"title")));if(hidden(row))return;
             if(target!=null||play!=null)for(int i=0;i<values.length();i++){
                 Object value=values.opt(i);if(!(value instanceof String name)||name.isBlank()||name.length()>150)continue;
                 List<Row> rows=groups.computeIfAbsent(name,k->new ArrayList<>());
-                Row row=new Row(label(v,"Untitled item"),brief(v),target,play,UiData.read(node,"title"));
                 if(rows.size()<100&&rows.stream().noneMatch(r->sameTitle(r,row)))rows.add(row);
             }
         }

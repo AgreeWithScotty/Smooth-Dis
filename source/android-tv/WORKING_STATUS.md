@@ -1,6 +1,47 @@
 # Working status — December 4, 2026
 
-## Current: 0.7.3 main-menu exit confirmation
+## Current: 0.7.4 network and genre browse filters
+
+Signed private build `0.7.4-browse-filters-private` (code 31), APK SHA-256
+`9456b21df9e25671155eeac58718d599fcaef69ce3e9fcd2af6a21423b09b883`,
+passed 128 focused real-run checks. Development delivery is restricted to main
+and testing; no release promotion is authorized.
+
+Network and genre title collections offer frameless All / TV / Movies choices.
+Each filter walks the same actual provider collections and every continuation;
+it does not substitute a global catalog or filter only the first batch. Shorts,
+trailer entries and pure short/trailer shelves are excluded. Mixed shelves such
+as Series and Shorts remain sources, with individual shorts removed. Standalone
+films of at most forty minutes count as shorts; TV episode runtime does not use
+that cutoff. Description background trailers are explicitly retained by the user.
+
+Live API 36 TV emulator D-pad checks cover Marvel, Hulu FX/A&E, Drama, Animation
+and Sitcoms. They verify both filters, returning to All, fifty movie scroll steps,
+top anchoring, a one-movie collection's end, descriptions, show seasons/episodes
+and exact Back restoration. Sitcoms returned only TV and omitted Movies before
+selection. The zero-result recovery branch was not exercised. Verified provider
+records include 727 accepted Movie rows, 706 TV rows and 332 excluded rows across
+the checked scopes/pages; these are row records, not unique catalog totals.
+Actual Content-URI reports retain permission, byte-count and SHA-256 receipts.
+
+The final source comparison preserves all six arc sections, lock/reference files,
+artwork, rail, startup, profile/account handling, root double-Back confirmation,
+selected media, native player, background trailers and license transport. Runtime
+changes are CatalogBrowser, DisneyAuth catalog assembly, MainActivity filter state,
+TvUi format controls, MenuCache optional cursor fields and gallery remote focus,
+plus app version. Compound Hulu IDs and parameter maps remain intact. Builds and
+both lint variants passed. No dependency changed; maintainer receipts retain their
+original verification dates. Native playback was not repeated for this discovery
+change; its prior real proof remains separately identified. No physical remote
+was tested.
+
+Unshipped trials exposed an overly broad mixed-shelf exclusion and harness
+assumptions about episode control classes/small-list end focus. The final build
+and checks correct those issues. Prototype-only evidence is excluded from the
+source archive. Evidence: `evidence/releases/0.7.4/account-check/browse-filter-verification.json`,
+six native traces and their original complete diagnostic exports.
+
+## Previous: 0.7.3 main-menu exit confirmation
 
 Signed private build `0.7.3-back-exit-private` (code 30), APK SHA-256
 `497ac67973f7fe1683ee491a464c4fe32eace09c5b48f78c176d5c6f2645a23c`.

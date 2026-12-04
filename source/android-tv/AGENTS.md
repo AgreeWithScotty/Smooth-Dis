@@ -1,5 +1,16 @@
 # Combined Disney+ / Hulu Android TV app
 
+- December 4 browsing correction: hide short films, trailer/teaser/promotional
+  entries and short/trailer collections from browse/search results. Keep the
+  selected title's description background trailer, explicitly retained by the
+  user. Each network/genre title collection offers All / TV / Movies as applicable.
+  Filter using returned title metadata, never guessed provider URLs or unrelated
+  global collections. Keep the filter through every cursor/append and Back from
+  descriptions/seasons/episodes. Scan onward before presenting a filtered empty
+  batch; keep actionable format controls when a type has no results. Standalone
+  films of at most 40 minutes count as shorts; episode runtime does not exclude TV.
+  Preserve all source parameters, the visible arc, art, startup and native player.
+
 - December 4 root Back correction supersedes every older stay-in-app instruction:
   Back on the main landing menu shows "Hit Back again to exit". Another Back
   within three seconds closes/removes the activity task without signing out.

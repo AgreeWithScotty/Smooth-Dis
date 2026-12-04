@@ -83,16 +83,17 @@ final class RemoteNavigation {
         }
         if(current==footer){
             if(key==KeyEvent.KEYCODE_DPAD_UP)return rail();
-            if(key==KeyEvent.KEYCODE_DPAD_RIGHT)return focus(orb!=null?orb:side.isEmpty()?report():side.get(0));
+            if(key==KeyEvent.KEYCODE_DPAD_RIGHT)return focus(usable(orb)?orb:side.isEmpty()?report():side.get(0));
             return true;
         }
         if(side.contains(current)){
-            if(key==KeyEvent.KEYCODE_DPAD_LEFT)return focus(orb);
-            if(key==KeyEvent.KEYCODE_DPAD_UP)return focus(report());
-            if(key==KeyEvent.KEYCODE_DPAD_DOWN)return focus(footer);
+            int index=side.indexOf(current);
+            if(key==KeyEvent.KEYCODE_DPAD_LEFT)return focus(usable(orb)?orb:footer);
+            if(key==KeyEvent.KEYCODE_DPAD_UP)return focus(index==0?report():side.get(index-1));
+            if(key==KeyEvent.KEYCODE_DPAD_DOWN)return focus(index+1==side.size()?footer:side.get(index+1));
             return true;
         }
-        if(current==report()&&key==KeyEvent.KEYCODE_DPAD_DOWN){if(orb!=null)return focus(orb);if(stage.rail.current()!=null)return rail();return focus(footer);}
+        if(current==report()&&key==KeyEvent.KEYCODE_DPAD_DOWN){if(usable(orb))return focus(orb);if(stage.rail.current()!=null)return rail();return focus(footer);}
         return false;
     }
     private boolean rows(View current,int key){

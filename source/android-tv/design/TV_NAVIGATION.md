@@ -8,6 +8,7 @@ an unimplemented feature works.
 | Entry or action | Destination | Remote Back |
 | --- | --- | --- |
 | Studio/network or genre | Its returned, paginated title collections | The selected originating studio/category |
+| Collection All / TV / Movies | The same provider scope, filtered through every page; shorts/trailer entries hidden | No extra filter screen in history; title Back restores the chosen filter and position |
 | Movie artwork or title | Movie description with Play, returned trailer and Watchlist when available | Same title and list position |
 | TV show artwork or title, from any collection | Show description and all returned seasons; even a one-season show keeps this page | Same title and list position |
 | Season | Only that season's returned episodes, following actual pagination | Season chooser with the selected season focused |

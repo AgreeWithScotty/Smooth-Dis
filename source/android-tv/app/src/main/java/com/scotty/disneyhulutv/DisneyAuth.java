@@ -345,45 +345,53 @@ final class DisneyAuth {
     }
     CatalogBrowser.Page browse(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op)throws Exception{return target.kind().equals("feed")?browseFeed(selectedId,target,op):browse(selectedId,target,op,false);}
     CatalogBrowser.Page catalog(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op)throws Exception{
+        return catalog(selectedId,target,target.feed()==null?CatalogBrowser.Format.ALL:target.feed().format(),op);
+    }
+    CatalogBrowser.Page catalog(String selectedId,CatalogBrowser.Ref target,CatalogBrowser.Format format,Diagnostics.Operation op)throws Exception{
+        if(target.feed()!=null){
+            CatalogBrowser.FeedCursor seed=target.feed();CatalogBrowser.FeedCursor filtered=new CatalogBrowser.FeedCursor(seed.title(),seed.info(),seed.remaining(),seed.visited(),seed.sections(),format,Set.of());
+            CatalogBrowser.Page result=browseFeed(selectedId,new CatalogBrowser.Ref("feed",target.id(),target.offset(),filtered),op);
+            return result.withSelection(new CatalogBrowser.BrowseSelection(target,format,result.selection().observed(),result.next()==null));
+        }
         CatalogBrowser.Page root=browse(selectedId,target,op);
         if(!root.info().kind().equals("collection"))return root;
         List<CatalogBrowser.Row> collections=CatalogBrowser.collections(root);
-        if(collections.isEmpty()){
-            List<CatalogBrowser.Row> titles=root.rows().stream().filter(CatalogBrowser::titleRow).collect(java.util.stream.Collectors.toList());
-            long unresolved=root.rows().stream().filter(r->r.info().kind().equals("collection")&&r.target()==null).count();
-            if(unresolved>0){log.event("catalog_unresolved_collections","catalog_feed","failure",op,Diagnostics.obj("source_reference",CatalogBrowser.referenceFingerprint(target),"unresolved_count",unresolved,"structure",root.structure()));if(titles.isEmpty())throw new Failure("catalog_feed","unsupported_returned_collection_reference",0);}
-            return new CatalogBrowser.Page(root.title(),root.description(),List.copyOf(titles),root.next(),root.pagination(),root.structure(),root.play(),root.genres(),root.info(),root.trailer(),root.save(),root.sections());
-        }
+        List<CatalogBrowser.Row> titles=root.rows().stream().filter(CatalogBrowser::titleRow).filter(format::accepts).collect(java.util.stream.Collectors.toList());
+        long unresolved=root.rows().stream().filter(r->r.info().kind().equals("collection")&&r.target()==null).count();
+        if(unresolved>0){log.event("catalog_unresolved_collections","catalog_feed","failure",op,Diagnostics.obj("source_reference",CatalogBrowser.referenceFingerprint(target),"unresolved_count",unresolved,"structure",root.structure()));if(titles.isEmpty()&&collections.isEmpty())throw new Failure("catalog_feed","unsupported_returned_collection_reference",0);}
+        Set<CatalogBrowser.Format> observed=new HashSet<>();for(CatalogBrowser.Row row:root.rows())CatalogBrowser.observe(row,observed);
         List<CatalogBrowser.Ref> sources=collections.stream().map(CatalogBrowser.Row::target).distinct().collect(java.util.stream.Collectors.toCollection(ArrayList::new));
         if(root.next()!=null&&!sources.contains(root.next()))sources.add(root.next());
-        log.event("catalog_feed_discovered","catalog_feed","success",op,Diagnostics.obj("source_reference",CatalogBrowser.referenceFingerprint(target),"returned_collections",collections.size(),"provider_collection_actions",CatalogBrowser.rowStructure(collections),"source_scope","selected_provider_hub","guessed_references",false));
-        CatalogBrowser.Page first=browseFeed(selectedId,CatalogBrowser.feed(root.title(),root.info(),sources,root),op);
+        log.event("catalog_feed_discovered","catalog_feed","success",op,Diagnostics.obj("source_reference",CatalogBrowser.referenceFingerprint(target),"returned_collections",collections.size(),"provider_collection_actions",CatalogBrowser.rowStructure(collections),"format",format.name(),"source_scope","selected_provider_hub","guessed_references",false));
+        CatalogBrowser.Page sections=collections.isEmpty()?root.sections():root;
+        CatalogBrowser.Page first=browseFeed(selectedId,new CatalogBrowser.Ref("feed","feed_"+UUID.randomUUID(),0,new CatalogBrowser.FeedCursor(root.title(),root.info(),sources,Set.of(),sections,format,observed)),op);
         List<CatalogBrowser.Row> rows=new ArrayList<>();Set<String> seen=new HashSet<>();
-        for(CatalogBrowser.Row row:root.rows())if(CatalogBrowser.titleRow(row)&&seen.add(CatalogBrowser.titleFingerprint(row)))rows.add(row);
+        for(CatalogBrowser.Row row:titles)if(seen.add(CatalogBrowser.titleFingerprint(row)))rows.add(row);
         for(CatalogBrowser.Row row:first.rows())if(seen.add(CatalogBrowser.titleFingerprint(row)))rows.add(row);
-        return new CatalogBrowser.Page(root.title(),root.description(),List.copyOf(rows),first.next(),first.pagination(),first.structure(),null,Map.of(),root.info().withKind("catalog"),null,null,root);
+        return new CatalogBrowser.Page(root.title(),root.description(),List.copyOf(rows),first.next(),first.pagination(),first.structure(),null,Map.of(),root.info().withKind("catalog"),null,null,sections,new CatalogBrowser.BrowseSelection(target,format,first.selection().observed(),first.next()==null));
     }
     private CatalogBrowser.Page browseFeed(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op)throws Exception{
         CatalogBrowser.FeedCursor cursor=target.feed();if(cursor==null)throw new Failure("catalog_feed","missing_feed_cursor",0);
-        Deque<CatalogBrowser.Ref> pending=new ArrayDeque<>(cursor.remaining());Set<String> visited=new HashSet<>(cursor.visited()),seen=new HashSet<>();List<CatalogBrowser.Row> rows=new ArrayList<>();JSONArray sources=new JSONArray();int step=target.offset(),duplicates=0,structural=0;
+        Deque<CatalogBrowser.Ref> pending=new ArrayDeque<>(cursor.remaining());Set<String> visited=new HashSet<>(cursor.visited()),seen=new HashSet<>();List<CatalogBrowser.Row> rows=new ArrayList<>();JSONArray sources=new JSONArray();int step=target.offset(),duplicates=0,structural=0,formatExcluded=0;
+        Set<CatalogBrowser.Format> observed=new HashSet<>(cursor.observed());
         while(!pending.isEmpty()&&rows.size()<CatalogBrowser.LIMIT){
             op.check();CatalogBrowser.Ref source=pending.removeFirst();String fingerprint=CatalogBrowser.referenceFingerprint(source);if(!visited.add(fingerprint))continue;
             if(visited.size()>2000||pending.size()>1000)throw new Failure("catalog_feed","provider_collection_graph_bound",0);
             CatalogBrowser.Page page=browse(selectedId,source,op);step++;int before=rows.size();
             boolean entity=Set.of("movie","series").contains(page.info().kind());
-            if(entity){CatalogBrowser.Row row=new CatalogBrowser.Row(page.title(),page.description(),source,page.play(),page.info());if(seen.add(CatalogBrowser.titleFingerprint(row)))rows.add(row);else duplicates++;}
+            if(entity){CatalogBrowser.Row row=new CatalogBrowser.Row(page.title(),page.description(),source,page.play(),page.info());CatalogBrowser.observe(row,observed);if(!cursor.format().accepts(row))formatExcluded++;else if(seen.add(CatalogBrowser.titleFingerprint(row)))rows.add(row);else duplicates++;}
             for(CatalogBrowser.Row row:entity?List.<CatalogBrowser.Row>of():page.rows()){
-                if(CatalogBrowser.titleRow(row)){if(seen.add(CatalogBrowser.titleFingerprint(row)))rows.add(row);else duplicates++;}
-                else if(row.info().kind().equals("collection")&&row.target()!=null&&!row.label().equalsIgnoreCase("hero"))pending.addLast(row.target());else structural++;
+                if(CatalogBrowser.titleRow(row)){CatalogBrowser.observe(row,observed);if(!cursor.format().accepts(row))formatExcluded++;else if(seen.add(CatalogBrowser.titleFingerprint(row)))rows.add(row);else duplicates++;}
+                else if(row.info().kind().equals("collection")&&row.target()!=null&&!row.label().equalsIgnoreCase("hero")&&!CatalogBrowser.hidden(row))pending.addLast(row.target());else structural++;
             }
             if(page.next()!=null){if(page.next().equals(source))throw new Failure("catalog_feed","non_advancing_provider_page",0);pending.addLast(page.next());}
             sources.put(fingerprint);
             log.event("catalog_feed_source","catalog_feed","success",op,Diagnostics.obj("feed_id",target.id(),"source_fingerprint",fingerprint,"source_kind",source.kind(),"source_offset",source.offset(),"root_kind",page.info().kind(),"direct_entity_preserved",entity,"returned_rows",page.rows().size(),"appended_titles",rows.size()-before,"remaining_sources",pending.size(),"provider_next_page",page.next()!=null,"source_step",step));
         }
-        CatalogBrowser.Ref next=pending.isEmpty()?null:new CatalogBrowser.Ref("feed",target.id(),step,new CatalogBrowser.FeedCursor(cursor.title(),cursor.info(),List.copyOf(pending),visited,cursor.sections()));
-        JSONObject facts=Diagnostics.obj("feed_id",target.id(),"source_steps",step-target.offset(),"source_fingerprints",sources,"returned_titles",rows.size(),"duplicates_in_batch",duplicates,"structural_rows_filtered",structural,"remaining_sources",pending.size(),"next_page_available",next!=null,"provider_membership",CatalogBrowser.rowStructure(rows),"source_scope","selected_provider_collections");
+        CatalogBrowser.Ref next=pending.isEmpty()?null:new CatalogBrowser.Ref("feed",target.id(),step,new CatalogBrowser.FeedCursor(cursor.title(),cursor.info(),List.copyOf(pending),visited,cursor.sections(),cursor.format(),observed));
+        JSONObject facts=Diagnostics.obj("feed_id",target.id(),"source_steps",step-target.offset(),"source_fingerprints",sources,"returned_titles",rows.size(),"duplicates_in_batch",duplicates,"structural_rows_filtered",structural,"format_excluded",formatExcluded,"format",cursor.format().name(),"observed_formats",new JSONArray(observed.stream().map(Enum::name).collect(java.util.stream.Collectors.toList())),"remaining_sources",pending.size(),"next_page_available",next!=null,"provider_membership",CatalogBrowser.rowStructure(rows),"source_scope","selected_provider_collections");
         log.event("catalog_feed_page","catalog_feed","success",op,facts);
-        return new CatalogBrowser.Page(cursor.title(),"",List.copyOf(rows),next,next==null?"End of the returned collections.":"",facts,null,Map.of(),cursor.info().withKind("catalog"),null,null,cursor.sections());
+        return new CatalogBrowser.Page(cursor.title(),"",List.copyOf(rows),next,next==null?"End of the returned collections.":"",facts,null,Map.of(),cursor.info().withKind("catalog"),null,null,cursor.sections(),new CatalogBrowser.BrowseSelection(null,cursor.format(),observed,next==null));
     }
     private CatalogBrowser.Page browse(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op,boolean studioItems)throws Exception{
         if(!Set.of("page","set","season","deeplink","search_set").contains(target.kind()))throw new Failure("catalog_browse","non_network_reference",0);

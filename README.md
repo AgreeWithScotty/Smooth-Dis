@@ -1,12 +1,10 @@
 # Smooth Disney+
 
-This build speeds up the profile picture and browsing startup. Genre pages are fetched when first entered, with their original artwork preserved. Verified profile-scoped navigation and genre menus use an encrypted cache. Initial artwork waiting is bounded to 200 ms.
-
-On the authorized TV emulator, repeat cold launches were fully drawn in 1.31–1.53 seconds. The picture-readiness median fell from 5.34 seconds to 1.20 seconds. Startup response bodies fell from 4.71 MB to 125 KB. Hardware/network conditions may differ.
+At the main menu, Back displays **Hit Back again to exit**. A second Back within three seconds closes the app without signing out. Other input, navigation and leaving the app reset the confirmation. Returning from a submenu is not an exit-confirmation press.
 
 ## Remote controls and catalog corrections
 
-Version **0.7.2-startup-private** implements documented minimal-remote playback:
+Version **0.7.3-back-exit-private** implements documented minimal-remote playback:
 Center plays/pauses, Left/Right seeks, held directions scrub, and Up/Down reveals
 the controls. Explicit focus paths connect every screen region, and profile
 popup cancellation returns to the avatar. Nested provider collection tiles are
@@ -17,8 +15,8 @@ The locked arc remains unchanged. Selected studio logos and genre names keep the
 normal colors; the underline alone indicates focus. Dedicated media keys also
 route through the foreground system media session.
 
-- [Signed APK](packages/android-tv/0.7.2/Disney-Hulu-Login-Private-0.7.2.apk)
-- [Full source and redacted run evidence](packages/android-tv/0.7.2/Disney-Hulu-Login-Source-0.7.2.zip)
+- [Signed APK](packages/android-tv/0.7.3/Disney-Hulu-Login-Private-0.7.3.apk)
+- [Full source and redacted run evidence](packages/android-tv/0.7.3/Disney-Hulu-Login-Source-0.7.3.zip)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Behavior audit and research](source/android-tv/design/STREAMING_BEHAVIOR_AUDIT.md)
@@ -89,4 +87,5 @@ These release URLs stay empty until **Update repository** publishes an APK. Comm
 
 
 **Update repository** runs manually from Actions (`workflow_dispatch` on `main`). It publishes the newest `dist/*.apk` on `testing` as the `testing` prerelease (`SmoothDis-testing.apk`, not Latest). When `release` has an APK, it publishes `v<version>` as Latest, including `SmoothDis.apk`.
+
 

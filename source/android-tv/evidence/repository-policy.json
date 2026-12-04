@@ -1,5 +1,5 @@
 {
-  "operation_id": "repository-policy-20261203-current-authorization",
+  "operation_id": "repository-policy-20261204-current-authorization",
   "repository": "AgreeWithScotty/Smooth-Dis",
   "allowed_push_branches": [
     "main",
@@ -8,7 +8,7 @@
   "authorization": "User requested current upload and clarified test means existing testing branch.",
   "prior_prototype_gate_superseded": true,
   "account_login_verified": true,
-  "playback_verified": true,
+  "playback_verified": false,
   "user_reported_login_success": true,
   "user_test_release": "0.1.1-login-private",
   "user_reported_profiles_and_home_success": true,

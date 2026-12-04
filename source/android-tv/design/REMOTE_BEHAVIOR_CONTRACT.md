@@ -24,8 +24,12 @@ response is account/playback proof.
 - [Disney+ player controls](https://help.disneyplus.com/article/disneyplus-player-controls):
   playback supports audio/subtitle settings, Restart and available Next Episode.
 
-The following app-specific requirements come from the user: Back at the main
-menu retains the app; foreground completion returns to the launching menu;
+The following app-specific requirements come from the user: at the main menu,
+Back displays “Hit Back again to exit”; another Back within three seconds closes
+the app without signing out (updated December 4, 2026, superseding stay-on-root).
+Other input, navigation, dialogs, Home and expiration reset that confirmation.
+Returning from a child screen is not an exit-confirmation press.
+Foreground completion returns to the launching menu;
 every show uses separate Season and Episodes pages; selection stays at the top
 of the left content rail; the exact visible studio/genre arc is immutable.
 These are deliberate requirements, not claims that Android mandates that layout.
@@ -34,6 +38,7 @@ These are deliberate requirements, not claims that Android mandates that layout.
 
 | Context | Expected behavior |
 | --- | --- |
+| Main-menu Back | First press shows the exit message and retains focus; second within three seconds removes the task. Account and saved state remain available on reopening. A held Back is one press. |
 | Main menu | Up/Down traverses the right menu including Search/Settings. Left enters the profile image; Right returns to the last menu action. Header account/report actions remain reachable. |
 | Studio/genre arc | Existing Left/Right bounded carousel, slot placement, underline, tangent and guide line remain byte-for-byte protected. Up/Down provides access to other actions without stealing Left/Right. Back restores the selected parent. |
 | Title collection | Up/Down moves real titles beneath the fixed top selection. Right enters the selected title circle; Left returns to that same title. Collection/genre/search actions and diagnostics remain reachable without scrolling to the end of the catalog. |

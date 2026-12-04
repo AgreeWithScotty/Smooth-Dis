@@ -1,22 +1,22 @@
 {
-  "verified_utc": "2026-12-04T06:46:46.203954+00:00",
-  "release": "0.7.2-startup-private",
-  "version_code": 29,
+  "verified_utc": "2026-12-04T16:18:34.525747+00:00",
+  "release": "0.7.3-back-exit-private",
+  "version_code": 30,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.7.2.apk",
-    "bytes": 5926814,
-    "sha256": "a7dff9fc7d30f1e45bec7c99315b10b0398595ca502f5a9a6bfc8d99abfa9cdd",
+    "file": "Disney-Hulu-Login-Private-0.7.3.apk",
+    "bytes": 5928418,
+    "sha256": "497ac67973f7fe1683ee491a464c4fe32eace09c5b48f78c176d5c6f2645a23c",
     "signature_verified": true,
     "debuggable": false
   },
   "user_reported_login_success": true,
   "user_test_release": "0.1.1-login-private",
   "profile_selection_verified": false,
-  "authenticated_catalog_verified": true,
+  "authenticated_catalog_verified": false,
   "user_reported_profiles_and_home_success": true,
   "profiles_and_home_test_release": "0.2.0-profiles-private",
-  "collection_navigation_verified": true,
-  "title_details_verified": true,
+  "collection_navigation_verified": false,
+  "title_details_verified": false,
   "season_episode_navigation_verified": false,
   "user_reported_browsing_success": true,
   "browsing_test_release": "0.3.0-browse-private",
@@ -27,12 +27,12 @@
   "continuous_left_rail_verified": false,
   "continuous_scrolling_check": {
     "outcome": "not_retested",
-    "prior_release": "0.7.1-remote-navigation-private",
-    "prior_verified": true
+    "prior_release": "0.7.2-startup-private",
+    "prior_verified": false
   },
   "landing_destinations_check": {
     "outcome": "not_retested",
-    "prior_release": "0.7.1-remote-navigation-private",
+    "prior_release": "0.7.2-startup-private",
     "prior_verified": true
   },
   "supplied_wordmark_implemented": true,
@@ -48,8 +48,8 @@
   "blended_genre_art_verified": false,
   "genre_menu_filter_verified": false,
   "top_anchored_rail_verified": false,
-  "public_menu_and_category_ui_verified": true,
-  "provider_playback_verified": true,
+  "public_menu_and_category_ui_verified": false,
+  "provider_playback_verified": false,
   "lint": {
     "debug": {
       "errors": 0,
@@ -62,233 +62,119 @@
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "c82f5774-a154-49b9-8001-969dba20195e",
-    "time_utc": "2026-12-04T06:44:21.582331+00:00",
-    "release": "0.7.2-startup-private",
-    "apk_sha256": "a7dff9fc7d30f1e45bec7c99315b10b0398595ca502f5a9a6bfc8d99abfa9cdd",
+    "operation_id": "d4f15f07-7b41-46f7-9a10-5760d638adae",
+    "time_utc": "2026-12-04T16:18:12.695142+00:00",
+    "release": "0.7.3-back-exit-private",
+    "apk_sha256": "497ac67973f7fe1683ee491a464c4fe32eace09c5b48f78c176d5c6f2645a23c",
     "outcome": "success",
-    "scope_kind": "startup_performance",
-    "scope": "Three real cold reopens before/after on signed-in Android TV API 36 emulator, first setup, actual cached-menu/remote/catalog and licensed-playback regressions",
-    "account_login_verified": true,
-    "playback_verified": true,
-    "genre_ui_verified": true,
-    "continuous_left_rail_verified": true,
-    "navigation_uses_taps": false,
-    "genre_count": 31,
+    "scope_kind": "root_back_exit",
+    "scope": "Main-menu exit confirmation, actual task removal, timeout/input/child/dialog/Home reset, held Back and gamepad B, retained signed-in account",
     "checks": {
-      "cached-disney-actions-order": true,
-      "genre-menu-reachable": true,
-      "all-31-cached-genres-order-and-actions": true,
-      "cached-combined-movie-series-genre": true,
-      "cached-genre-opens-real-provider-titles": true,
-      "artwork-reachable": true,
-      "rail-return-retains-title": true,
-      "actual-title-description-opens": true,
-      "top-anchor-0": true,
-      "top-anchor-1": true,
-      "top-anchor-2": true,
-      "top-anchor-3": true,
-      "top-anchor-4": true,
-      "top-anchor-5": true,
-      "top-anchor-6": true,
-      "top-anchor-7": true,
-      "top-anchor-8": true,
-      "top-anchor-9": true,
-      "top-anchor-10": true,
-      "top-anchor-11": true,
-      "top-anchor-12": true,
-      "top-anchor-13": true,
-      "top-anchor-14": true,
-      "top-anchor-15": true,
-      "top-anchor-16": true,
-      "top-anchor-17": true,
-      "top-anchor-18": true,
-      "top-anchor-19": true,
-      "genre-back-restores-selection": true,
-      "focus-Hulu": true,
-      "hulu-returned-actions-retained": true,
-      "compound-network-request-still-loads": true,
-      "network-show-opens-seasons": true,
-      "focus-Search": true,
-      "real-search-title": true,
-      "real-movie-clock-advances": true,
-      "controls-still-auto-hide": true,
-      "minimal-remote-still-pauses": true,
-      "paused-back-retains-player": true,
-      "hidden-back-restores-movie-description": true,
-      "account-retained": true,
-      "profile-avatar-reachable": true,
-      "real-profile-chooser-private": true,
-      "profile-cancel-restores-avatar": true,
-      "real_cold_launches": true,
-      "profile_avatar_and_browsing_under_two_seconds": true,
-      "over_50_percent_avatar_delay_reduction": true,
-      "over_90_percent_reopen_response_bytes_reduction": true,
-      "encrypted_profile_scoped_cache_hit": true,
-      "fresh_account_and_profile_verified_each_launch": true,
-      "real_native_license_frames_and_advancing_playback": true,
-      "bounded_initial_artwork_wait": true,
-      "provider_pagination_still_preloads": true,
-      "all_source_scope_guards_passed": true,
-      "complete_real_uri_reports_hash_verified": true,
-      "provider_genre_artwork_and_exact_arc_preserved": true
+      "task-present-before-back": true,
+      "first-back-keeps-main": true,
+      "expired-confirmation-starts-again": true,
+      "navigation-clears-confirmation": true,
+      "second-back-removes-task": true,
+      "sign-in-retained-after-exit": true,
+      "child-back-returns-main": true,
+      "child-return-does-not-arm-exit": true,
+      "third-back-after-child-exits": true,
+      "held-back-is-one-press": true,
+      "settings-dialog-opens": true,
+      "dialog-back-retains-app": true,
+      "dialog-dismissal-not-exit-press": true,
+      "confirmed-back-after-dialog-exits": true,
+      "gamepad-b-first-prompts": true,
+      "gamepad-b-second-exits": true,
+      "home-clears-confirmation": true,
+      "new-pair-after-home-exits": true,
+      "actual-test-succeeded-against-this-apk": true,
+      "installed-signed-apk-bytes-match": true,
+      "complete-report-content-uri-and-hash-verified": true,
+      "os-confirmed-exact-prompt-was-shown": true,
+      "five-confirmed-exits-remove-actual-android-tasks": true,
+      "confirmation-window-and-account-retention": true,
+      "exit-completion-diagnostic-matches": true,
+      "timeout-other-input-and-home-reset-recorded": true,
+      "real-authorized-account-reverified-on-reopen": true,
+      "no-logging-failure-or-uncaught-exception": true,
+      "real-environment-retained-in-report": true,
+      "only-exit-confirmation-runtime-changed": true
     },
-    "startup_metrics": {
-      "before": [
-        {
-          "run_id": "d171c582-ce67-4030-9676-1458f7cdf21c",
-          "profile_avatar_ready_ms": 6152,
-          "requests": 21,
-          "response_bytes": 4710082
-        },
-        {
-          "run_id": "eb3cb166-aebf-465a-af0e-db14fd42bacd",
-          "profile_avatar_ready_ms": 5307,
-          "requests": 21,
-          "response_bytes": 4710046
-        },
-        {
-          "run_id": "06a840bd-b780-4de8-96c9-c3d8e12f9b4e",
-          "profile_avatar_ready_ms": 5338,
-          "requests": 21,
-          "response_bytes": 4710023
-        }
-      ],
-      "after_cached": [
-        {
-          "run_id": "d4a196d0-20bb-4770-a205-6f85aae56807",
-          "profile_avatar_ready_ms": 1353,
-          "interactive_ms": 1381,
-          "requests": 4,
-          "response_bytes": 124605,
-          "encrypted_menu_hit": true
-        },
-        {
-          "run_id": "8091d891-ca79-48af-a3fe-3e54945144b1",
-          "profile_avatar_ready_ms": 1203,
-          "interactive_ms": 1219,
-          "requests": 4,
-          "response_bytes": 124615,
-          "encrypted_menu_hit": true
-        },
-        {
-          "run_id": "fcfb9116-7dd9-456b-bdf2-f9819a409ac6",
-          "profile_avatar_ready_ms": 1151,
-          "interactive_ms": 1167,
-          "requests": 4,
-          "response_bytes": 124608,
-          "encrypted_menu_hit": true
-        }
-      ],
-      "first_setup": [
-        {
-          "run_id": "eeac15c1-cabd-46f5-97a7-a85b3a46c52e",
-          "profile_avatar_ready_ms": 1466,
-          "interactive_ms": 1875,
-          "requests": 9,
-          "response_bytes": 189809,
-          "encrypted_menu_hit": false
-        }
-      ],
-      "metric_origin": "App diagnostic initialization; Android framework cold-launch measurements reported separately",
-      "android_framework_cold_fully_drawn_ms": [
-        1526,
-        1384,
-        1310
-      ],
-      "median_avatar_before_ms": 5338,
-      "median_avatar_after_ms": 1203,
-      "median_interactive_after_ms": 1219,
-      "median_response_bytes_before": 4710046,
-      "median_response_bytes_after": 124608
-    },
+    "check_count": 30,
+    "account_login_verified": true,
+    "playback_verified": false,
+    "playback_retested": false,
+    "navigation_uses_taps": false,
     "source_verification": {
       "outcome": "success",
-      "arc_lock_and_all_six_sections_unchanged": true,
-      "player_remote_rail_artwork_session_storage_unchanged": true,
-      "authentication_rotation_and_media_protocol_unchanged": true,
-      "catalog_routing_episode_and_trailer_methods_unchanged": true,
-      "ui_only_existing_avatar_ready_callback": true
+      "only_main_activity_exit_confirmation_changed": true,
+      "all_arc_views_artwork_auth_cache_player_remote_rail_sources_unchanged": true,
+      "existing_player_and_child_back_branches_retained": true,
+      "account_not_cleared": true
     },
-    "original_exports": [
-      {
-        "file": "complete-report-baseline-startup.jsonl",
-        "sha256": "0b75963c9e12e8d5090d168e8532c0819caa343e6f7e909160671bb39a8429e3",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 10006091,
-          "declared_bytes_match": true,
-          "valid_json_lines": 13761,
-          "release": "0.7.1-remote-navigation-private",
-          "read_permission_granted": true,
-          "sha256": "0b75963c9e12e8d5090d168e8532c0819caa343e6f7e909160671bb39a8429e3"
-        }
-      },
-      {
-        "file": "complete-report-candidate-0-7-2.jsonl",
-        "sha256": "cf8a200fbf26e58e1795b4201485d324d218f889bb9dbfba2b86b83729a9ffef",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 12439148,
-          "declared_bytes_match": true,
-          "valid_json_lines": 16974,
-          "release": "0.7.2-startup-private",
-          "read_permission_granted": true,
-          "sha256": "cf8a200fbf26e58e1795b4201485d324d218f889bb9dbfba2b86b83729a9ffef"
-        }
-      },
-      {
-        "file": "complete-report-final-licensed-startup-playback.jsonl",
-        "sha256": "06fc792833f6e28c7ac1396651f70092c9affa78b0595f05255ef9fa26c999f5",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 14293040,
-          "declared_bytes_match": true,
-          "valid_json_lines": 19385,
-          "release": "0.7.2-startup-private",
-          "read_permission_granted": true,
-          "sha256": "06fc792833f6e28c7ac1396651f70092c9affa78b0595f05255ef9fa26c999f5"
-        }
+    "environment": {
+      "release": "0.7.3-back-exit-private",
+      "version_code": 30,
+      "android_api": 36,
+      "android_release": "16",
+      "manufacturer": "Google",
+      "model": "sdk_google_atv64_x86_64",
+      "abis": [
+        "x86_64",
+        "arm64-v8a"
+      ],
+      "logging_failure": false
+    },
+    "confirmation_message": "Hit Back again to exit",
+    "confirmation_window_ms": 3000,
+    "os_prompt_visible_count": 9,
+    "actual_task_removal_count": 5,
+    "original_export": {
+      "file": "complete-report-final-back-exit.jsonl",
+      "sha256": "2d171469674e721282ae766a9c40e022102307167c1a67917ae8818763338bd9",
+      "receipt": {
+        "actual_content_uri_read": true,
+        "received_file_saved": true,
+        "filename": "diagnostic-report.jsonl",
+        "bytes": 14570375,
+        "declared_bytes_match": true,
+        "valid_json_lines": 19937,
+        "release": "0.7.3-back-exit-private",
+        "read_permission_granted": true,
+        "sha256": "2d171469674e721282ae766a9c40e022102307167c1a67917ae8818763338bd9"
       }
+    },
+    "evidence": [
+      "actual-back-exit.json",
+      "export-receipt.json",
+      "account-check/complete-report-final-back-exit.jsonl"
     ],
-    "licensed_foreground_players": 2,
-    "logging_failure": false,
     "verification_limits": [
-      "Timings are from the authorized API 36 TV emulator; physical TV hardware and network latency may differ.",
-      "The account was retained; fresh activation, other-profile/PIN/Junior switching and the 15-minute cache-expiry path were not exercised.",
-      "Existing player, DRM, remote, rail, artwork, credential storage and catalog routing sources are unchanged; the previous release had 208 broader checks.",
-      "Live playback, injected outages and cross-device cloud progress synchronization were not verified."
+      "Real API 36 Android TV emulator remote input and system task state; a physical TV remote was not exercised.",
+      "Playback was not retested for this main-menu-only change. Player, authentication, catalog, cache, rail, artwork and all arc sources are unchanged from verified 0.7.2.",
+      "An initial test sampled task removal during the Android exit animation; final checks wait up to two seconds for the actual task to disappear. No app code changed for that harness correction."
     ],
-    "startup_source_verification": {
+    "logging_failure": false,
+    "back_exit_source_verification": {
       "outcome": "success",
-      "arc_lock_and_all_six_sections_unchanged": true,
-      "player_remote_rail_artwork_session_storage_unchanged": true,
-      "authentication_rotation_and_media_protocol_unchanged": true,
-      "catalog_routing_episode_and_trailer_methods_unchanged": true,
-      "ui_only_existing_avatar_ready_callback": true
+      "only_main_activity_exit_confirmation_changed": true,
+      "all_arc_views_artwork_auth_cache_player_remote_rail_sources_unchanged": true,
+      "existing_player_and_child_back_branches_retained": true,
+      "account_not_cleared": true
     },
     "runtime_source_changes": [
-      "app/src/main/java/com/scotty/disneyhulutv/Diagnostics.java",
-      "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
       "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
-      "app/src/main/java/com/scotty/disneyhulutv/MenuCache.java",
-      "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Three real cold reopens before/after on signed-in Android TV API 36 emulator, first setup, actual cached-menu/remote/catalog and licensed-playback regressions",
+  "verification_scope": "Main-menu exit confirmation, actual task removal, timeout/input/child/dialog/Home reset, held Back and gamepad B, retained signed-in account",
   "ui_only_update": false,
   "background_trailer_verified": false,
   "hulu_studios_update": false,
   "prior_real_playback_verification": {
-    "release": "0.7.1-remote-navigation-private",
-    "apk_sha256": "f38abeccf5488a40c24e532210eccf9d972ba4a8a4029710945d904b7ed92b12",
+    "release": "0.7.2-startup-private",
+    "apk_sha256": "a7dff9fc7d30f1e45bec7c99315b10b0398595ca502f5a9a6bfc8d99abfa9cdd",
     "playback_verified": true,
     "player_session_and_rail_source_unchanged": true,
     "rail_top_focus_behavior_changed": false,
@@ -297,294 +183,113 @@
     "player_description_background_presentation_changed": false,
     "existing_auth_and_playback_transport_methods_unchanged": true,
     "catalog_addition": null,
-    "provider_catalog_source_unchanged": false,
-    "menu_descriptor_and_operation_profile_checkpoint_changed": true,
-    "authentication_and_selected_media_protocol_unchanged": true
+    "provider_catalog_source_unchanged": true
   },
   "publication": "Development upload authorized for main and testing; no release promotion.",
   "account_login_verified": true,
-  "playback_verified": true,
-  "startup_performance_verified": true,
-  "startup_performance_check": {
-    "operation_id": "c82f5774-a154-49b9-8001-969dba20195e",
-    "time_utc": "2026-12-04T06:44:21.582331+00:00",
-    "release": "0.7.2-startup-private",
-    "apk_sha256": "a7dff9fc7d30f1e45bec7c99315b10b0398595ca502f5a9a6bfc8d99abfa9cdd",
+  "playback_verified": false,
+  "root_back_exit_verified": true,
+  "root_back_exit_check": {
+    "operation_id": "d4f15f07-7b41-46f7-9a10-5760d638adae",
+    "time_utc": "2026-12-04T16:18:12.695142+00:00",
+    "release": "0.7.3-back-exit-private",
+    "apk_sha256": "497ac67973f7fe1683ee491a464c4fe32eace09c5b48f78c176d5c6f2645a23c",
     "outcome": "success",
-    "scope_kind": "startup_performance",
-    "scope": "Three real cold reopens before/after on signed-in Android TV API 36 emulator, first setup, actual cached-menu/remote/catalog and licensed-playback regressions",
-    "account_login_verified": true,
-    "playback_verified": true,
-    "genre_ui_verified": true,
-    "continuous_left_rail_verified": true,
-    "navigation_uses_taps": false,
-    "genre_count": 31,
+    "scope_kind": "root_back_exit",
+    "scope": "Main-menu exit confirmation, actual task removal, timeout/input/child/dialog/Home reset, held Back and gamepad B, retained signed-in account",
     "checks": {
-      "cached-disney-actions-order": true,
-      "genre-menu-reachable": true,
-      "all-31-cached-genres-order-and-actions": true,
-      "cached-combined-movie-series-genre": true,
-      "cached-genre-opens-real-provider-titles": true,
-      "artwork-reachable": true,
-      "rail-return-retains-title": true,
-      "actual-title-description-opens": true,
-      "top-anchor-0": true,
-      "top-anchor-1": true,
-      "top-anchor-2": true,
-      "top-anchor-3": true,
-      "top-anchor-4": true,
-      "top-anchor-5": true,
-      "top-anchor-6": true,
-      "top-anchor-7": true,
-      "top-anchor-8": true,
-      "top-anchor-9": true,
-      "top-anchor-10": true,
-      "top-anchor-11": true,
-      "top-anchor-12": true,
-      "top-anchor-13": true,
-      "top-anchor-14": true,
-      "top-anchor-15": true,
-      "top-anchor-16": true,
-      "top-anchor-17": true,
-      "top-anchor-18": true,
-      "top-anchor-19": true,
-      "genre-back-restores-selection": true,
-      "focus-Hulu": true,
-      "hulu-returned-actions-retained": true,
-      "compound-network-request-still-loads": true,
-      "network-show-opens-seasons": true,
-      "focus-Search": true,
-      "real-search-title": true,
-      "real-movie-clock-advances": true,
-      "controls-still-auto-hide": true,
-      "minimal-remote-still-pauses": true,
-      "paused-back-retains-player": true,
-      "hidden-back-restores-movie-description": true,
-      "account-retained": true,
-      "profile-avatar-reachable": true,
-      "real-profile-chooser-private": true,
-      "profile-cancel-restores-avatar": true,
-      "real_cold_launches": true,
-      "profile_avatar_and_browsing_under_two_seconds": true,
-      "over_50_percent_avatar_delay_reduction": true,
-      "over_90_percent_reopen_response_bytes_reduction": true,
-      "encrypted_profile_scoped_cache_hit": true,
-      "fresh_account_and_profile_verified_each_launch": true,
-      "real_native_license_frames_and_advancing_playback": true,
-      "bounded_initial_artwork_wait": true,
-      "provider_pagination_still_preloads": true,
-      "all_source_scope_guards_passed": true,
-      "complete_real_uri_reports_hash_verified": true,
-      "provider_genre_artwork_and_exact_arc_preserved": true
+      "task-present-before-back": true,
+      "first-back-keeps-main": true,
+      "expired-confirmation-starts-again": true,
+      "navigation-clears-confirmation": true,
+      "second-back-removes-task": true,
+      "sign-in-retained-after-exit": true,
+      "child-back-returns-main": true,
+      "child-return-does-not-arm-exit": true,
+      "third-back-after-child-exits": true,
+      "held-back-is-one-press": true,
+      "settings-dialog-opens": true,
+      "dialog-back-retains-app": true,
+      "dialog-dismissal-not-exit-press": true,
+      "confirmed-back-after-dialog-exits": true,
+      "gamepad-b-first-prompts": true,
+      "gamepad-b-second-exits": true,
+      "home-clears-confirmation": true,
+      "new-pair-after-home-exits": true,
+      "actual-test-succeeded-against-this-apk": true,
+      "installed-signed-apk-bytes-match": true,
+      "complete-report-content-uri-and-hash-verified": true,
+      "os-confirmed-exact-prompt-was-shown": true,
+      "five-confirmed-exits-remove-actual-android-tasks": true,
+      "confirmation-window-and-account-retention": true,
+      "exit-completion-diagnostic-matches": true,
+      "timeout-other-input-and-home-reset-recorded": true,
+      "real-authorized-account-reverified-on-reopen": true,
+      "no-logging-failure-or-uncaught-exception": true,
+      "real-environment-retained-in-report": true,
+      "only-exit-confirmation-runtime-changed": true
     },
-    "startup_metrics": {
-      "before": [
-        {
-          "run_id": "d171c582-ce67-4030-9676-1458f7cdf21c",
-          "profile_avatar_ready_ms": 6152,
-          "requests": 21,
-          "response_bytes": 4710082
-        },
-        {
-          "run_id": "eb3cb166-aebf-465a-af0e-db14fd42bacd",
-          "profile_avatar_ready_ms": 5307,
-          "requests": 21,
-          "response_bytes": 4710046
-        },
-        {
-          "run_id": "06a840bd-b780-4de8-96c9-c3d8e12f9b4e",
-          "profile_avatar_ready_ms": 5338,
-          "requests": 21,
-          "response_bytes": 4710023
-        }
-      ],
-      "after_cached": [
-        {
-          "run_id": "d4a196d0-20bb-4770-a205-6f85aae56807",
-          "profile_avatar_ready_ms": 1353,
-          "interactive_ms": 1381,
-          "requests": 4,
-          "response_bytes": 124605,
-          "encrypted_menu_hit": true
-        },
-        {
-          "run_id": "8091d891-ca79-48af-a3fe-3e54945144b1",
-          "profile_avatar_ready_ms": 1203,
-          "interactive_ms": 1219,
-          "requests": 4,
-          "response_bytes": 124615,
-          "encrypted_menu_hit": true
-        },
-        {
-          "run_id": "fcfb9116-7dd9-456b-bdf2-f9819a409ac6",
-          "profile_avatar_ready_ms": 1151,
-          "interactive_ms": 1167,
-          "requests": 4,
-          "response_bytes": 124608,
-          "encrypted_menu_hit": true
-        }
-      ],
-      "first_setup": [
-        {
-          "run_id": "eeac15c1-cabd-46f5-97a7-a85b3a46c52e",
-          "profile_avatar_ready_ms": 1466,
-          "interactive_ms": 1875,
-          "requests": 9,
-          "response_bytes": 189809,
-          "encrypted_menu_hit": false
-        }
-      ],
-      "metric_origin": "App diagnostic initialization; Android framework cold-launch measurements reported separately",
-      "android_framework_cold_fully_drawn_ms": [
-        1526,
-        1384,
-        1310
-      ],
-      "median_avatar_before_ms": 5338,
-      "median_avatar_after_ms": 1203,
-      "median_interactive_after_ms": 1219,
-      "median_response_bytes_before": 4710046,
-      "median_response_bytes_after": 124608
-    },
+    "check_count": 30,
+    "account_login_verified": true,
+    "playback_verified": false,
+    "playback_retested": false,
+    "navigation_uses_taps": false,
     "source_verification": {
       "outcome": "success",
-      "arc_lock_and_all_six_sections_unchanged": true,
-      "player_remote_rail_artwork_session_storage_unchanged": true,
-      "authentication_rotation_and_media_protocol_unchanged": true,
-      "catalog_routing_episode_and_trailer_methods_unchanged": true,
-      "ui_only_existing_avatar_ready_callback": true
+      "only_main_activity_exit_confirmation_changed": true,
+      "all_arc_views_artwork_auth_cache_player_remote_rail_sources_unchanged": true,
+      "existing_player_and_child_back_branches_retained": true,
+      "account_not_cleared": true
     },
-    "original_exports": [
-      {
-        "file": "complete-report-baseline-startup.jsonl",
-        "sha256": "0b75963c9e12e8d5090d168e8532c0819caa343e6f7e909160671bb39a8429e3",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 10006091,
-          "declared_bytes_match": true,
-          "valid_json_lines": 13761,
-          "release": "0.7.1-remote-navigation-private",
-          "read_permission_granted": true,
-          "sha256": "0b75963c9e12e8d5090d168e8532c0819caa343e6f7e909160671bb39a8429e3"
-        }
-      },
-      {
-        "file": "complete-report-candidate-0-7-2.jsonl",
-        "sha256": "cf8a200fbf26e58e1795b4201485d324d218f889bb9dbfba2b86b83729a9ffef",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 12439148,
-          "declared_bytes_match": true,
-          "valid_json_lines": 16974,
-          "release": "0.7.2-startup-private",
-          "read_permission_granted": true,
-          "sha256": "cf8a200fbf26e58e1795b4201485d324d218f889bb9dbfba2b86b83729a9ffef"
-        }
-      },
-      {
-        "file": "complete-report-final-licensed-startup-playback.jsonl",
-        "sha256": "06fc792833f6e28c7ac1396651f70092c9affa78b0595f05255ef9fa26c999f5",
-        "receipt": {
-          "actual_content_uri_read": true,
-          "received_file_saved": true,
-          "filename": "diagnostic-report.jsonl",
-          "bytes": 14293040,
-          "declared_bytes_match": true,
-          "valid_json_lines": 19385,
-          "release": "0.7.2-startup-private",
-          "read_permission_granted": true,
-          "sha256": "06fc792833f6e28c7ac1396651f70092c9affa78b0595f05255ef9fa26c999f5"
-        }
+    "environment": {
+      "release": "0.7.3-back-exit-private",
+      "version_code": 30,
+      "android_api": 36,
+      "android_release": "16",
+      "manufacturer": "Google",
+      "model": "sdk_google_atv64_x86_64",
+      "abis": [
+        "x86_64",
+        "arm64-v8a"
+      ],
+      "logging_failure": false
+    },
+    "confirmation_message": "Hit Back again to exit",
+    "confirmation_window_ms": 3000,
+    "os_prompt_visible_count": 9,
+    "actual_task_removal_count": 5,
+    "original_export": {
+      "file": "complete-report-final-back-exit.jsonl",
+      "sha256": "2d171469674e721282ae766a9c40e022102307167c1a67917ae8818763338bd9",
+      "receipt": {
+        "actual_content_uri_read": true,
+        "received_file_saved": true,
+        "filename": "diagnostic-report.jsonl",
+        "bytes": 14570375,
+        "declared_bytes_match": true,
+        "valid_json_lines": 19937,
+        "release": "0.7.3-back-exit-private",
+        "read_permission_granted": true,
+        "sha256": "2d171469674e721282ae766a9c40e022102307167c1a67917ae8818763338bd9"
       }
+    },
+    "evidence": [
+      "actual-back-exit.json",
+      "export-receipt.json",
+      "account-check/complete-report-final-back-exit.jsonl"
     ],
-    "licensed_foreground_players": 2,
-    "logging_failure": false,
     "verification_limits": [
-      "Timings are from the authorized API 36 TV emulator; physical TV hardware and network latency may differ.",
-      "The account was retained; fresh activation, other-profile/PIN/Junior switching and the 15-minute cache-expiry path were not exercised.",
-      "Existing player, DRM, remote, rail, artwork, credential storage and catalog routing sources are unchanged; the previous release had 208 broader checks.",
-      "Live playback, injected outages and cross-device cloud progress synchronization were not verified."
-    ]
+      "Real API 36 Android TV emulator remote input and system task state; a physical TV remote was not exercised.",
+      "Playback was not retested for this main-menu-only change. Player, authentication, catalog, cache, rail, artwork and all arc sources are unchanged from verified 0.7.2.",
+      "An initial test sampled task removal during the Android exit animation; final checks wait up to two seconds for the actual task to disappear. No app code changed for that harness correction."
+    ],
+    "logging_failure": false
   },
-  "startup_metrics": {
-    "before": [
-      {
-        "run_id": "d171c582-ce67-4030-9676-1458f7cdf21c",
-        "profile_avatar_ready_ms": 6152,
-        "requests": 21,
-        "response_bytes": 4710082
-      },
-      {
-        "run_id": "eb3cb166-aebf-465a-af0e-db14fd42bacd",
-        "profile_avatar_ready_ms": 5307,
-        "requests": 21,
-        "response_bytes": 4710046
-      },
-      {
-        "run_id": "06a840bd-b780-4de8-96c9-c3d8e12f9b4e",
-        "profile_avatar_ready_ms": 5338,
-        "requests": 21,
-        "response_bytes": 4710023
-      }
-    ],
-    "after_cached": [
-      {
-        "run_id": "d4a196d0-20bb-4770-a205-6f85aae56807",
-        "profile_avatar_ready_ms": 1353,
-        "interactive_ms": 1381,
-        "requests": 4,
-        "response_bytes": 124605,
-        "encrypted_menu_hit": true
-      },
-      {
-        "run_id": "8091d891-ca79-48af-a3fe-3e54945144b1",
-        "profile_avatar_ready_ms": 1203,
-        "interactive_ms": 1219,
-        "requests": 4,
-        "response_bytes": 124615,
-        "encrypted_menu_hit": true
-      },
-      {
-        "run_id": "fcfb9116-7dd9-456b-bdf2-f9819a409ac6",
-        "profile_avatar_ready_ms": 1151,
-        "interactive_ms": 1167,
-        "requests": 4,
-        "response_bytes": 124608,
-        "encrypted_menu_hit": true
-      }
-    ],
-    "first_setup": [
-      {
-        "run_id": "eeac15c1-cabd-46f5-97a7-a85b3a46c52e",
-        "profile_avatar_ready_ms": 1466,
-        "interactive_ms": 1875,
-        "requests": 9,
-        "response_bytes": 189809,
-        "encrypted_menu_hit": false
-      }
-    ],
-    "metric_origin": "App diagnostic initialization; Android framework cold-launch measurements reported separately",
-    "android_framework_cold_fully_drawn_ms": [
-      1526,
-      1384,
-      1310
-    ],
-    "median_avatar_before_ms": 5338,
-    "median_avatar_after_ms": 1203,
-    "median_interactive_after_ms": 1219,
-    "median_response_bytes_before": 4710046,
-    "median_response_bytes_after": 124608
-  },
-  "account_verification_scope": "Restored authorized account, freshly verified on each launch; other-profile selection and fresh activation not exercised",
+  "playback_retested": false,
   "verification_limits": [
-    "Timings are from the authorized API 36 TV emulator; physical TV hardware and network latency may differ.",
-    "The account was retained; fresh activation, other-profile/PIN/Junior switching and the 15-minute cache-expiry path were not exercised.",
-    "Existing player, DRM, remote, rail, artwork, credential storage and catalog routing sources are unchanged; the previous release had 208 broader checks.",
-    "Live playback, injected outages and cross-device cloud progress synchronization were not verified."
+    "Real API 36 Android TV emulator remote input and system task state; a physical TV remote was not exercised.",
+    "Playback was not retested for this main-menu-only change. Player, authentication, catalog, cache, rail, artwork and all arc sources are unchanged from verified 0.7.2.",
+    "An initial test sampled task removal during the Android exit animation; final checks wait up to two seconds for the actual task to disappear. No app code changed for that harness correction."
   ],
   "evidence_scope": "Recorded actual signed APK run; not a new test performed during upload."
 }

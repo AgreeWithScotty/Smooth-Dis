@@ -20,9 +20,11 @@ an unimplemented feature works.
 
 All visible controls must be reachable with the remote D-pad, with a clear coral
 focus indicator and no frames. Season and episode lists scroll using Up/Down.
-Back retraces the actual hierarchy and restores selection. The user's existing
-main-screen Back rule keeps the app visible at its root; this intentionally
-differs from Android's general recommendation to exit from the root. No virtual
+Back retraces the actual hierarchy and restores selection. Updated December 4,
+2026: at the main menu the first Back displays “Hit Back again to exit”; a second
+Back within three seconds closes the activity and removes its task without
+signing out. Other input, navigation, dialogs, Home or expiration reset the
+confirmation. Returning from a child is not an exit-confirmation press. No virtual
 Back button, loading text or new intermediate account screen is introduced.
 Preserve the immutable studio/genre arc and title art/trailer behavior.
 

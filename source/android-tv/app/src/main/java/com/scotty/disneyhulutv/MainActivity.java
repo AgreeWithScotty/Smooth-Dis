@@ -72,6 +72,9 @@ public final class MainActivity extends Activity {
     private boolean startupAvatarReady,startupReported;
     private record ProfileHome(DisneyAuth.Profiles profiles,MenuCache.Snapshot snapshot){}
     private boolean mainVisible,landingVisible,disneyRoot;
+    private static final long EXIT_CONFIRM_MS=3000;
+    private long exitPromptAt=-1;
+    private Toast exitPrompt;
     private String pendingMainSelection;
     private int catalogGeneration;
     private Diagnostics.Operation catalogPrefetch;
@@ -112,7 +115,7 @@ public final class MainActivity extends Activity {
         panel.addView(ui.wordmark(),new LinearLayout.LayoutParams(dp(310),dp(73)));
     }
     private Button button(String value,Runnable action){Button button=new Button(this);button.setText(value);TvUi.style(button);button.setSaveEnabled(false);button.setMinHeight(dp(46));button.setOnClickListener(v->action.run());screenButtons.add(button);return button;}
-    private void displayScene(TvUi.Stage value){stopBackgroundTrailer("navigation",true);catalogGeneration++;landingVisible=false;mainVisible=false;scene=value;rootScroll=null;screenButtons.clear();primary=null;otherDevice=null;resend=null;restoreRetry=null;cancel=null;reports=null;accountHeading=null;status=value.status;getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);setContentView(value);}
+    private void displayScene(TvUi.Stage value){clearExitPrompt("screen_changed");stopBackgroundTrailer("navigation",true);catalogGeneration++;landingVisible=false;mainVisible=false;scene=value;rootScroll=null;screenButtons.clear();primary=null;otherDevice=null;resend=null;restoreRetry=null;cancel=null;reports=null;accountHeading=null;status=value.status;getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);setContentView(value);}
     private TvUi.Actions sceneActions(){return new TvUi.Actions(){
         public boolean signedIn(){return currentAccount!=null;}
         public void back(){handleBack();}
@@ -371,7 +374,7 @@ public final class MainActivity extends Activity {
         dialogReturnFocus=null;TvUi.Stage expectedScene=scene;
         getWindow().getDecorView().postDelayed(()->{boolean replaced=destroyed||scene!=expectedScene||busy||!getWindow().getDecorView().hasWindowFocus();log.event("dialog_focus_restored","navigation",replaced?"cancel":getWindow().getDecorView().hasFocus()?"success":"failure",null,Diagnostics.obj("native_focus_present",getWindow().getDecorView().hasFocus(),"window_focus_present",getWindow().getDecorView().hasWindowFocus(),"scene_replaced_or_suspended",replaced,"settled_check_ms",250,"private_control_values_omitted",true));},250);
     }
-    @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused)restoreDialogFocus();}
+    @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused)restoreDialogFocus();else clearExitPrompt("window_focus_lost");}
     private void showOptions(String title,String[] labels,java.util.function.IntConsumer action){
         View previous=getWindow().getDecorView().findFocus();LinearLayout rows=new LinearLayout(this);rows.setOrientation(LinearLayout.VERTICAL);rows.setPadding(dp(20),dp(8),dp(20),dp(14));AlertDialog dialog=new AlertDialog.Builder(this).setTitle(title).setView(rows).create();Button first=null;
         for(int index=0;index<labels.length;index++){final int choice=index;Button option=new Button(this);option.setText(labels[index]);TvUi.style(option);option.setOnClickListener(v->{dialog.dismiss();action.accept(choice);});rows.addView(option);if(first==null)first=option;}
@@ -648,18 +651,37 @@ public final class MainActivity extends Activity {
         Diagnostics.Operation stopped=active;if(stopped==menuPreparation)menuAfter=null;boolean finishRefresh=stopped.kind.startsWith("catalog_")||stopped.kind.equals("playback_prepare");if(!finishRefresh)stopped.cancel();stopped.finish(log,"cancel",Diagnostics.obj("user_requested",true,"stale_result_will_be_discarded",finishRefresh,"account_refresh_allowed_to_finish",finishRefresh));active=null;setBusy(false);
         status.setText("Operation canceled. Retry when ready.");
     }
+    private void clearExitPrompt(String reason){
+        if(exitPromptAt<0)return;exitPromptAt=-1;if(exitPrompt!=null){exitPrompt.cancel();exitPrompt=null;}
+        log.event("root_exit_prompt_cleared","navigation_exit","cancel",null,Diagnostics.obj("reason",reason));
+    }
+    private boolean backOnMainMenu(Diagnostics.Operation operation){
+        long now=android.os.SystemClock.elapsedRealtime();
+        if(exitPromptAt>=0&&now-exitPromptAt<=EXIT_CONFIRM_MS){
+            long interval=now-exitPromptAt;clearExitPrompt("exit_confirmed");
+            log.event("root_exit_confirmed","navigation_exit","success",operation,Diagnostics.obj("interval_ms",interval,"window_ms",EXIT_CONFIRM_MS,"account_clear_requested",false,"task_removal_requested",true));
+            finishAndRemoveTask();return true;
+        }
+        clearExitPrompt("confirmation_expired");exitPromptAt=now;
+        Toast shown=Toast.makeText(this,"Hit Back again to exit",Toast.LENGTH_SHORT);exitPrompt=shown;
+        if(android.os.Build.VERSION.SDK_INT>=30)shown.addCallback(new Toast.Callback(){
+            @Override public void onToastShown(){log.event("root_exit_prompt_visibility","navigation_exit","success",operation,Diagnostics.obj("visible",true,"message","Hit Back again to exit"));}
+            @Override public void onToastHidden(){log.event("root_exit_prompt_visibility","navigation_exit","success",operation,Diagnostics.obj("visible",false));}
+        });
+        shown.show();log.event("root_exit_prompt_requested","navigation_exit","success",operation,Diagnostics.obj("message","Hit Back again to exit","window_ms",EXIT_CONFIRM_MS,"activity_retained",true));return false;
+    }
     private void handleBack(){
-        Diagnostics.Operation operation=new Diagnostics.Operation("remote_back");String before=playbackController==null?screenKind():"player";int depth=browserHistory.size();boolean dismissed=false;
+        Diagnostics.Operation operation=new Diagnostics.Operation("remote_back");String before=playbackController==null?screenKind():"player";int depth=browserHistory.size();boolean dismissed=false,exitRequested=false;
         try{
-            if(playbackController!=null){dismissed=playbackController.dismissControls();if(!dismissed)stopPlayback("user_back",true);}
-            else if(busy)cancelContentOperation();
-            else if(mainVisible&&landingVisible){/* Stay on the main screen; Home leaves the app. */}
-            else if(postLoginScreen)backFromBrowser();else returnMain();
-            operation.finish(log,"success",Diagnostics.obj("from_screen",before,"to_screen",playbackController==null?screenKind():"player","history_before",depth,"history_after",browserHistory.size(),"player_controls_dismissed",dismissed,"player_active",playbackController!=null,"exit_requested",false,"is_finishing",isFinishing()));
+            if(playbackController!=null){clearExitPrompt("player_back");dismissed=playbackController.dismissControls();if(!dismissed)stopPlayback("user_back",true);}
+            else if(mainVisible&&landingVisible)exitRequested=backOnMainMenu(operation);
+            else{clearExitPrompt("child_screen_back");if(busy)cancelContentOperation();else if(postLoginScreen)backFromBrowser();else returnMain();}
+            operation.finish(log,"success",Diagnostics.obj("from_screen",before,"to_screen",playbackController==null?screenKind():"player","history_before",depth,"history_after",browserHistory.size(),"player_controls_dismissed",dismissed,"player_active",playbackController!=null,"exit_requested",exitRequested,"is_finishing",isFinishing()));
         }catch(Exception error){operation.finish(log,"failure",Diagnostics.exception(error));throw error;}
     }
     @Override public boolean dispatchKeyEvent(KeyEvent event){
         int key=event.getKeyCode();
+        if(event.getAction()==KeyEvent.ACTION_DOWN&&key!=KeyEvent.KEYCODE_BACK&&key!=KeyEvent.KEYCODE_BUTTON_B)clearExitPrompt("other_remote_input");
         if(key==KeyEvent.KEYCODE_BUTTON_B){if(event.getAction()==KeyEvent.ACTION_UP&&!event.isCanceled())handleBack();return true;}
         if(key==KeyEvent.KEYCODE_BUTTON_A||key==KeyEvent.KEYCODE_BUTTON_SELECT||key==KeyEvent.KEYCODE_NUMPAD_ENTER)
             event=new KeyEvent(event.getDownTime(),event.getEventTime(),event.getAction(),KeyEvent.KEYCODE_DPAD_CENTER,event.getRepeatCount(),event.getMetaState(),event.getDeviceId(),event.getScanCode(),event.getFlags(),event.getSource());
@@ -690,6 +712,6 @@ public final class MainActivity extends Activity {
         }catch(Exception error){log.event("report_export","diagnostics","failure",null,Diagnostics.exception(error));new AlertDialog.Builder(this).setMessage("Android could not open the report sharing chooser. The report remains available in this app.").setPositiveButton("OK",null).show();}
     }
     @Override protected void onStart(){super.onStart();activityStopped=false;if(playbackController!=null)playbackController.hostStarted();startBackgroundTrailer();}
-    @Override protected void onStop(){activityStopped=true;stopBackgroundTrailer("background",false);if(playbackController!=null)playbackController.hostStopped();super.onStop();}
-    @Override protected void onDestroy(){destroyed=true;searchGeneration++;searchTimer.removeCallbacksAndMessages(null);stopBackgroundTrailer("activity_destroyed",true);stopPlayback("activity_destroyed",false);if(active!=null&&!retryable(active.kind)&&!active.kind.equals("profile_select")){active.cancel();active.finish(log,"cancel",Diagnostics.obj("activity_destroyed",true));}active=null;menuPreparation=null;catalogPrefetch=null;clearActivationDisplay();if(email!=null)email.setText("");if(code!=null)code.setText("");pendingEmail=null;if(artwork!=null)artwork.close();executor.shutdown();log.event("activity_destroyed","lifecycle","success",null,Diagnostics.obj("player_released",playbackController==null,"serialized_account_rotation_allowed_to_finish",true,"ui_results_discarded",true));super.onDestroy();}
+    @Override protected void onStop(){clearExitPrompt("activity_stopped");activityStopped=true;stopBackgroundTrailer("background",false);if(playbackController!=null)playbackController.hostStopped();super.onStop();}
+    @Override protected void onDestroy(){clearExitPrompt("activity_destroyed");destroyed=true;searchGeneration++;searchTimer.removeCallbacksAndMessages(null);stopBackgroundTrailer("activity_destroyed",true);stopPlayback("activity_destroyed",false);if(active!=null&&!retryable(active.kind)&&!active.kind.equals("profile_select")){active.cancel();active.finish(log,"cancel",Diagnostics.obj("activity_destroyed",true));}active=null;menuPreparation=null;catalogPrefetch=null;clearActivationDisplay();if(email!=null)email.setText("");if(code!=null)code.setText("");pendingEmail=null;if(artwork!=null)artwork.close();executor.shutdown();log.event("activity_destroyed","lifecycle","success",null,Diagnostics.obj("player_released",playbackController==null,"serialized_account_rotation_allowed_to_finish",true,"ui_results_discarded",true));super.onDestroy();}
 }

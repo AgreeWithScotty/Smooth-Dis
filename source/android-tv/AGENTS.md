@@ -1,5 +1,12 @@
 # Combined Disney+ / Hulu Android TV app
 
+- December 4 root Back correction supersedes every older stay-in-app instruction:
+  Back on the main landing menu shows "Hit Back again to exit". Another Back
+  within three seconds closes/removes the activity task without signing out.
+  Other input, navigation, a popup, Home/background or expiration cancels the
+  confirmation. Returning from a child screen must not arm it. Preserve player
+  Back behavior and all arc geometry. Verify a real shown prompt and task exit.
+
 - Startup performance correction: fetch the active profile/avatar before large
   catalogs. Cache only presentation/navigation data with AES-GCM and the freshly
   verified profile, avatar, language, region, maturity and restriction scope.
@@ -67,7 +74,7 @@
   description artwork. Preserve DRM, returned media actions and the arc. Verify
   native visibility, retained licensed playback and real media completion.
 - Remote Back restores actual parent screens and selection/scroll positions. At
-  the landing page it stays in the app; never finish the activity from Back there.
+  the landing page use the December 4 double-Back exit confirmation above.
   Keep the native Back callback enabled. Latest user correction: every TV show
   opens a populated Season page, including shows with one available season.
   Selecting a season opens its Episodes page; selecting an episode plays it.

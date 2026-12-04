@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.7.2-startup-private** opens to the profile landing
+provider. Current version **0.7.3-back-exit-private** opens to the profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -16,7 +16,13 @@ Title details, Continue Watching, season and episode pages use the same styling.
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
 
-Version 0.7.2 removes full genre/catalog setup from startup. The active profile
+Version 0.7.3 adds main-menu exit confirmation. The first remote Back displays
+“Hit Back again to exit”; another Back within three seconds closes the app and
+removes its task without signing out. Other remote input, screen changes and
+leaving the app reset the confirmation. Back from a child screen returns to its
+parent first. This supersedes the earlier stay-on-root behavior.
+
+Version 0.7.2 removed full genre/catalog setup from startup. The active profile
 and its picture resolve first; only brands and provider navigation are needed
 before browsing. Full genre metadata loads on first Genres entry with its original
 artwork, then uses a profile-scoped AES-GCM cache for fifteen minutes. Cache data
@@ -332,7 +338,9 @@ identifiers, cookie values, access/refresh tokens and raw provider messages.
 ## Evidence and limits
 
 The current signed APK was checked on the authorized Android TV emulator.
-Back restores parent screens and selected items and stays on the main screen.
+Back restores parent screens and selected items. At the main menu, the first
+Back shows 'Hit Back again to exit'; a second within three seconds exits
+without signing out.
 Studio/network lists contain actual titles from their returned collections,
 with provider pagination and duplicate removal. Genre selections retain their
 real movie/series collection actions; scoped collections stay within the

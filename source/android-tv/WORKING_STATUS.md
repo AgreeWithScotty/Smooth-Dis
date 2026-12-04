@@ -1,6 +1,36 @@
-# Working status — December 3, 2026
+# Working status — December 4, 2026
 
-## Current: 0.7.2 startup performance
+## Current: 0.7.3 main-menu exit confirmation
+
+Signed private build `0.7.3-back-exit-private` (code 30), APK SHA-256
+`497ac67973f7fe1683ee491a464c4fe32eace09c5b48f78c176d5c6f2645a23c`.
+First Back at the main menu displays “Hit Back again to exit”; a second within
+three seconds calls finishAndRemoveTask without clearing the account. Other
+remote input, scene changes, window/dialog focus loss, Home and expiration reset
+the confirmation. A child-screen Back returns to its parent before exit can be
+armed. This explicitly supersedes the previous stay-on-root rule.
+
+Thirty focused checks passed against the installed signed APK on the API 36 TV
+emulator. Actual checks include first/second Back, timeout, intervening input,
+child return, dialog dismissal, held Back, gamepad B and Home/reopen. Five exit
+pairs removed the real Android task; nine native Toast callbacks confirmed the
+exact message was displayed. Account verification succeeded again on reopening.
+The complete redacted report was read through the real shared Content URI with
+permission, byte count and SHA-256 verified. An early harness sampled task
+removal during Android's exit animation; final checks wait for the transition.
+
+Only MainActivity exit handling/reset hooks and the app version changed at
+runtime. Strict comparison to the 0.7.2 source archive preserves all other
+activity behavior, player, authentication, catalog, cache, artwork, rail and arc
+bytes. Debug/release builds and both lint variants passed. Dependencies are
+unchanged; prior maintainer receipts retain their original timestamps. Playback
+was not retested for this main-menu change; its real 0.7.2 proof remains prior
+evidence. A physical TV remote was not tested. No public release is authorized.
+
+Evidence: `evidence/releases/0.7.3/account-check/back-exit-verification.json`,
+the actual key/task observations and complete original diagnostic export.
+
+## Previous: 0.7.2 startup performance
 
 Signed private build `0.7.2-startup-private` (code 29), APK SHA-256
 `a7dff9fc7d30f1e45bec7c99315b10b0398595ca502f5a9a6bfc8d99abfa9cdd`, passed 56 focused real-run checks. The account remains signed in.

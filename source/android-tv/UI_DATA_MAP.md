@@ -1,5 +1,24 @@
 # Disney+ / Hulu data available for UI design
 
+## Current native verification — December 3, 2026
+
+The browser inspection below is historical. The Android app now restores a real
+verified account, displays its active profile avatar, browses returned title,
+studio and genre actions, opens explicit seasons/episodes, and plays protected
+video with Android Widevine. The current audit is in
+`design/STREAMING_BEHAVIOR_AUDIT.md`; exact tested facts and limitations are in
+`evidence/validation.json`.
+
+| Data / behavior | Native result |
+| --- | --- |
+| Search | Config-declared Explore search returns `data.page` with real title/actions; the provider ranks movie/show/actor matches and may return fuzzy suggestions. Superseded queries are discarded. |
+| Watchlist | Real returned collections, modify-saves opaque context and envelope acknowledgement; add/remove changes were observed in refreshed provider lists and the original library restored. |
+| Profile | The authorized account returns one active profile and its avatar. Empty-other-profile popup/cancel is verified; multi-profile/PIN/Junior challenges were not newly exercised. |
+| Playback | Returned action → authenticated media response → selected manifest and Widevine license → native decoded, advancing video. Audio and subtitle groups are read from Media3, not inferred from title badges. |
+| Position/history | Actual foreground positions and bounded public catalog actions are saved privately per hashed profile on this TV, including after relaunch. Trailers/live are excluded. |
+| Cloud progress write | The configuration-declared telemetry endpoint and published 0.20.33 contract return HTTP 404 in the real run. Local history/resume work; cross-device sync is not verified or claimed. Backoff prevents repeated unsupported writes. |
+
+
 Inspected November 28, 2026 in the user's existing signed-in Brave session.
 This is a UI/data discovery result, not an Android login or playback result.
 The user is designing the final UI; no layout change was made.
@@ -77,11 +96,11 @@ authenticated Android response from this project.
 | Suggestions and extras | Dedicated returned containers — Client mapping and Website | Related-title section, trailers and other extras when supplied. |
 | Refresh hints | `refresh.policy`, `ttlSeconds` — Response | Cache invalidation/reloading. These are application behavior hints, not visible labels. |
 
-## Personal data and player fields still to verify in this project
+## Historical personal/player candidates from the browser pass
 
-The inspected published client has the following structures, but our Android
-app has not yet received them through a verified account login. They are valid
-design candidates with a missing/empty state, not guaranteed populated fields:
+At the November 28 browser pass these were unverified design candidates.
+The current native results above supersede that verification status; optional
+fields still need missing/empty states and are not guaranteed to be populated:
 
 | Candidate data | Inspected structure | Potential UI |
 | --- | --- | --- |

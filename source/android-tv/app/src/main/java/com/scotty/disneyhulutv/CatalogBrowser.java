@@ -11,7 +11,7 @@ final class CatalogBrowser {
     }
     record Ref(String kind,String id,int offset,FeedCursor feed){
         Ref(String kind,String id,int offset){this(kind,id,offset,null);}
-        Ref{if(!Set.of("page","set","season","deeplink","genre","feed").contains(kind)||id==null||!id.matches("[A-Za-z0-9_-]{1,200}")||offset<0||offset>1000000||kind.equals("feed")!=(feed!=null))throw new IllegalArgumentException("Invalid catalog reference");}
+        Ref{if(!Set.of("page","set","search_set","season","deeplink","genre","feed").contains(kind)||id==null||!id.matches("[A-Za-z0-9_-]{1,200}")||offset<0||offset>1000000||kind.equals("feed")!=(feed!=null))throw new IllegalArgumentException("Invalid catalog reference");}
         @Override public String toString(){return "[catalog reference: "+kind+", offset="+offset+"]";}
     }
     record PlayRef(String resourceId,String deeplinkId,boolean linear){}
@@ -48,6 +48,27 @@ final class CatalogBrowser {
     private final List<Row> rows=new ArrayList<>();
     private int collections,seasons,unavailable,truncated;
     private boolean studioItems;
+    private boolean searchItems;
+
+    static Page search(JSONObject root)throws JSONException{
+        CatalogBrowser parser=new CatalogBrowser();parser.searchItems=true;parser.visit(root,0);
+        List<Row> titles=new ArrayList<>();Set<String> seen=new HashSet<>();for(Row row:parser.rows)if((row.target()!=null||row.play()!=null)&&seen.add(titleFingerprint(row)))titles.add(row);
+        List<Ref> pending=new ArrayList<>();searchPages(root,pending,0);
+        Ref next=pending.isEmpty()?null:feed("Search",UiData.Info.EMPTY.withKind("search"),pending,null);
+        JSONArray containers=new JSONArray();searchStructure(root,containers,0);
+        JSONObject facts=Diagnostics.obj("returned_titles",titles.size(),"pending_search_sets",pending.size(),"rows",rowStructure(titles),"containers",containers,"raw_response_omitted",true);
+        return new Page("Search","",List.copyOf(titles),next,"",facts,null,Map.of(),UiData.Info.EMPTY.withKind("search"),null);
+    }
+    private static void searchStructure(JSONObject node,JSONArray out,int depth){
+        if(depth>4||out.length()>40)return;String type=text(node,"type"),style=text(UiData.object(node,"style"),"name");JSONArray items=node.optJSONArray("items");
+        if(items!=null||depth==0)out.put(Diagnostics.obj("depth",depth,"type",type.matches("[A-Za-z_-]{0,60}")?type:"[other]","style",style.matches("[A-Za-z_-]{0,80}")?style:"[other]","item_count",items==null?0:items.length(),"has_pagination",node.has("pagination"),"has_visuals",node.has("visuals")));
+        for(String name:List.of("containers","items")){JSONArray children=node.optJSONArray(name);if(children!=null)for(int i=0;i<children.length();i++){JSONObject child=children.optJSONObject(i);if(child!=null)searchStructure(child,out,depth+1);}}
+    }
+    private static void searchPages(JSONObject node,List<Ref> pending,int depth)throws JSONException{
+        if(depth>6)return;JSONArray items=node.optJSONArray("items");JSONObject paging=node.optJSONObject("pagination");String type=text(node,"type");
+        if((type.equals("set")||type.equals("searchSet"))&&paging!=null&&paging.optBoolean("hasMore",false)){Ref target=reference("search_set",text(node,"id"));if(target==null||items==null||items.length()==0)throw new JSONException("Search pagination lacks a returned reference or items");pending.add(new Ref("search_set",target.id(),items.length()));}
+        for(String field:List.of("containers","items")){JSONArray children=node.optJSONArray(field);if(children!=null)for(int i=0;i<children.length();i++){JSONObject child=children.optJSONObject(i);if(child!=null)searchPages(child,pending,depth+1);}}
+    }
 
     static Page parse(JSONObject root,Ref ref)throws JSONException{return parse(root,ref,false);}
     static Page parse(JSONObject root,Ref ref,boolean studioItems)throws JSONException{
@@ -66,7 +87,7 @@ final class CatalogBrowser {
         }
         JSONArray items=root.optJSONArray("items");
         if(items!=null)for(int i=0;i<items.length();i++){JSONObject item=items.optJSONObject(i);if(item!=null)parser.visit(item,0);}
-        boolean paged=ref.kind().equals("set")||ref.kind().equals("season");Ref next=null;String pagination="";
+        boolean paged=ref.kind().equals("set")||ref.kind().equals("season")||ref.kind().equals("search_set");Ref next=null;String pagination="";
         JSONObject paging=root.optJSONObject("pagination");
         boolean known=paging!=null&&paging.opt("hasMore") instanceof Boolean;
         if(paged){
@@ -100,6 +121,7 @@ final class CatalogBrowser {
             return;
         }
         if(type.equals("set")){
+            if(searchItems){JSONArray inline=node.optJSONArray("items");if(inline!=null)for(int i=0;i<inline.length();i++){JSONObject item=inline.optJSONObject(i);if(item!=null)visit(item,depth+1);}return;}
             Ref target=reference("set",text(node,"id"));
             UiData.Info info=UiData.read(node,"collection");JSONArray inline=node.optJSONArray("items");
             if(info.art().hero().isEmpty()&&inline!=null&&inline.optJSONObject(0)!=null)info=info.withArt(UiData.read(inline.optJSONObject(0),"").art());

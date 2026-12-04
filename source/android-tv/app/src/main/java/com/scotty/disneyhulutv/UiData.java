@@ -10,6 +10,7 @@ final class UiData {
         static final Info EMPTY=new Info(Art.EMPTY,"","",List.of(),"","","",0,0,-1,-1,"");
         Info withKind(String value){return new Info(art,summary,metadata,genres,badge,service,credits,episode,duration,progress,remaining,value);}
         Info withArt(Art value){return new Info(value,summary,metadata,genres,badge,service,credits,episode,duration,progress,remaining,kind);}
+        Info withPlayback(PlaybackProgress.State state){return new Info(art,summary,metadata,genres,badge,service,credits,episode,duration>0?duration:state.duration(),state.completed()?100:Math.min(99,100.0*state.position()/state.duration()),state.completed()?0:Math.max(0,(state.duration()-state.position())/1000),kind);}
     }
     static Info read(JSONObject node,String kind){
         if(text(object(node,"style"),"name").contains("continue_watching"))kind="continue_watching";

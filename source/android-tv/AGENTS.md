@@ -1,5 +1,14 @@
 # Combined Disney+ / Hulu Android TV app
 
+- Whole-app audit December 3: preserve real provider search, stale-query guards,
+  per-profile local progress/history and portable audio/subtitle/quality settings.
+  Home pauses and retains foreground playback. Restore focus on canceled requests
+  and dismissed dialogs. Refresh Watchlist after mutations. Continue Watching
+  combines returned collections with only actual catalog actions played on this
+  TV, excluding trailers/live and completed items. Never claim cross-device sync:
+  the declared telemetry route returns 404 in this real account run; keep bounded
+  backoff and explicit diagnostics rather than guessing another endpoint.
+
 - This is a separate native Android TV project. Do not modify SMooth Prime or Kodi.
 - Foreground playback controls hide after five seconds without input while
   playing. Back dismisses visible controls and retains playback, including when

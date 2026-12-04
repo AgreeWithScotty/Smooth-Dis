@@ -1,8 +1,8 @@
 # Build the Android TV login app
 
-Maintainer releases reverified December 1, 2026: Gradle 9.9.3, Android Gradle
-Plugin 9.5.3, Android SDK 37.2 and Build Tools 37.0.0. OkHttp 5.5.1 was verified
-December 1. Media3 1.11.1 was verified from Google Maven December 1. The original
+Gradle 9.9.3, Android Gradle Plugin 9.5.3, Media3 1.11.1 and OkHttp 5.5.1
+were reverified from their maintainers December 3, 2026. The existing build
+toolchain uses Android SDK 37.2 and Build Tools 37.0.0. The original
 Windows build used Temurin jdk-27.0.1.0.2+1, the newest
 published Windows x64 artifact at verification; a later overall release lacked
 a Windows asset. These are recorded build versions, not a claim about future releases.

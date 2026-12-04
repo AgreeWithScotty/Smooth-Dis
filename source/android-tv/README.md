@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.6.18-player-controls-private** opens to the new profile landing
+provider. Current version **0.7.0-streaming-basics-private** opens to the new profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -15,6 +15,28 @@ title logo (text fallback) plus rating/year/runtime inside its bottom edge.
 Title details, Continue Watching, season and episode pages use the same styling. The existing native
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
+
+Version 0.7.0 adds provider-backed movie/show/actor search, Restart, per-profile
+saved positions and Continue Watching, audio/subtitle preferences and playback
+settings. Home retains the paused player instead of leaving the show. Back and
+request cancellation restore remote focus. Watchlist changes refresh the saved
+library. Foreground trailers and live streams never overwrite movie/episode
+progress. Continue Watching uses provider-returned collections plus the actual
+catalog actions for titles played on this TV, including after app relaunch.
+
+All 40 final signed-build checks passed on the authorized TV emulator. Eight
+foreground player operations loaded real licenses, decoded frames and advanced;
+Finding Nemo and a Hulu Simpsons episode reached real completion after near-end
+seeking and returned to their saved menus. Subtitle None remained off across a
+new title and process restart, with forced translations preserved. The original
+Watchlist and account were retained. Exact limits remain in the audit report.
+
+Disney's configured progress-write endpoint currently returns HTTP 404 even
+with its declared headers and the verified maintainer contract. Local resume and
+history remain functional; cross-device progress sync is not claimed. The endpoint
+has bounded backoff and its complete redacted failure is recorded. The behavior
+audit, primary sources, actual checks and limits are in
+[design/STREAMING_BEHAVIOR_AUDIT.md](design/STREAMING_BEHAVIOR_AUDIT.md).
 
 Version 0.6.18 hides foreground controls after five seconds without input during
 playback. Back dismisses visible controls while retaining the playing or paused
@@ -35,8 +57,7 @@ Version 0.6.16 restores actual parent screens and selected items with remote Bac
 At the main screen Back stays within the app. Studio/network hubs are expanded
 into actual title lists using their returned collections and paginated sources.
 Genres combine matching movie/series category actions; studio/network collections
-retain their scope. Series and their first season load before the new screen is
-shown. Missing landscape artwork uses the same title's poster/thumbnail. Native
+retain their scope. Shows retain the explicit Season and Episodes hierarchy described above. Missing landscape artwork uses the same title's poster/thumbnail. Native
 layout, the content rail, all six protected arc sections and the entire lock are
 preserved. No guessed titles, media URLs or alternate provider source is used.
 
@@ -116,7 +137,7 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.6.18/Disney-Hulu-Login-Private-0.6.18.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.7.0/Disney-Hulu-Login-Private-0.7.0.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
 
 ## Watch and browse genres
@@ -280,7 +301,7 @@ real movie/series collection actions; scoped collections stay within the
 selected studio or network. Every show opens to seasons, then the selected
 season's episodes. Explicit Resume keeps its own playback action.
 Same-title poster artwork fills missing landscape images. Exact native checks,
-control visibility, Back dismissal, completion and real playback evidence are in
+Search, saved progress, settings, recovery and playback evidence are in
 `evidence/validation.json`. All six arc sections remain unchanged.
 
 The public TV configuration and anonymous registration were observed on Disney's

@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-03T05:30:22.386027+00:00",
-  "release": "0.6.18-player-controls-private",
-  "version_code": 26,
+  "verified_utc": "2026-12-04T01:45:43.816923+00:00",
+  "release": "0.7.0-streaming-basics-private",
+  "version_code": 27,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.6.18.apk",
-    "bytes": 5884722,
-    "sha256": "0acefd256366e3221eda401a86f20a7533a14ee59560b8c6a4445f3fd7a5183b",
+    "file": "Disney-Hulu-Login-Private-0.7.0.apk",
+    "bytes": 5907870,
+    "sha256": "f8a2dc2ba33117f933ca8b416fd5c3a40fb0bab20169398c60c93b23452b4935",
     "signature_verified": true,
     "debuggable": false
   },
@@ -26,14 +26,26 @@
   "profile_landing_implemented": true,
   "continuous_left_rail_verified": true,
   "continuous_scrolling_check": {
-    "outcome": "not_retested",
-    "prior_release": "0.6.17-season-navigation-private",
-    "prior_verified": true
+    "outcome": "success",
+    "apk_sha256": "f8a2dc2ba33117f933ca8b416fd5c3a40fb0bab20169398c60c93b23452b4935",
+    "native_top_focus_and_provider_pagination_verified": true,
+    "evidence": "account-check/whole-app-verification.json"
   },
   "landing_destinations_check": {
-    "outcome": "not_retested",
-    "prior_release": "0.6.17-season-navigation-private",
-    "prior_verified": true
+    "outcome": "success",
+    "apk_sha256": "f8a2dc2ba33117f933ca8b416fd5c3a40fb0bab20169398c60c93b23452b4935",
+    "destinations_verified": [
+      "For You",
+      "Disney+",
+      "Hulu",
+      "ESPN",
+      "Watchlist",
+      "Continue Watching",
+      "Search",
+      "Settings"
+    ],
+    "signed_in_account_preserved": true,
+    "evidence": "account-check/whole-app-verification.json"
   },
   "supplied_wordmark_implemented": true,
   "hulu_studios_verified": false,
@@ -53,91 +65,135 @@
   "lint": {
     "debug": {
       "errors": 0,
-      "warnings": 31
+      "warnings": 35
     },
     "release": {
       "errors": 0,
-      "warnings": 31
+      "warnings": 35
     }
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "95c8b73f-0a91-463a-885e-630f8a2a01af",
-    "time_utc": "2026-12-03T05:29:15.291125+00:00",
-    "release": "0.6.18-player-controls-private",
-    "scope_kind": "player_controls",
-    "apk_sha256": "0acefd256366e3221eda401a86f20a7533a14ee59560b8c6a4445f3fd7a5183b",
-    "run_id": "fef51c7f-a38c-40e8-905b-a634282f256b",
-    "scope": "Actual authorized TV emulator, saved-account restore, real Hulu episode: native five-second controls hiding; Back while playing and paused retains media; hidden-controls Back restores selected episode; actual paused native timeline seek near end followed by decoded playback to real STATE_ENDED and once-only automatic menu return. Background trailer and immutable arc checked. No simulated terminal event, full-episode watch-through, fresh pairing, independent OEM-TV run or search implementation claimed.",
+    "operation_id": "dd490630-b1f4-4548-9f0d-3eeda44aa195",
+    "verified_utc": "2026-12-04T01:44:38.707935+00:00",
+    "release": "0.7.0-streaming-basics-private",
+    "apk_sha256": "f8a2dc2ba33117f933ca8b416fd5c3a40fb0bab20169398c60c93b23452b4935",
+    "scope_kind": "streaming_basics",
+    "scope": "Actual signed-in provider/native whole-app regression; explicit limits retained",
     "checks": {
-      "hidden_controls_back_restores_episode": true,
-      "paused_back_then_resume_and_exit_restores_episode": true,
-      "actual_paused_player_timeline_available": true,
-      "real_media_seek_leaves_decodable_ending": true,
-      "real_end_returns_without_back": true,
-      "root_back_still_preserves_app": true,
-      "native_sequence_completed": true,
-      "exact_signed_in_place_tested_apk": true,
-      "real_saved_account_restored": true,
-      "actual_controls_hide_after_finite_inactivity": true,
-      "back_hides_controls_and_retains_playing_video": true,
-      "back_hides_paused_controls_without_leaving_media": true,
-      "back_dismissal_keeps_player_and_navigation_history": true,
-      "hidden_controls_back_returns_selected_episode_menu": true,
-      "actual_licensed_decoded_media_reaches_end": true,
-      "completion_returns_once_without_back": true,
-      "completion_restores_saved_episode_menu_without_active_player": true,
-      "real_ending_was_decoded_after_native_seek": true,
-      "no_ended_banner_or_loading_text": true,
-      "real_licensed_video_advanced_with_controls_hidden": true,
-      "background_trailer_keeps_its_own_playback_path": true,
-      "native_title_rail_anchors_preserved": true,
-      "whole_arc_lock_and_live_guide_preserved": true,
-      "one_complete_accessible_report_from_same_real_run": true,
-      "no_observed_player_navigation_or_logging_failure": true
+      "real_saved_account_verified": true,
+      "real_active_profile_returned": true,
+      "cancel_restores_native_focus": true,
+      "root_back_stays_in_app": true,
+      "profile_chooser_cancel_preserves_account_and_focus": true,
+      "nested_settings_dialog_focus_restored": true,
+      "cleared_search_prompt_without_cards": true,
+      "provider_search_returns_actual_loki_and_movie_actions": true,
+      "search_submits_once_then_reuses_same_query": true,
+      "for_you_and_espn_real_titles_populated": true,
+      "marvel_provider_pagination_and_fixed_top_focus": true,
+      "marvel_back_restores_studio_selection": true,
+      "hulu_carousel_real_first_last_and_five_filled_slots": true,
+      "hulu_back_restores_main_selection": true,
+      "actual_genre_actions_populate_titles": true,
+      "genre_exclusions_and_sports_documentaries_retained": true,
+      "watchlist_real_add_visible_and_remove_refreshes": true,
+      "show_requires_explicit_season_then_episodes": true,
+      "multiple_licensed_movies_and_episodes_decoded_and_advanced": true,
+      "foreground_controls_hide_automatically": true,
+      "pause_and_ten_second_seek_work": true,
+      "paused_back_only_dismisses_controls": true,
+      "home_retains_paused_player_and_user_resume_advances": true,
+      "native_restart_and_movie_details_restart_seek_zero": true,
+      "real_audio_and_subtitle_options_selectable": true,
+      "manual_next_uses_actual_following_episode_and_restores_it": true,
+      "track_preferences_apply_to_new_title": true,
+      "force_stop_relaunch_restores_account_local_history_and_exact_episode": true,
+      "actual_480p_preference_and_automatic_restore": true,
+      "subtitles_off_persists": true,
+      "single_returned_season_keeps_chooser": true,
+      "actual_movie_and_episode_end_return_once_to_correct_menu": true,
+      "completed_positions_saved_without_live_or_trailer_tracking": true,
+      "cloud_progress_failure_explicit_and_backed_off": true,
+      "native_none_remains_off_after_force_stop": true,
+      "completed_movie_removed_and_episode_marked_watched": true,
+      "complete_marvel_feed_has_real_finite_end": true,
+      "complete_real_reports_exported_and_logging_intact": true,
+      "no_native_player_failure_or_uncaught_app_exception": true,
+      "all_six_arc_sections_and_reference_assets_preserved": true
     },
-    "account_login_verified": true,
-    "authenticated_catalog_verified": true,
-    "collection_navigation_verified": true,
-    "title_details_verified": true,
-    "season_episode_navigation_verified": true,
-    "genre_ui_verified": false,
-    "playback_verified": true,
-    "continuous_left_rail_verified": true,
-    "background_trailer_verified": true,
-    "episode": "The Children's Book Job",
-    "completion_seek": {
-      "native_position_seconds": 9,
-      "native_duration_seconds": 1302,
-      "actual_increment_seconds": 15.0,
-      "actual_remaining_seconds": 18,
-      "seek_keys": 85
-    },
-    "playing_back_dismissals": 1,
-    "paused_back_dismissals": 1,
-    "actual_end_count": 1,
-    "advancing_heartbeats": 7,
-    "native_observations": 7,
-    "observation_corrections": [
+    "licensed_foreground_player_operations": [
+      "1f01664f-d00b-4dea-a006-0274279abdc7",
+      "3337cb84-22d1-456a-8896-8a687ca05fd0",
+      "5dfd6e96-df4e-4709-8019-7e91e890d25d",
+      "b79a24d4-1c58-4f1f-a5ff-6567cb2db02c",
+      "e4309407-614d-4525-b454-6cc528e6c26c",
+      "f5a6c16a-37bc-49bd-b2b6-408fce6922d0",
+      "f7e8ec59-5e65-4ffe-b4db-e0c21b092c16",
+      "ff0a047a-3f4d-4b73-ad40-ea8d52fe6540"
+    ],
+    "real_completed_player_operations": [
+      "f5a6c16a-37bc-49bd-b2b6-408fce6922d0",
+      "ff0a047a-3f4d-4b73-ad40-ea8d52fe6540"
+    ],
+    "report_files": [
       {
-        "stage": "starting_next_test_after_report_export",
-        "previous_failure": "Episode menu was not restored",
-        "correction": "Native episode menu was present with no focused control after report export; start its actual selected episode by its returned label. Back/end restoration checks remain strict."
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-navigation.jsonl",
+        "sha256": "ce1d9455cc73228d8cd9859a0accc6ef66866bd03e590f2b83ecda3ff9f11aea",
+        "bytes": 14382933,
+        "run_id": "19844e8a-ee6c-4966-a8d0-f56ebdcb5796"
       },
       {
-        "stage": "read_actual_paused_timeline",
-        "previous_failure": "UI stream unavailable after bounded retry; do not run concurrent UI inspections",
-        "correction": "Use an isolated native Android instrumentation reader without UI-idle waiting. It reads only native position/duration/control visibility, with no video or account data. The same real paused episode remains active."
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-watchlist.jsonl",
+        "sha256": "63bfad62d3853ef37e1f8232e31a1008d815a99bc96c308d7d547465eb11236b",
+        "bytes": 14587318,
+        "run_id": "19844e8a-ee6c-4966-a8d0-f56ebdcb5796"
       },
       {
-        "stage": "read_actual_paused_timeline",
-        "previous_failure": "",
-        "correction": "Use an isolated native Android instrumentation reader without UI-idle waiting. It reads only native position/duration/control visibility, with no video or account data. The same real paused episode remains active."
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-series-controls.jsonl",
+        "sha256": "834fd7d41aed3c007c53ec6b0cfdd10ac586961fe419cdc54629649412cab04b",
+        "bytes": 14801335,
+        "run_id": "19844e8a-ee6c-4966-a8d0-f56ebdcb5796"
+      },
+      {
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-next-episode.jsonl",
+        "sha256": "be554281baae2b6de9ca1d635b7c85595c3740f789dacd5bb2e97ea8212f5bb3",
+        "bytes": 14967147,
+        "run_id": "19844e8a-ee6c-4966-a8d0-f56ebdcb5796"
+      },
+      {
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-relaunch-progress.jsonl",
+        "sha256": "48273fd31cd712f5372076fb5ba5dd398f85bcb6345337c459641554c2bd6de3",
+        "bytes": 15200173,
+        "run_id": "0db13c5e-7587-4804-aaae-7b65b7bf7a8f"
+      },
+      {
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-movie-completion.jsonl",
+        "sha256": "69c7ce351055773e4b7632a5e02a7420e200c6f8b0c79a8e68d2b162b712a0fd",
+        "bytes": 16511681,
+        "run_id": "0db13c5e-7587-4804-aaae-7b65b7bf7a8f"
+      },
+      {
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-episode-completion.jsonl",
+        "sha256": "43e010a605dd19c648e8d555bc1221dd0957ecc7dd6d810a5165746cdf688e95",
+        "bytes": 8690909,
+        "run_id": "0db13c5e-7587-4804-aaae-7b65b7bf7a8f"
+      },
+      {
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-complete.jsonl",
+        "sha256": "367950136e8f38771059fcac4535441549648f6217831a0da394d07d50d74d65",
+        "bytes": 10564153,
+        "run_id": "21a40b6e-af25-4040-a129-4118a3990451"
       }
     ],
-    "arc_lock": {
-      "operation_id": "eeb2d107-9810-475b-9e90-9fc07d5026d8",
-      "time_utc": "2026-12-03T05:29:15.283110+00:00",
+    "run_ids": [
+      "0db13c5e-7587-4804-aaae-7b65b7bf7a8f",
+      "19844e8a-ee6c-4966-a8d0-f56ebdcb5796",
+      "21a40b6e-af25-4040-a129-4118a3990451"
+    ],
+    "arc_check": {
+      "operation_id": "08b6bbdc-4015-4b9a-b22f-dc6c24fb2f81",
+      "time_utc": "2026-12-04T01:44:38.704416+00:00",
       "operation": "arc_layout_lock",
       "stage": "source_and_reference_verification",
       "environment": {
@@ -158,139 +214,208 @@
       "outcome": "success",
       "elapsed_ms": 0
     },
-    "report": {
-      "file": "complete-report-player-behavior-final.jsonl",
-      "bytes": 12671788,
-      "sha256": "50749743fb3b4556fba0a189c1d54ab4263e5dec3aeae28dfc31455520a6c773",
-      "transfer": {
-        "actual_content_uri_read": true,
-        "received_file_saved": true,
-        "filename": "diagnostic-report.jsonl",
-        "bytes": 12671788,
-        "declared_bytes_match": true,
-        "valid_json_lines": 20634,
-        "release": "0.6.18-player-controls-private",
-        "read_permission_granted": true,
-        "sha256": "50749743fb3b4556fba0a189c1d54ab4263e5dec3aeae28dfc31455520a6c773"
-      }
-    },
-    "outcome": "success",
+    "account_login_verified": true,
+    "profile_selection_verified": false,
+    "authenticated_catalog_verified": true,
+    "collection_navigation_verified": true,
+    "title_details_verified": true,
+    "season_episode_navigation_verified": true,
+    "playback_verified": true,
+    "continuous_left_rail_verified": true,
+    "background_trailer_verified": true,
+    "verification_limits": [
+      "Authorized API 36 TV emulator only; physical TV output formats and a full uninterrupted film/episode watch-through are not claimed.",
+      "Disney's declared cloud progress write returned HTTP 404. Per-profile progress/history on this TV work; cross-device sync is not verified or claimed.",
+      "The real account has one profile. Other-profile switching, PIN entry and protected Junior exit are source-reviewed, not newly exercised; no challenges were bypassed.",
+      "Saved account restoration was exercised without signing out or clearing account data. Fresh OTP/pairing authorization was not repeated.",
+      "Airplane mode and emulator console latency changes did not interrupt real provider requests; they were restored. A real offline/timeout/player-retry fault was not established, so recovery implementation is source-reviewed rather than claimed as a passed outage test.",
+      "Provider search returned fuzzy recommendations for arbitrary queries. A provider-empty response and provider-declared search-set pagination were not encountered; no fabricated responses were substituted."
+    ],
     "logging_failure": false,
-    "player_behavior_source_verification": {
-      "comparison_release": "0.6.17",
-      "only_native_controller_visibility_back_completion_and_diagnostics_changed": true,
-      "authentication_catalog_season_parser_artwork_rail_ui_assets_and_dependencies_byte_identical": true,
-      "all_six_arc_sections_and_complete_lock_unchanged": true,
-      "selected_media_widevine_network_transport_and_cleanup_unchanged": true,
-      "background_trailer_reveal_and_finish_methods_unchanged": true,
-      "real_native_visibility_licensed_playing_paused_back_and_decoded_media_end_verified": true
+    "outcome": "success",
+    "streaming_source_verification": {
+      "comparison_release": "0.6.18",
+      "all_six_arc_sections_complete_lock_assets_and_manifest_unchanged": true,
+      "selected_media_widevine_and_license_transport_unchanged": true,
+      "session_store_pairing_cryptography_content_rail_and_artwork_loader_byte_identical": true,
+      "background_trailer_reveal_finish_unchanged": true,
+      "source_changes": [
+        "app/build.gradle",
+        "app/src/main/java/com/scotty/disneyhulutv/CatalogBrowser.java",
+        "app/src/main/java/com/scotty/disneyhulutv/Diagnostics.java",
+        "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
+        "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
+        "app/src/main/java/com/scotty/disneyhulutv/PlaybackController.java",
+        "app/src/main/java/com/scotty/disneyhulutv/PlaybackHistory.java",
+        "app/src/main/java/com/scotty/disneyhulutv/PlaybackPlan.java",
+        "app/src/main/java/com/scotty/disneyhulutv/PlaybackPreferences.java",
+        "app/src/main/java/com/scotty/disneyhulutv/PlaybackProgress.java",
+        "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
+        "app/src/main/java/com/scotty/disneyhulutv/UiData.java",
+        "app/src/main/res/values/ids.xml"
+      ],
+      "provider_progress_limit_explicit": true
     },
     "runtime_source_changes": [
+      "app/src/main/java/com/scotty/disneyhulutv/CatalogBrowser.java",
+      "app/src/main/java/com/scotty/disneyhulutv/Diagnostics.java",
+      "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
       "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
       "app/src/main/java/com/scotty/disneyhulutv/PlaybackController.java",
+      "app/src/main/java/com/scotty/disneyhulutv/PlaybackHistory.java",
+      "app/src/main/java/com/scotty/disneyhulutv/PlaybackPlan.java",
+      "app/src/main/java/com/scotty/disneyhulutv/PlaybackPreferences.java",
+      "app/src/main/java/com/scotty/disneyhulutv/PlaybackProgress.java",
+      "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
+      "app/src/main/java/com/scotty/disneyhulutv/UiData.java",
+      "app/src/main/res/values/ids.xml",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Actual authorized TV emulator, saved-account restore, real Hulu episode: native five-second controls hiding; Back while playing and paused retains media; hidden-controls Back restores selected episode; actual paused native timeline seek near end followed by decoded playback to real STATE_ENDED and once-only automatic menu return. Background trailer and immutable arc checked. No simulated terminal event, full-episode watch-through, fresh pairing, independent OEM-TV run or search implementation claimed.",
+  "verification_scope": "Actual signed-in provider/native whole-app regression; explicit limits retained",
   "ui_only_update": false,
   "background_trailer_verified": false,
   "hulu_studios_update": false,
   "prior_real_playback_verification": {
-    "release": "0.6.17-season-navigation-private",
-    "apk_sha256": "54e17317bb6fd4590f2a41cdc2d32a0681450095fa9f17c3d8915f5501439cc1",
+    "release": "0.6.18-player-controls-private",
+    "apk_sha256": "0acefd256366e3221eda401a86f20a7533a14ee59560b8c6a4445f3fd7a5183b",
     "playback_verified": true,
     "player_session_and_rail_source_unchanged": false,
     "rail_top_focus_behavior_changed": false,
     "rail_poster_presentation_only_changed": false,
     "player_status_presentation_only_changed": false,
     "player_description_background_presentation_changed": false,
-    "existing_auth_and_playback_transport_methods_unchanged": true,
+    "existing_auth_and_playback_transport_methods_unchanged": false,
     "catalog_addition": null,
-    "provider_catalog_source_unchanged": true,
-    "player_transport_auth_and_rail_unchanged": true,
-    "native_controller_back_and_completion_changed": true
+    "provider_catalog_source_unchanged": false,
+    "selected_media_widevine_license_transport_and_encrypted_storage_preserved": true,
+    "refresh_scheduling_search_and_progress_added": true
   },
   "publication": "Development upload authorized for main and testing; no release promotion.",
   "account_login_verified": true,
   "playback_verified": true,
-  "player_behavior_verified": true,
-  "player_behavior_check": {
-    "operation_id": "95c8b73f-0a91-463a-885e-630f8a2a01af",
-    "time_utc": "2026-12-03T05:29:15.291125+00:00",
-    "release": "0.6.18-player-controls-private",
-    "scope_kind": "player_controls",
-    "apk_sha256": "0acefd256366e3221eda401a86f20a7533a14ee59560b8c6a4445f3fd7a5183b",
-    "run_id": "fef51c7f-a38c-40e8-905b-a634282f256b",
-    "scope": "Actual authorized TV emulator, saved-account restore, real Hulu episode: native five-second controls hiding; Back while playing and paused retains media; hidden-controls Back restores selected episode; actual paused native timeline seek near end followed by decoded playback to real STATE_ENDED and once-only automatic menu return. Background trailer and immutable arc checked. No simulated terminal event, full-episode watch-through, fresh pairing, independent OEM-TV run or search implementation claimed.",
+  "streaming_basics_verified": true,
+  "streaming_basics_check": {
+    "operation_id": "dd490630-b1f4-4548-9f0d-3eeda44aa195",
+    "verified_utc": "2026-12-04T01:44:38.707935+00:00",
+    "release": "0.7.0-streaming-basics-private",
+    "apk_sha256": "f8a2dc2ba33117f933ca8b416fd5c3a40fb0bab20169398c60c93b23452b4935",
+    "scope_kind": "streaming_basics",
+    "scope": "Actual signed-in provider/native whole-app regression; explicit limits retained",
     "checks": {
-      "hidden_controls_back_restores_episode": true,
-      "paused_back_then_resume_and_exit_restores_episode": true,
-      "actual_paused_player_timeline_available": true,
-      "real_media_seek_leaves_decodable_ending": true,
-      "real_end_returns_without_back": true,
-      "root_back_still_preserves_app": true,
-      "native_sequence_completed": true,
-      "exact_signed_in_place_tested_apk": true,
-      "real_saved_account_restored": true,
-      "actual_controls_hide_after_finite_inactivity": true,
-      "back_hides_controls_and_retains_playing_video": true,
-      "back_hides_paused_controls_without_leaving_media": true,
-      "back_dismissal_keeps_player_and_navigation_history": true,
-      "hidden_controls_back_returns_selected_episode_menu": true,
-      "actual_licensed_decoded_media_reaches_end": true,
-      "completion_returns_once_without_back": true,
-      "completion_restores_saved_episode_menu_without_active_player": true,
-      "real_ending_was_decoded_after_native_seek": true,
-      "no_ended_banner_or_loading_text": true,
-      "real_licensed_video_advanced_with_controls_hidden": true,
-      "background_trailer_keeps_its_own_playback_path": true,
-      "native_title_rail_anchors_preserved": true,
-      "whole_arc_lock_and_live_guide_preserved": true,
-      "one_complete_accessible_report_from_same_real_run": true,
-      "no_observed_player_navigation_or_logging_failure": true
+      "real_saved_account_verified": true,
+      "real_active_profile_returned": true,
+      "cancel_restores_native_focus": true,
+      "root_back_stays_in_app": true,
+      "profile_chooser_cancel_preserves_account_and_focus": true,
+      "nested_settings_dialog_focus_restored": true,
+      "cleared_search_prompt_without_cards": true,
+      "provider_search_returns_actual_loki_and_movie_actions": true,
+      "search_submits_once_then_reuses_same_query": true,
+      "for_you_and_espn_real_titles_populated": true,
+      "marvel_provider_pagination_and_fixed_top_focus": true,
+      "marvel_back_restores_studio_selection": true,
+      "hulu_carousel_real_first_last_and_five_filled_slots": true,
+      "hulu_back_restores_main_selection": true,
+      "actual_genre_actions_populate_titles": true,
+      "genre_exclusions_and_sports_documentaries_retained": true,
+      "watchlist_real_add_visible_and_remove_refreshes": true,
+      "show_requires_explicit_season_then_episodes": true,
+      "multiple_licensed_movies_and_episodes_decoded_and_advanced": true,
+      "foreground_controls_hide_automatically": true,
+      "pause_and_ten_second_seek_work": true,
+      "paused_back_only_dismisses_controls": true,
+      "home_retains_paused_player_and_user_resume_advances": true,
+      "native_restart_and_movie_details_restart_seek_zero": true,
+      "real_audio_and_subtitle_options_selectable": true,
+      "manual_next_uses_actual_following_episode_and_restores_it": true,
+      "track_preferences_apply_to_new_title": true,
+      "force_stop_relaunch_restores_account_local_history_and_exact_episode": true,
+      "actual_480p_preference_and_automatic_restore": true,
+      "subtitles_off_persists": true,
+      "single_returned_season_keeps_chooser": true,
+      "actual_movie_and_episode_end_return_once_to_correct_menu": true,
+      "completed_positions_saved_without_live_or_trailer_tracking": true,
+      "cloud_progress_failure_explicit_and_backed_off": true,
+      "native_none_remains_off_after_force_stop": true,
+      "completed_movie_removed_and_episode_marked_watched": true,
+      "complete_marvel_feed_has_real_finite_end": true,
+      "complete_real_reports_exported_and_logging_intact": true,
+      "no_native_player_failure_or_uncaught_app_exception": true,
+      "all_six_arc_sections_and_reference_assets_preserved": true
     },
-    "account_login_verified": true,
-    "authenticated_catalog_verified": true,
-    "collection_navigation_verified": true,
-    "title_details_verified": true,
-    "season_episode_navigation_verified": true,
-    "genre_ui_verified": false,
-    "playback_verified": true,
-    "continuous_left_rail_verified": true,
-    "background_trailer_verified": true,
-    "episode": "The Children's Book Job",
-    "completion_seek": {
-      "native_position_seconds": 9,
-      "native_duration_seconds": 1302,
-      "actual_increment_seconds": 15.0,
-      "actual_remaining_seconds": 18,
-      "seek_keys": 85
-    },
-    "playing_back_dismissals": 1,
-    "paused_back_dismissals": 1,
-    "actual_end_count": 1,
-    "advancing_heartbeats": 7,
-    "native_observations": 7,
-    "observation_corrections": [
+    "licensed_foreground_player_operations": [
+      "1f01664f-d00b-4dea-a006-0274279abdc7",
+      "3337cb84-22d1-456a-8896-8a687ca05fd0",
+      "5dfd6e96-df4e-4709-8019-7e91e890d25d",
+      "b79a24d4-1c58-4f1f-a5ff-6567cb2db02c",
+      "e4309407-614d-4525-b454-6cc528e6c26c",
+      "f5a6c16a-37bc-49bd-b2b6-408fce6922d0",
+      "f7e8ec59-5e65-4ffe-b4db-e0c21b092c16",
+      "ff0a047a-3f4d-4b73-ad40-ea8d52fe6540"
+    ],
+    "real_completed_player_operations": [
+      "f5a6c16a-37bc-49bd-b2b6-408fce6922d0",
+      "ff0a047a-3f4d-4b73-ad40-ea8d52fe6540"
+    ],
+    "report_files": [
       {
-        "stage": "starting_next_test_after_report_export",
-        "previous_failure": "Episode menu was not restored",
-        "correction": "Native episode menu was present with no focused control after report export; start its actual selected episode by its returned label. Back/end restoration checks remain strict."
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-navigation.jsonl",
+        "sha256": "ce1d9455cc73228d8cd9859a0accc6ef66866bd03e590f2b83ecda3ff9f11aea",
+        "bytes": 14382933,
+        "run_id": "19844e8a-ee6c-4966-a8d0-f56ebdcb5796"
       },
       {
-        "stage": "read_actual_paused_timeline",
-        "previous_failure": "UI stream unavailable after bounded retry; do not run concurrent UI inspections",
-        "correction": "Use an isolated native Android instrumentation reader without UI-idle waiting. It reads only native position/duration/control visibility, with no video or account data. The same real paused episode remains active."
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-watchlist.jsonl",
+        "sha256": "63bfad62d3853ef37e1f8232e31a1008d815a99bc96c308d7d547465eb11236b",
+        "bytes": 14587318,
+        "run_id": "19844e8a-ee6c-4966-a8d0-f56ebdcb5796"
       },
       {
-        "stage": "read_actual_paused_timeline",
-        "previous_failure": "",
-        "correction": "Use an isolated native Android instrumentation reader without UI-idle waiting. It reads only native position/duration/control visibility, with no video or account data. The same real paused episode remains active."
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-series-controls.jsonl",
+        "sha256": "834fd7d41aed3c007c53ec6b0cfdd10ac586961fe419cdc54629649412cab04b",
+        "bytes": 14801335,
+        "run_id": "19844e8a-ee6c-4966-a8d0-f56ebdcb5796"
+      },
+      {
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-next-episode.jsonl",
+        "sha256": "be554281baae2b6de9ca1d635b7c85595c3740f789dacd5bb2e97ea8212f5bb3",
+        "bytes": 14967147,
+        "run_id": "19844e8a-ee6c-4966-a8d0-f56ebdcb5796"
+      },
+      {
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-relaunch-progress.jsonl",
+        "sha256": "48273fd31cd712f5372076fb5ba5dd398f85bcb6345337c459641554c2bd6de3",
+        "bytes": 15200173,
+        "run_id": "0db13c5e-7587-4804-aaae-7b65b7bf7a8f"
+      },
+      {
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-movie-completion.jsonl",
+        "sha256": "69c7ce351055773e4b7632a5e02a7420e200c6f8b0c79a8e68d2b162b712a0fd",
+        "bytes": 16511681,
+        "run_id": "0db13c5e-7587-4804-aaae-7b65b7bf7a8f"
+      },
+      {
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-episode-completion.jsonl",
+        "sha256": "43e010a605dd19c648e8d555bc1221dd0957ecc7dd6d810a5165746cdf688e95",
+        "bytes": 8690909,
+        "run_id": "0db13c5e-7587-4804-aaae-7b65b7bf7a8f"
+      },
+      {
+        "file": "evidence/releases/0.7.0/account-check/complete-report-final-complete.jsonl",
+        "sha256": "367950136e8f38771059fcac4535441549648f6217831a0da394d07d50d74d65",
+        "bytes": 10564153,
+        "run_id": "21a40b6e-af25-4040-a129-4118a3990451"
       }
     ],
-    "arc_lock": {
-      "operation_id": "eeb2d107-9810-475b-9e90-9fc07d5026d8",
-      "time_utc": "2026-12-03T05:29:15.283110+00:00",
+    "run_ids": [
+      "0db13c5e-7587-4804-aaae-7b65b7bf7a8f",
+      "19844e8a-ee6c-4966-a8d0-f56ebdcb5796",
+      "21a40b6e-af25-4040-a129-4118a3990451"
+    ],
+    "arc_check": {
+      "operation_id": "08b6bbdc-4015-4b9a-b22f-dc6c24fb2f81",
+      "time_utc": "2026-12-04T01:44:38.704416+00:00",
       "operation": "arc_layout_lock",
       "stage": "source_and_reference_verification",
       "environment": {
@@ -311,25 +436,34 @@
       "outcome": "success",
       "elapsed_ms": 0
     },
-    "report": {
-      "file": "complete-report-player-behavior-final.jsonl",
-      "bytes": 12671788,
-      "sha256": "50749743fb3b4556fba0a189c1d54ab4263e5dec3aeae28dfc31455520a6c773",
-      "transfer": {
-        "actual_content_uri_read": true,
-        "received_file_saved": true,
-        "filename": "diagnostic-report.jsonl",
-        "bytes": 12671788,
-        "declared_bytes_match": true,
-        "valid_json_lines": 20634,
-        "release": "0.6.18-player-controls-private",
-        "read_permission_granted": true,
-        "sha256": "50749743fb3b4556fba0a189c1d54ab4263e5dec3aeae28dfc31455520a6c773"
-      }
-    },
-    "outcome": "success",
-    "logging_failure": false
+    "account_login_verified": true,
+    "profile_selection_verified": false,
+    "authenticated_catalog_verified": true,
+    "collection_navigation_verified": true,
+    "title_details_verified": true,
+    "season_episode_navigation_verified": true,
+    "playback_verified": true,
+    "continuous_left_rail_verified": true,
+    "background_trailer_verified": true,
+    "verification_limits": [
+      "Authorized API 36 TV emulator only; physical TV output formats and a full uninterrupted film/episode watch-through are not claimed.",
+      "Disney's declared cloud progress write returned HTTP 404. Per-profile progress/history on this TV work; cross-device sync is not verified or claimed.",
+      "The real account has one profile. Other-profile switching, PIN entry and protected Junior exit are source-reviewed, not newly exercised; no challenges were bypassed.",
+      "Saved account restoration was exercised without signing out or clearing account data. Fresh OTP/pairing authorization was not repeated.",
+      "Airplane mode and emulator console latency changes did not interrupt real provider requests; they were restored. A real offline/timeout/player-retry fault was not established, so recovery implementation is source-reviewed rather than claimed as a passed outage test.",
+      "Provider search returned fuzzy recommendations for arbitrary queries. A provider-empty response and provider-declared search-set pagination were not encountered; no fabricated responses were substituted."
+    ],
+    "logging_failure": false,
+    "outcome": "success"
   },
   "background_trailer_preserved_verified": true,
+  "verification_limits": [
+    "Authorized API 36 TV emulator only; physical TV output formats and a full uninterrupted film/episode watch-through are not claimed.",
+    "Disney's declared cloud progress write returned HTTP 404. Per-profile progress/history on this TV work; cross-device sync is not verified or claimed.",
+    "The real account has one profile. Other-profile switching, PIN entry and protected Junior exit are source-reviewed, not newly exercised; no challenges were bypassed.",
+    "Saved account restoration was exercised without signing out or clearing account data. Fresh OTP/pairing authorization was not repeated.",
+    "Airplane mode and emulator console latency changes did not interrupt real provider requests; they were restored. A real offline/timeout/player-retry fault was not established, so recovery implementation is source-reviewed rather than claimed as a passed outage test.",
+    "Provider search returned fuzzy recommendations for arbitrary queries. A provider-empty response and provider-declared search-set pagination were not encountered; no fabricated responses were substituted."
+  ],
   "evidence_scope": "Recorded actual signed APK run; not a new test performed during upload."
 }

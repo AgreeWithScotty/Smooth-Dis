@@ -40,11 +40,25 @@ missing seasons, sort by guessed chronology, or fetch an unreturned identifier.
 Explicit selection, not provider order, chooses the season to open. A returned
 empty list gets a useful availability message and diagnostics.
 
-Search and discovery are distinct: provider-backed search should return matching
-titles as a query changes; discovery exposes the provider's Movies, Series,
-studio/network and genre collections. A title reached through search must use
-the same canonical routing. This version does not add or claim a search API;
-the current app has no provider-backed search implementation.
+Search and discovery are distinct: provider-backed search returns the actual
+ranked movie/show/actor results as the query changes, discarding superseded
+responses. Clearing the query restores its prompt. Search details use canonical
+movie or show/season routing; Back retains the query, title and scroll position.
+Provider-declared search-set pagination is followed when present; a provider
+empty/error response receives an actionable empty/retry state. Do not filter or
+invent matches based on local title-name assumptions.
+
+Playback positions and a bounded catalog history are saved per hashed profile on
+this TV. Continue Watching combines them with the provider-returned collection.
+Its explicit Resume action plays the saved episode; artwork opens canonical
+show details. Trailers and live streams never enter this history. A real
+completion removes the local item and returns to its launching menu. Home pauses
+and retains the foreground player; return requires explicit user resume. Portable
+language/text-Off and quality preferences apply to new players.
+
+The configured cloud progress endpoint currently returns HTTP 404. This is a
+recorded provider limitation, with backoff; it is not reported as a successful
+sync. Do not guess alternate URLs or copy account/browser credentials.
 
 Primary sources:
 

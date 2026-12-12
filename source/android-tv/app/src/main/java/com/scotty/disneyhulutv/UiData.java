@@ -6,11 +6,12 @@ import java.util.*;
 /** Presentation data from the provider; no credentials or opaque personalization payloads. */
 final class UiData {
     record Art(String hero,String poster,String thumb,String logo){static final Art EMPTY=new Art("","","","");}
-    record Info(Art art,String summary,String metadata,List<String> genres,String badge,String service,String credits,int episode,long duration,double progress,long remaining,String kind){
+    record Info(Art art,String summary,String metadata,List<String> genres,String badge,String service,String credits,int episode,long duration,double progress,long remaining,String kind,WatchTime watch){
+        Info(Art art,String summary,String metadata,List<String> genres,String badge,String service,String credits,int episode,long duration,double progress,long remaining,String kind){this(art,summary,metadata,genres,badge,service,credits,episode,duration,progress,remaining,kind,WatchTime.provider(duration,progress,remaining));}
         static final Info EMPTY=new Info(Art.EMPTY,"","",List.of(),"","","",0,0,-1,-1,"");
-        Info withKind(String value){return new Info(art,summary,metadata,genres,badge,service,credits,episode,duration,progress,remaining,value);}
-        Info withArt(Art value){return new Info(value,summary,metadata,genres,badge,service,credits,episode,duration,progress,remaining,kind);}
-        Info withPlayback(PlaybackProgress.State state){return new Info(art,summary,metadata,genres,badge,service,credits,episode,duration>0?duration:state.duration(),state.completed()?100:Math.min(99,100.0*state.position()/state.duration()),state.completed()?0:Math.max(0,(state.duration()-state.position())/1000),kind);}
+        Info withKind(String value){return new Info(art,summary,metadata,genres,badge,service,credits,episode,duration,progress,remaining,value,watch);}
+        Info withArt(Art value){return new Info(value,summary,metadata,genres,badge,service,credits,episode,duration,progress,remaining,kind,watch);}
+        Info withPlayback(PlaybackProgress.State state){return new Info(art,summary,metadata,genres,badge,service,credits,episode,duration>0?duration:state.duration(),state.completed()?100:Math.min(99,100.0*state.position()/state.duration()),state.completed()?0:Math.max(0,(state.duration()-state.position())/1000),kind,WatchTime.local(state));}
     }
     static Info read(JSONObject node,String kind){
         if(text(object(node,"style"),"name").contains("continue_watching"))kind="continue_watching";
@@ -32,7 +33,7 @@ final class UiData {
         return new Info(kind.equals("studio")?studioArt(v):art(v),summary,String.join("  ·  ",parts),List.copyOf(genres),badge,service,String.join("\n",credits),v.optInt("episodeNumber",0),duration,percentage,remaining,kind);
     }
     static Info prefer(Info first,Info fallback){
-        Art a=first.art(),b=fallback.art();return new Info(new Art(pick(a.hero(),b.hero()),pick(a.poster(),b.poster()),pick(a.thumb(),b.thumb()),pick(a.logo(),b.logo())),pick(first.summary(),fallback.summary()),pick(first.metadata(),fallback.metadata()),first.genres().isEmpty()?fallback.genres():first.genres(),pick(first.badge(),fallback.badge()),pick(first.service(),fallback.service()),pick(first.credits(),fallback.credits()),first.episode()>0?first.episode():fallback.episode(),first.duration()>0?first.duration():fallback.duration(),first.progress()>=0?first.progress():fallback.progress(),first.remaining()>=0?first.remaining():fallback.remaining(),pick(first.kind(),fallback.kind()));
+        Art a=first.art(),b=fallback.art();return new Info(new Art(pick(a.hero(),b.hero()),pick(a.poster(),b.poster()),pick(a.thumb(),b.thumb()),pick(a.logo(),b.logo())),pick(first.summary(),fallback.summary()),pick(first.metadata(),fallback.metadata()),first.genres().isEmpty()?fallback.genres():first.genres(),pick(first.badge(),fallback.badge()),pick(first.service(),fallback.service()),pick(first.credits(),fallback.credits()),first.episode()>0?first.episode():fallback.episode(),first.duration()>0?first.duration():fallback.duration(),first.progress()>=0?first.progress():fallback.progress(),first.remaining()>=0?first.remaining():fallback.remaining(),pick(first.kind(),fallback.kind()),first.watch().known()?first.watch():fallback.watch());
     }
     private static Art art(JSONObject v){
         JSONObject artwork=object(v,"artwork"),standard=object(artwork,"standard");

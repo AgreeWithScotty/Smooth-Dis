@@ -1,5 +1,13 @@
 # Combined Disney+ / Hulu Android TV app
 
+- December 11 progress presentation: match Smooth Prime's `6:00 played · 24:00
+  left` clocks on cards, title circles, movie descriptions, Continue Watching and
+  each episode's own row. Prefer exact per-profile saved playback timelines;
+  percentage-derived estimates must show `~`. Explicit completed/zero state may
+  show Watched/Unwatched, but duration alone means unknown and stays blank.
+  Preserve the existing completion policy, provider-only shorts classification,
+  remote behavior, native player, artwork and complete immutable studio/genre arc.
+
 - Latest December 4 correction overrides every runtime-based exclusion: NEVER
   infer shorts or trailers from duration, a time threshold, or a title's name.
   Hide only Disney-returned short/trailer classifications and explicitly labeled

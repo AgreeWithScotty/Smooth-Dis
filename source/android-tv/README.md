@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.7.5-provider-classification-private** opens to the profile landing
+provider. Current version **0.7.6-watch-times-private** opens to the profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -15,6 +15,14 @@ title logo (text fallback) plus rating/year/runtime inside its bottom edge.
 Title details, Continue Watching, season and episode pages use the same styling. The existing native
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
+
+Version 0.7.6 adds Smooth Prime's watched/remaining labels to cards, title circles,
+movie descriptions, Continue Watching and episode rows. Exact saved timelines
+show `8:10 played · 1:36:26 left`; percentage-derived estimates show `~`.
+Completed and explicitly unwatched entries show Watched/Unwatched. Unknown
+progress stays blank. Real movie and episode playback, returned labels and
+app-reopen persistence were checked on the signed TV emulator build. Details:
+[design/WATCH_TIMES.md](design/WATCH_TIMES.md).
 
 Version 0.7.5 removes the runtime exclusion introduced in 0.7.4. Only Disney's
 explicit short/trailer type fields, genre labels, badges and labeled collections
@@ -189,7 +197,7 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `dist/Disney-Hulu-Login-Private-0.7.0.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.7.6/Disney-Hulu-Login-Private-0.7.6.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
 
 ## Watch and browse genres

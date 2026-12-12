@@ -1,23 +1,23 @@
 {
-  "verified_utc": "2026-12-04T22:19:39.896061+00:00",
-  "release": "0.7.5-provider-classification-private",
-  "version_code": 32,
+  "verified_utc": "2026-12-12T01:19:38.396238+00:00",
+  "release": "0.7.6-watch-times-private",
+  "version_code": 33,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.7.5.apk",
-    "bytes": 5932858,
-    "sha256": "896da96c217e79fbaa60eefeb33493158e26631bf11b3dc8ec5c441da153464f",
+    "file": "Disney-Hulu-Login-Private-0.7.6.apk",
+    "bytes": 5935802,
+    "sha256": "af52f966cde44e266e80dfdb28aaf70d10764b76b59e95a81401a46ef3452e98",
     "signature_verified": true,
     "debuggable": false
   },
   "user_reported_login_success": true,
   "user_test_release": "0.1.1-login-private",
   "profile_selection_verified": false,
-  "authenticated_catalog_verified": false,
+  "authenticated_catalog_verified": true,
   "user_reported_profiles_and_home_success": true,
   "profiles_and_home_test_release": "0.2.0-profiles-private",
-  "collection_navigation_verified": false,
-  "title_details_verified": false,
-  "season_episode_navigation_verified": false,
+  "collection_navigation_verified": true,
+  "title_details_verified": true,
+  "season_episode_navigation_verified": true,
   "user_reported_browsing_success": true,
   "browsing_test_release": "0.3.0-browse-private",
   "player_implemented": true,
@@ -49,7 +49,7 @@
   "genre_menu_filter_verified": false,
   "top_anchored_rail_verified": false,
   "public_menu_and_category_ui_verified": false,
-  "provider_playback_verified": false,
+  "provider_playback_verified": true,
   "lint": {
     "debug": {
       "errors": 0,
@@ -62,173 +62,217 @@
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "3f21dc17-769e-4025-8832-8e8613643e4a",
-    "time_utc": "2026-12-04T22:18:58.325490+00:00",
-    "release": "0.7.5-provider-classification-private",
-    "apk_sha256": "896da96c217e79fbaa60eefeb33493158e26631bf11b3dc8ec5c441da153464f",
-    "scope_kind": "provider_classification",
-    "scope": "Remove runtime exclusions; retain actual short-length specials, movie genre results and normal TV episodes while preserving Disney-only short/trailer markers",
+    "operation_id": "05bc74a7-ba90-4b19-9cd8-53ea0b34cf98",
+    "time_utc": "2026-12-12T01:19:20.525016+00:00",
+    "release": "0.7.6-watch-times-private",
+    "apk_sha256": "af52f966cde44e266e80dfdb28aaf70d10764b76b59e95a81401a46ef3452e98",
+    "scope_kind": "watch_times",
+    "scope": "Smooth Prime played/left clocks on content cards, circles, movie descriptions, Continue Watching and own episode rows",
     "outcome": "success",
     "checks": {
-      "specials-real-native-check-matches-apk": true,
-      "specials-main-Search": true,
-      "specials-special-visible-Frozen Adventure": true,
-      "specials-special-opens-Frozen Adventure": true,
-      "specials-special-back-Frozen Adventure": true,
-      "specials-special-visible-That Time Forgot": true,
-      "specials-special-opens-That Time Forgot": true,
-      "specials-special-back-That Time Forgot": true,
-      "animation-real-native-check-matches-apk": true,
-      "animation-main-Disney+": true,
-      "animation-genres-reachable": true,
-      "animation-actual-arc-Animation": true,
-      "animation-reachable-Movies": true,
-      "animation-selected-Movies": true,
-      "animation-top-anchor-Movies-0": true,
-      "animation-top-anchor-Movies-6": true,
-      "animation-top-anchor-Movies-11": true,
-      "animation-format-retained-through-scroll-Movies": true,
-      "animation-description-from-Movies": true,
-      "animation-description-back-restores-Movies": true,
-      "tv-real-native-check-matches-apk": true,
-      "tv-main-Disney+": true,
-      "tv-actual-arc-Marvel": true,
-      "tv-reachable-TV": true,
-      "tv-selected-TV": true,
-      "tv-top-anchor-TV-0": true,
-      "tv-top-anchor-TV-6": true,
-      "tv-top-anchor-TV-11": true,
-      "tv-format-retained-through-scroll-TV": true,
-      "tv-tv-opens-season-page": true,
-      "tv-season-opens-episodes": true,
-      "tv-show-hierarchy-back-restores-tv-filter": true,
-      "tv-show-hierarchy-back-restores-title": true,
-      "disney-special-retained-as-movie-Frozen Adventure": true,
-      "disney-special-retained-as-movie-That Time Forgot": true,
-      "movies-format-retains-real-movies": true,
-      "short-length-movies-remain-in-genre-results": true,
-      "regular-tv-episodes-and-seasons-remain": true,
-      "live-parser-reports-provider-only-no-runtime-policy": true,
-      "no-ordinary-movie-series-or-episode-excluded": true,
-      "installed-signed-apk-bytes-match": true,
-      "retained-authorized-account-freshly-verified": true,
+      "movie-real-native-run-matches-apk": true,
+      "movie-main-Search": true,
+      "movie-special-visible-Finding Nemo": true,
+      "movie-special-opens-Finding Nemo": true,
+      "movie-special-back-Finding Nemo": true,
+      "movie-real-position-beyond-clear-lead": true,
+      "movie-description-clock-matches-actual-position": true,
+      "movie-description-remaining-matches-actual-duration": true,
+      "movie-own-card-shows-exact-played-and-remaining": true,
+      "movie-own-circle-shows-exact-played-and-remaining": true,
+      "movie-main-Continue Watching": true,
+      "movie-continue-watching-retains-exact-times": true,
+      "movie-main-For You": true,
+      "movie-cold-reopen-restores-real-saved-times": true,
+      "episodes-real-native-run-matches-apk": true,
+      "episodes-main-Disney+": true,
+      "episodes-actual-arc-Marvel": true,
+      "episodes-reachable-TV": true,
+      "episodes-selected-TV": true,
+      "episodes-episode-controls-still-focusable": true,
+      "episodes-real-episode-position-beyond-clear-lead": true,
+      "episodes-own-episode-clock-matches-actual-position": true,
+      "episodes-own-episode-left-matches-actual-duration": true,
+      "real-local-clock-bound-on-content_card": true,
+      "real-local-clock-bound-on-title_circle": true,
+      "real-local-clock-bound-on-movie_description": true,
+      "real-local-clock-bound-on-episode_row": true,
+      "unknown-progress-keeps-empty-label": true,
+      "movie-licensed-frames-and-advancement-beyond-clear-lead": true,
+      "episodes-licensed-frames-and-advancement-beyond-clear-lead": true,
+      "restored-authorized-account-verified": true,
       "no-uncaught-exception-or-logging-failure": true,
-      "no-runtime-cutoff-and-all-other-runtime-source-preserved": true
+      "production-formatter-unknown-estimates-completed-and-duration-mismatch": true,
+      "source-and-full-arc-preservation": true
     },
-    "check_count": 44,
+    "check_count": 34,
     "account_login_verified": true,
-    "playback_verified": false,
+    "authenticated_catalog_verified": true,
+    "collection_navigation_verified": true,
+    "title_details_verified": true,
+    "season_episode_navigation_verified": true,
+    "playback_verified": true,
     "navigation_uses_taps": false,
     "source_verification": {
       "outcome": "success",
-      "comparison_release": "0.7.4-browse-filters-private",
-      "no_runtime_based_exclusion": true,
-      "only_explicit_disney_types_genres_badges_and_collection_labels_hide_content": true,
-      "all_ui_filters_pagination_cache_auth_art_player_background_trailers_and_main_exit_sources_byte_identical": true,
-      "all_arc_sections_assets_and_lock_unchanged": true
+      "comparison_release": "0.7.5-provider-classification-private",
+      "changed_runtime_files": [
+        "app/build.gradle",
+        "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
+        "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
+        "app/src/main/java/com/scotty/disneyhulutv/PlaybackProgress.java",
+        "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
+        "app/src/main/java/com/scotty/disneyhulutv/UiData.java",
+        "app/src/main/java/com/scotty/disneyhulutv/WatchTime.java",
+        "app/src/main/res/values/ids.xml"
+      ],
+      "provider_auth_catalog_classification_cache_history_artwork_and_native_player_byte_identical": true,
+      "main_navigation_unchanged_except_own_title_checkpoint_lookup": true,
+      "progress_storage_namespace_writes_completion_and_validation_preserved": true,
+      "rail_scroll_anchor_preload_and_card_item_height_preserved": true,
+      "studio_genre_main_and_complete_arc_lock_unchanged": true,
+      "new_dependencies": false
     },
-    "retained_specials": {
-      "Frozen Adventure": [
+    "formatter_verification": {
+      "operation_id": "eee17fc4-3651-4b7e-aebf-f0e88aa5ceca",
+      "time_utc": "2026-12-12T01:06:26.684313+00:00",
+      "scope": "Compiled production WatchTime and UiData classes; not provider login or playback evidence",
+      "stages": [
         {
-          "label": "Olaf's Frozen Adventure",
-          "kind": "movie",
-          "reported_duration_ms": 1661000
+          "stage": "javac",
+          "attempt_id": "83c07d7e-05dc-4b63-b557-5e8a13a1fcb7",
+          "elapsed_ms": 578,
+          "exit_code": 0
+        },
+        {
+          "stage": "java",
+          "attempt_id": "3322ae6e-b411-4896-9787-e545ec00e75b",
+          "elapsed_ms": 94,
+          "exit_code": 0
         }
       ],
-      "That Time Forgot": [
-        {
-          "label": "Toy Story: That Time Forgot",
-          "kind": "movie",
-          "reported_duration_ms": 1340000
-        }
-      ]
+      "logging_failure": false,
+      "production_class_result": {
+        "outcome": "success",
+        "checks": 15,
+        "scope": "production-class formatting; not provider login/playback proof"
+      },
+      "outcome": "success"
     },
-    "accepted_movie_row_records": 120,
-    "excluded_provider_marked_row_records": 3,
+    "native_labels": {
+      "movie": {
+        "label": "8:10 played  \u00b7  1:36:26 left",
+        "paused_position_seconds": 491,
+        "duration_seconds": 6277
+      },
+      "episodes": {
+        "label": "3:44 played  \u00b7  51:59 left",
+        "paused_position_seconds": 224,
+        "duration_seconds": 3343
+      }
+    },
     "original_exports": [
       {
-        "file": "complete-report-final-specials-olaf.jsonl",
-        "sha256": "53cc90d6c6447f697bbf444e7da3b2c2494b62bd2b1d86d2f2507d7417c624f6",
+        "file": "complete-report-final-movie-movie.jsonl",
+        "sha256": "63d79204ebec7e5d2ea58e96464da7b90830fc4586fb94c6ecd41d1eca05cdfc",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14318022,
+          "bytes": 9293307,
           "declared_bytes_match": true,
-          "valid_json_lines": 15434,
-          "release": "0.7.5-provider-classification-private",
+          "valid_json_lines": 10604,
+          "release": "0.7.6-watch-times-private",
           "read_permission_granted": true,
-          "sha256": "53cc90d6c6447f697bbf444e7da3b2c2494b62bd2b1d86d2f2507d7417c624f6"
+          "sha256": "63d79204ebec7e5d2ea58e96464da7b90830fc4586fb94c6ecd41d1eca05cdfc"
         }
       },
       {
-        "file": "complete-report-final-specials-toy-story.jsonl",
-        "sha256": "ad24d548c40390251dcd5ae238a3b60b5b899f87418c45cf5e4174572396a7d3",
+        "file": "complete-report-final-movie-continue.jsonl",
+        "sha256": "0d4f145eb189ebc250b7be307aa73f4ffe98ddf5a0a2f1dfe6acc6b14f2b8d34",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14415336,
+          "bytes": 9422772,
           "declared_bytes_match": true,
-          "valid_json_lines": 15600,
-          "release": "0.7.5-provider-classification-private",
+          "valid_json_lines": 10676,
+          "release": "0.7.6-watch-times-private",
           "read_permission_granted": true,
-          "sha256": "ad24d548c40390251dcd5ae238a3b60b5b899f87418c45cf5e4174572396a7d3"
+          "sha256": "0d4f145eb189ebc250b7be307aa73f4ffe98ddf5a0a2f1dfe6acc6b14f2b8d34"
         }
       },
       {
-        "file": "complete-report-final-animation-movies.jsonl",
-        "sha256": "cfd8c8ada80c417ca0d44b4c906127f52528cc941247c3f51a1e2f5ff71c8b41",
+        "file": "complete-report-final-movie-cold-reopen.jsonl",
+        "sha256": "42484530487f17b6c804a22b0bf701bd6dae69d102632e95bdfb1ac50fab906e",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15031546,
+          "bytes": 9550545,
           "declared_bytes_match": true,
-          "valid_json_lines": 16230,
-          "release": "0.7.5-provider-classification-private",
+          "valid_json_lines": 10904,
+          "release": "0.7.6-watch-times-private",
           "read_permission_granted": true,
-          "sha256": "cfd8c8ada80c417ca0d44b4c906127f52528cc941247c3f51a1e2f5ff71c8b41"
+          "sha256": "42484530487f17b6c804a22b0bf701bd6dae69d102632e95bdfb1ac50fab906e"
         }
       },
       {
-        "file": "complete-report-final-tv-tv.jsonl",
-        "sha256": "4598a96c4bc313eda8a6a2531535a0d1adfed8b108fa49b773f82fd80103a062",
+        "file": "complete-report-final-episodes-episodes.jsonl",
+        "sha256": "3f893bf1f02f1929e18c63e028b68cced005db76c2ff5d64f61f17d1e7cdc8e3",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 16713249,
+          "bytes": 11655082,
           "declared_bytes_match": true,
-          "valid_json_lines": 17945,
-          "release": "0.7.5-provider-classification-private",
+          "valid_json_lines": 13060,
+          "release": "0.7.6-watch-times-private",
           "read_permission_granted": true,
-          "sha256": "4598a96c4bc313eda8a6a2531535a0d1adfed8b108fa49b773f82fd80103a062"
+          "sha256": "3f893bf1f02f1929e18c63e028b68cced005db76c2ff5d64f61f17d1e7cdc8e3"
         }
       }
     ],
     "verification_limits": [
-      "Real API 36 TV emulator checks; a physical TV remote was not exercised.",
-      "Live checks retain Olaf's Frozen Adventure and Toy Story That Time Forgot, Animation movies, and Marvel TV seasons/episodes. Other catalogs use the unchanged filter/cursor code.",
-      "Content without an explicit Disney short/trailer marker stays available, even if its runtime is short or its title sounds like a clip. Duration is never an exclusion condition.",
-      "Only parser classification and policy diagnostics changed. Native media playback was not repeated; UI, account, TV/Movies controls, source selection, player, description trailers, DRM and arc source are unchanged.",
-      "No individually short/trailer-marked row was returned in these live checks; that explicit-marker branch is source-verified. No guessed classification is applied."
+      "Real API 36 TV emulator and actual Disney movie/episode playback; a physical TV remote was not exercised.",
+      "Exact clocks use per-profile checkpoints saved on this TV. Provider-only percentage timelines are marked ~; duration alone never implies Unwatched. Cloud history synchronization is not claimed.",
+      "Watched/Unwatched, percentage-only estimates, unknown state and duration-mismatch formatting were checked using the production formatter; no completed or unwatched account state was fabricated.",
+      "The existing player, source/DRM transport, provider classification, background trailers, startup cache and arc are unchanged. Full-catalog and end-of-stream behavior were not repeated for this presentation change.",
+      "Existing dependencies/toolchain were reused without new version selection. Copied maintainer receipts retain their original verification dates."
     ],
     "logging_failure": false,
-    "provider_classification_source_verification": {
+    "watch_time_source_verification": {
       "outcome": "success",
-      "comparison_release": "0.7.4-browse-filters-private",
-      "no_runtime_based_exclusion": true,
-      "only_explicit_disney_types_genres_badges_and_collection_labels_hide_content": true,
-      "all_ui_filters_pagination_cache_auth_art_player_background_trailers_and_main_exit_sources_byte_identical": true,
-      "all_arc_sections_assets_and_lock_unchanged": true
+      "comparison_release": "0.7.5-provider-classification-private",
+      "changed_runtime_files": [
+        "app/build.gradle",
+        "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
+        "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
+        "app/src/main/java/com/scotty/disneyhulutv/PlaybackProgress.java",
+        "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
+        "app/src/main/java/com/scotty/disneyhulutv/UiData.java",
+        "app/src/main/java/com/scotty/disneyhulutv/WatchTime.java",
+        "app/src/main/res/values/ids.xml"
+      ],
+      "provider_auth_catalog_classification_cache_history_artwork_and_native_player_byte_identical": true,
+      "main_navigation_unchanged_except_own_title_checkpoint_lookup": true,
+      "progress_storage_namespace_writes_completion_and_validation_preserved": true,
+      "rail_scroll_anchor_preload_and_card_item_height_preserved": true,
+      "studio_genre_main_and_complete_arc_lock_unchanged": true,
+      "new_dependencies": false
     },
     "runtime_source_changes": [
-      "app/src/main/java/com/scotty/disneyhulutv/CatalogBrowser.java",
+      "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
+      "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
+      "app/src/main/java/com/scotty/disneyhulutv/PlaybackProgress.java",
+      "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
+      "app/src/main/java/com/scotty/disneyhulutv/UiData.java",
+      "app/src/main/java/com/scotty/disneyhulutv/WatchTime.java",
+      "app/src/main/res/values/ids.xml",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Remove runtime exclusions; retain actual short-length specials, movie genre results and normal TV episodes while preserving Disney-only short/trailer markers",
+  "verification_scope": "Smooth Prime played/left clocks on content cards, circles, movie descriptions, Continue Watching and own episode rows",
   "ui_only_update": false,
   "background_trailer_verified": false,
   "hulu_studios_update": false,
@@ -236,183 +280,210 @@
     "release": "0.7.2-startup-private",
     "apk_sha256": "a7dff9fc7d30f1e45bec7c99315b10b0398595ca502f5a9a6bfc8d99abfa9cdd",
     "playback_verified": true,
-    "player_session_and_rail_source_unchanged": true,
+    "player_session_and_rail_source_unchanged": false,
     "rail_top_focus_behavior_changed": false,
     "rail_poster_presentation_only_changed": false,
     "player_status_presentation_only_changed": false,
     "player_description_background_presentation_changed": false,
     "existing_auth_and_playback_transport_methods_unchanged": true,
     "catalog_addition": null,
-    "provider_catalog_source_unchanged": false,
-    "only_parser_exclusion_policy_changed": true,
-    "provider_requests_auth_and_selected_media_unchanged": true
+    "provider_catalog_source_unchanged": true,
+    "player_and_authentication_byte_identical": true,
+    "rail_card_time_presentation_only_changed": true
   },
   "publication": "Development upload authorized for main and testing; no release promotion.",
   "account_login_verified": true,
-  "playback_verified": false,
-  "provider_classification_verified": true,
-  "provider_classification_check": {
-    "operation_id": "3f21dc17-769e-4025-8832-8e8613643e4a",
-    "time_utc": "2026-12-04T22:18:58.325490+00:00",
-    "release": "0.7.5-provider-classification-private",
-    "apk_sha256": "896da96c217e79fbaa60eefeb33493158e26631bf11b3dc8ec5c441da153464f",
-    "scope_kind": "provider_classification",
-    "scope": "Remove runtime exclusions; retain actual short-length specials, movie genre results and normal TV episodes while preserving Disney-only short/trailer markers",
+  "playback_verified": true,
+  "watch_times_verified": true,
+  "watch_time_check": {
+    "operation_id": "05bc74a7-ba90-4b19-9cd8-53ea0b34cf98",
+    "time_utc": "2026-12-12T01:19:20.525016+00:00",
+    "release": "0.7.6-watch-times-private",
+    "apk_sha256": "af52f966cde44e266e80dfdb28aaf70d10764b76b59e95a81401a46ef3452e98",
+    "scope_kind": "watch_times",
+    "scope": "Smooth Prime played/left clocks on content cards, circles, movie descriptions, Continue Watching and own episode rows",
     "outcome": "success",
     "checks": {
-      "specials-real-native-check-matches-apk": true,
-      "specials-main-Search": true,
-      "specials-special-visible-Frozen Adventure": true,
-      "specials-special-opens-Frozen Adventure": true,
-      "specials-special-back-Frozen Adventure": true,
-      "specials-special-visible-That Time Forgot": true,
-      "specials-special-opens-That Time Forgot": true,
-      "specials-special-back-That Time Forgot": true,
-      "animation-real-native-check-matches-apk": true,
-      "animation-main-Disney+": true,
-      "animation-genres-reachable": true,
-      "animation-actual-arc-Animation": true,
-      "animation-reachable-Movies": true,
-      "animation-selected-Movies": true,
-      "animation-top-anchor-Movies-0": true,
-      "animation-top-anchor-Movies-6": true,
-      "animation-top-anchor-Movies-11": true,
-      "animation-format-retained-through-scroll-Movies": true,
-      "animation-description-from-Movies": true,
-      "animation-description-back-restores-Movies": true,
-      "tv-real-native-check-matches-apk": true,
-      "tv-main-Disney+": true,
-      "tv-actual-arc-Marvel": true,
-      "tv-reachable-TV": true,
-      "tv-selected-TV": true,
-      "tv-top-anchor-TV-0": true,
-      "tv-top-anchor-TV-6": true,
-      "tv-top-anchor-TV-11": true,
-      "tv-format-retained-through-scroll-TV": true,
-      "tv-tv-opens-season-page": true,
-      "tv-season-opens-episodes": true,
-      "tv-show-hierarchy-back-restores-tv-filter": true,
-      "tv-show-hierarchy-back-restores-title": true,
-      "disney-special-retained-as-movie-Frozen Adventure": true,
-      "disney-special-retained-as-movie-That Time Forgot": true,
-      "movies-format-retains-real-movies": true,
-      "short-length-movies-remain-in-genre-results": true,
-      "regular-tv-episodes-and-seasons-remain": true,
-      "live-parser-reports-provider-only-no-runtime-policy": true,
-      "no-ordinary-movie-series-or-episode-excluded": true,
-      "installed-signed-apk-bytes-match": true,
-      "retained-authorized-account-freshly-verified": true,
+      "movie-real-native-run-matches-apk": true,
+      "movie-main-Search": true,
+      "movie-special-visible-Finding Nemo": true,
+      "movie-special-opens-Finding Nemo": true,
+      "movie-special-back-Finding Nemo": true,
+      "movie-real-position-beyond-clear-lead": true,
+      "movie-description-clock-matches-actual-position": true,
+      "movie-description-remaining-matches-actual-duration": true,
+      "movie-own-card-shows-exact-played-and-remaining": true,
+      "movie-own-circle-shows-exact-played-and-remaining": true,
+      "movie-main-Continue Watching": true,
+      "movie-continue-watching-retains-exact-times": true,
+      "movie-main-For You": true,
+      "movie-cold-reopen-restores-real-saved-times": true,
+      "episodes-real-native-run-matches-apk": true,
+      "episodes-main-Disney+": true,
+      "episodes-actual-arc-Marvel": true,
+      "episodes-reachable-TV": true,
+      "episodes-selected-TV": true,
+      "episodes-episode-controls-still-focusable": true,
+      "episodes-real-episode-position-beyond-clear-lead": true,
+      "episodes-own-episode-clock-matches-actual-position": true,
+      "episodes-own-episode-left-matches-actual-duration": true,
+      "real-local-clock-bound-on-content_card": true,
+      "real-local-clock-bound-on-title_circle": true,
+      "real-local-clock-bound-on-movie_description": true,
+      "real-local-clock-bound-on-episode_row": true,
+      "unknown-progress-keeps-empty-label": true,
+      "movie-licensed-frames-and-advancement-beyond-clear-lead": true,
+      "episodes-licensed-frames-and-advancement-beyond-clear-lead": true,
+      "restored-authorized-account-verified": true,
       "no-uncaught-exception-or-logging-failure": true,
-      "no-runtime-cutoff-and-all-other-runtime-source-preserved": true
+      "production-formatter-unknown-estimates-completed-and-duration-mismatch": true,
+      "source-and-full-arc-preservation": true
     },
-    "check_count": 44,
+    "check_count": 34,
     "account_login_verified": true,
-    "playback_verified": false,
+    "authenticated_catalog_verified": true,
+    "collection_navigation_verified": true,
+    "title_details_verified": true,
+    "season_episode_navigation_verified": true,
+    "playback_verified": true,
     "navigation_uses_taps": false,
     "source_verification": {
       "outcome": "success",
-      "comparison_release": "0.7.4-browse-filters-private",
-      "no_runtime_based_exclusion": true,
-      "only_explicit_disney_types_genres_badges_and_collection_labels_hide_content": true,
-      "all_ui_filters_pagination_cache_auth_art_player_background_trailers_and_main_exit_sources_byte_identical": true,
-      "all_arc_sections_assets_and_lock_unchanged": true
+      "comparison_release": "0.7.5-provider-classification-private",
+      "changed_runtime_files": [
+        "app/build.gradle",
+        "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
+        "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
+        "app/src/main/java/com/scotty/disneyhulutv/PlaybackProgress.java",
+        "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
+        "app/src/main/java/com/scotty/disneyhulutv/UiData.java",
+        "app/src/main/java/com/scotty/disneyhulutv/WatchTime.java",
+        "app/src/main/res/values/ids.xml"
+      ],
+      "provider_auth_catalog_classification_cache_history_artwork_and_native_player_byte_identical": true,
+      "main_navigation_unchanged_except_own_title_checkpoint_lookup": true,
+      "progress_storage_namespace_writes_completion_and_validation_preserved": true,
+      "rail_scroll_anchor_preload_and_card_item_height_preserved": true,
+      "studio_genre_main_and_complete_arc_lock_unchanged": true,
+      "new_dependencies": false
     },
-    "retained_specials": {
-      "Frozen Adventure": [
+    "formatter_verification": {
+      "operation_id": "eee17fc4-3651-4b7e-aebf-f0e88aa5ceca",
+      "time_utc": "2026-12-12T01:06:26.684313+00:00",
+      "scope": "Compiled production WatchTime and UiData classes; not provider login or playback evidence",
+      "stages": [
         {
-          "label": "Olaf's Frozen Adventure",
-          "kind": "movie",
-          "reported_duration_ms": 1661000
+          "stage": "javac",
+          "attempt_id": "83c07d7e-05dc-4b63-b557-5e8a13a1fcb7",
+          "elapsed_ms": 578,
+          "exit_code": 0
+        },
+        {
+          "stage": "java",
+          "attempt_id": "3322ae6e-b411-4896-9787-e545ec00e75b",
+          "elapsed_ms": 94,
+          "exit_code": 0
         }
       ],
-      "That Time Forgot": [
-        {
-          "label": "Toy Story: That Time Forgot",
-          "kind": "movie",
-          "reported_duration_ms": 1340000
-        }
-      ]
+      "logging_failure": false,
+      "production_class_result": {
+        "outcome": "success",
+        "checks": 15,
+        "scope": "production-class formatting; not provider login/playback proof"
+      },
+      "outcome": "success"
     },
-    "accepted_movie_row_records": 120,
-    "excluded_provider_marked_row_records": 3,
+    "native_labels": {
+      "movie": {
+        "label": "8:10 played  \u00b7  1:36:26 left",
+        "paused_position_seconds": 491,
+        "duration_seconds": 6277
+      },
+      "episodes": {
+        "label": "3:44 played  \u00b7  51:59 left",
+        "paused_position_seconds": 224,
+        "duration_seconds": 3343
+      }
+    },
     "original_exports": [
       {
-        "file": "complete-report-final-specials-olaf.jsonl",
-        "sha256": "53cc90d6c6447f697bbf444e7da3b2c2494b62bd2b1d86d2f2507d7417c624f6",
+        "file": "complete-report-final-movie-movie.jsonl",
+        "sha256": "63d79204ebec7e5d2ea58e96464da7b90830fc4586fb94c6ecd41d1eca05cdfc",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14318022,
+          "bytes": 9293307,
           "declared_bytes_match": true,
-          "valid_json_lines": 15434,
-          "release": "0.7.5-provider-classification-private",
+          "valid_json_lines": 10604,
+          "release": "0.7.6-watch-times-private",
           "read_permission_granted": true,
-          "sha256": "53cc90d6c6447f697bbf444e7da3b2c2494b62bd2b1d86d2f2507d7417c624f6"
+          "sha256": "63d79204ebec7e5d2ea58e96464da7b90830fc4586fb94c6ecd41d1eca05cdfc"
         }
       },
       {
-        "file": "complete-report-final-specials-toy-story.jsonl",
-        "sha256": "ad24d548c40390251dcd5ae238a3b60b5b899f87418c45cf5e4174572396a7d3",
+        "file": "complete-report-final-movie-continue.jsonl",
+        "sha256": "0d4f145eb189ebc250b7be307aa73f4ffe98ddf5a0a2f1dfe6acc6b14f2b8d34",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14415336,
+          "bytes": 9422772,
           "declared_bytes_match": true,
-          "valid_json_lines": 15600,
-          "release": "0.7.5-provider-classification-private",
+          "valid_json_lines": 10676,
+          "release": "0.7.6-watch-times-private",
           "read_permission_granted": true,
-          "sha256": "ad24d548c40390251dcd5ae238a3b60b5b899f87418c45cf5e4174572396a7d3"
+          "sha256": "0d4f145eb189ebc250b7be307aa73f4ffe98ddf5a0a2f1dfe6acc6b14f2b8d34"
         }
       },
       {
-        "file": "complete-report-final-animation-movies.jsonl",
-        "sha256": "cfd8c8ada80c417ca0d44b4c906127f52528cc941247c3f51a1e2f5ff71c8b41",
+        "file": "complete-report-final-movie-cold-reopen.jsonl",
+        "sha256": "42484530487f17b6c804a22b0bf701bd6dae69d102632e95bdfb1ac50fab906e",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15031546,
+          "bytes": 9550545,
           "declared_bytes_match": true,
-          "valid_json_lines": 16230,
-          "release": "0.7.5-provider-classification-private",
+          "valid_json_lines": 10904,
+          "release": "0.7.6-watch-times-private",
           "read_permission_granted": true,
-          "sha256": "cfd8c8ada80c417ca0d44b4c906127f52528cc941247c3f51a1e2f5ff71c8b41"
+          "sha256": "42484530487f17b6c804a22b0bf701bd6dae69d102632e95bdfb1ac50fab906e"
         }
       },
       {
-        "file": "complete-report-final-tv-tv.jsonl",
-        "sha256": "4598a96c4bc313eda8a6a2531535a0d1adfed8b108fa49b773f82fd80103a062",
+        "file": "complete-report-final-episodes-episodes.jsonl",
+        "sha256": "3f893bf1f02f1929e18c63e028b68cced005db76c2ff5d64f61f17d1e7cdc8e3",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 16713249,
+          "bytes": 11655082,
           "declared_bytes_match": true,
-          "valid_json_lines": 17945,
-          "release": "0.7.5-provider-classification-private",
+          "valid_json_lines": 13060,
+          "release": "0.7.6-watch-times-private",
           "read_permission_granted": true,
-          "sha256": "4598a96c4bc313eda8a6a2531535a0d1adfed8b108fa49b773f82fd80103a062"
+          "sha256": "3f893bf1f02f1929e18c63e028b68cced005db76c2ff5d64f61f17d1e7cdc8e3"
         }
       }
     ],
     "verification_limits": [
-      "Real API 36 TV emulator checks; a physical TV remote was not exercised.",
-      "Live checks retain Olaf's Frozen Adventure and Toy Story That Time Forgot, Animation movies, and Marvel TV seasons/episodes. Other catalogs use the unchanged filter/cursor code.",
-      "Content without an explicit Disney short/trailer marker stays available, even if its runtime is short or its title sounds like a clip. Duration is never an exclusion condition.",
-      "Only parser classification and policy diagnostics changed. Native media playback was not repeated; UI, account, TV/Movies controls, source selection, player, description trailers, DRM and arc source are unchanged.",
-      "No individually short/trailer-marked row was returned in these live checks; that explicit-marker branch is source-verified. No guessed classification is applied."
+      "Real API 36 TV emulator and actual Disney movie/episode playback; a physical TV remote was not exercised.",
+      "Exact clocks use per-profile checkpoints saved on this TV. Provider-only percentage timelines are marked ~; duration alone never implies Unwatched. Cloud history synchronization is not claimed.",
+      "Watched/Unwatched, percentage-only estimates, unknown state and duration-mismatch formatting were checked using the production formatter; no completed or unwatched account state was fabricated.",
+      "The existing player, source/DRM transport, provider classification, background trailers, startup cache and arc are unchanged. Full-catalog and end-of-stream behavior were not repeated for this presentation change.",
+      "Existing dependencies/toolchain were reused without new version selection. Copied maintainer receipts retain their original verification dates."
     ],
     "logging_failure": false
   },
-  "playback_retested": false,
+  "playback_retested": true,
+  "account_verification_scope": "Restored authorized account, no fresh sign-in or other-profile selection exercised",
   "verification_limits": [
-    "Real API 36 TV emulator checks; a physical TV remote was not exercised.",
-    "Live checks retain Olaf's Frozen Adventure and Toy Story That Time Forgot, Animation movies, and Marvel TV seasons/episodes. Other catalogs use the unchanged filter/cursor code.",
-    "Content without an explicit Disney short/trailer marker stays available, even if its runtime is short or its title sounds like a clip. Duration is never an exclusion condition.",
-    "Only parser classification and policy diagnostics changed. Native media playback was not repeated; UI, account, TV/Movies controls, source selection, player, description trailers, DRM and arc source are unchanged.",
-    "No individually short/trailer-marked row was returned in these live checks; that explicit-marker branch is source-verified. No guessed classification is applied."
+    "Real API 36 TV emulator and actual Disney movie/episode playback; a physical TV remote was not exercised.",
+    "Exact clocks use per-profile checkpoints saved on this TV. Provider-only percentage timelines are marked ~; duration alone never implies Unwatched. Cloud history synchronization is not claimed.",
+    "Watched/Unwatched, percentage-only estimates, unknown state and duration-mismatch formatting were checked using the production formatter; no completed or unwatched account state was fabricated.",
+    "The existing player, source/DRM transport, provider classification, background trailers, startup cache and arc are unchanged. Full-catalog and end-of-stream behavior were not repeated for this presentation change.",
+    "Existing dependencies/toolchain were reused without new version selection. Copied maintainer receipts retain their original verification dates."
   ],
   "evidence_scope": "Recorded actual signed APK run; not a new test performed during upload."
 }

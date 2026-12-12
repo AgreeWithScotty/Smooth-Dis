@@ -214,16 +214,17 @@ final class TvUi {
         @Override public void setAlpha(int alpha){p.setAlpha(alpha);}@Override public void setColorFilter(ColorFilter f){p.setColorFilter(f);}@Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
     }
     private final class TitleOrb extends FrameLayout {
-        final ImageView artwork=new ImageView(context),logo=new ImageView(context);final TextView title=text("",34,true),metadata=text("",14,false);
+        final ImageView artwork=new ImageView(context),logo=new ImageView(context);final TextView title=text("",34,true),metadata=text("",14,false),watch=text("",13,false);
         TitleOrb(){super(context);setClipToOutline(true);setOutlineProvider(new ViewOutlineProvider(){@Override public void getOutline(View view,Outline outline){outline.setOval(0,0,view.getWidth(),view.getHeight());}});setFocusable(true);setClickable(true);artwork.setScaleType(ImageView.ScaleType.CENTER_CROP);addView(artwork,new FrameLayout.LayoutParams(-1,-1));
             View shade=new View(context);shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x00000000,0x33000000,0xdd000000,0xee000000}));FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(-1,235);sp.gravity=Gravity.BOTTOM;addView(shade,sp);
             title.setGravity(Gravity.CENTER);title.setMaxLines(2);title.setAutoSizeTextTypeUniformWithConfiguration(22,34,1,TypedValue.COMPLEX_UNIT_PX);FrameLayout.LayoutParams tp=new FrameLayout.LayoutParams(362,86);tp.leftMargin=69;tp.topMargin=326;addView(title,tp);
             logo.setScaleType(ImageView.ScaleType.FIT_CENTER);FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(330,96);lp.leftMargin=85;lp.topMargin=315;addView(logo,lp);
             metadata.setGravity(Gravity.CENTER);metadata.setMaxLines(1);metadata.setAutoSizeTextTypeUniformWithConfiguration(10,14,1,TypedValue.COMPLEX_UNIT_PX);FrameLayout.LayoutParams mp=new FrameLayout.LayoutParams(330,30);mp.leftMargin=85;mp.topMargin=414;addView(metadata,mp);
+            watch.setGravity(Gravity.CENTER);watch.setTextColor(GRAY);watch.setMaxLines(1);watch.setAutoSizeTextTypeUniformWithConfiguration(10,13,1,TypedValue.COMPLEX_UNIT_PX);FrameLayout.LayoutParams wp=new FrameLayout.LayoutParams(244,20);wp.leftMargin=128;wp.topMargin=445;addView(watch,wp);
             setContentDescription("Open title details");setOnFocusChangeListener((v,has)->invalidate());
         }
-        void bind(CatalogBrowser.Row row){title.setText(row.label());String[] parts=row.info().metadata().split("  ·  ");metadata.setText(String.join("  ·  ",java.util.Arrays.copyOf(parts,Math.min(3,parts.length))));images.show(artwork,row.info().art().poster());images.show(artwork,titleHero(row.info().art()),true);images.showLogo(logo,title,row.info().art().logo());setContentDescription("Open title details");log.event("title_orb_bound","catalog_ui","success",null,Diagnostics.obj("diameter",500,"title_and_metadata_inside",true,"provider_logo_supplied",!row.info().art().logo().isEmpty(),"details_on_circle_click",true,"arrow_button",false,"same_title_artwork_fallback",true,"landscape_art_supplied",!row.info().art().hero().isEmpty(),"fallback_art_supplied",!row.info().art().poster().isEmpty()));}
-        @Override protected void dispatchDraw(Canvas canvas){super.dispatchDraw(canvas);if(hasFocus()){Paint p=new Paint(3);p.setColor(CORAL);canvas.drawRoundRect(230,454,270,457,1,1,p);}}
+        void bind(CatalogBrowser.Row row){title.setText(row.label());String[] parts=row.info().metadata().split("  ·  ");metadata.setText(String.join("  ·  ",java.util.Arrays.copyOf(parts,Math.min(3,parts.length))));bindWatchTime(watch,row.info(),"title_circle");images.show(artwork,row.info().art().poster());images.show(artwork,titleHero(row.info().art()),true);images.showLogo(logo,title,row.info().art().logo());setContentDescription("Open title details");log.event("title_orb_bound","catalog_ui","success",null,Diagnostics.obj("diameter",500,"title_and_metadata_inside",true,"provider_logo_supplied",!row.info().art().logo().isEmpty(),"details_on_circle_click",true,"arrow_button",false,"same_title_artwork_fallback",true,"landscape_art_supplied",!row.info().art().hero().isEmpty(),"fallback_art_supplied",!row.info().art().poster().isEmpty()));}
+        @Override protected void dispatchDraw(Canvas canvas){super.dispatchDraw(canvas);if(hasFocus()){Paint p=new Paint(3);p.setColor(CORAL);float y=watch.getVisibility()==View.VISIBLE?474:454;canvas.drawRoundRect(230,y,270,y+3,1,1,p);}}
 
     }
     Stage gallery(CatalogBrowser.Page page,int selected,Actions actions){
@@ -240,15 +241,21 @@ final class TvUi {
         }
         log.event("catalog_format_controls","catalog_filter","success",null,Diagnostics.obj("format",selection.format().name(),"fully_scanned",selection.complete(),"normal_text_color",true,"frames",false,"provider_reference",CatalogBrowser.referenceFingerprint(selection.origin())));
     }
+    void bindWatchTime(TextView target,UiData.Info info,String surface){
+        long began=android.os.SystemClock.elapsedRealtime();WatchTime value=info.watch();String label=value.label();target.setId(R.id.watch_time_label);target.setText(label);target.setVisibility(label.isEmpty()?View.GONE:View.VISIBLE);
+        String signature=label+"|"+value.source();if(signature.equals(target.getTag()))return;target.setTag(signature);
+        log.event("watch_time_bound","watch_time_ui",label.isEmpty()?"cancel":"success",null,Diagnostics.obj("attempt_id",java.util.UUID.randomUUID().toString(),"surface",surface,"known",value.known(),"label",label,"source",value.source(),"estimated",value.estimated(),"position_ms",value.played(),"duration_ms",value.duration(),"remaining_ms",value.remaining(),"state",value.state(),"elapsed_ms",android.os.SystemClock.elapsedRealtime()-began,"unknown_is_not_unwatched",true));
+    }
     private String titleHero(UiData.Art art){return !art.hero().isEmpty()?art.hero():!art.thumb().isEmpty()?art.thumb():art.poster();}
     Stage details(CatalogBrowser.Page page,Actions actions){
         Stage s=new Stage();header(s,"Disney+",actions,false);image(s,18,70,420,420,true,titleHero(page.info().art()),false);
         TextView title=text(page.title(),53,true);title.setMaxLines(2);title.setAutoSizeTextTypeUniformWithConfiguration(26,53,1,TypedValue.COMPLEX_UNIT_PX);s.put(title,480,67,438,79);ImageView titleLogo=new ImageView(context);titleLogo.setScaleType(ImageView.ScaleType.FIT_START);s.put(titleLogo,480,67,438,79);images.showLogo(titleLogo,title,page.info().art().logo());
-        ScrollView scroll=new ScrollView(context);LinearLayout body=new LinearLayout(context);body.setOrientation(LinearLayout.VERTICAL);scroll.addView(body);s.put(scroll,480,149,438,262);
+        ScrollView scroll=new ScrollView(context);LinearLayout body=new LinearLayout(context);body.setOrientation(LinearLayout.VERTICAL);scroll.addView(body);s.put(scroll,480,149,438,244);
         scroll.setFocusable(false);scroll.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         String summary=page.info().summary().isEmpty()?page.description():page.info().summary();TextView description=text(summary,16,false);description.setTextColor(0xffc5c5bf);description.setLineSpacing(4,1);AutoDescription reading=new AutoDescription();reading.addView(description);body.addView(reading,new LinearLayout.LayoutParams(-1,128));
         add(body,page.info().metadata(),14,GRAY);if(!page.info().badge().isEmpty()){TextView badge=text(page.info().badge().toUpperCase(Locale.ROOT),16,true);badge.setPadding(9,5,9,5);badge.setBackground(shape(0,BRONZE,4));body.addView(badge);}
         add(body,String.join("   ·   ",page.info().genres()),16,IVORY);add(body,page.info().credits(),16,GRAY);
+        TextView watching=text("",14,false);watching.setTextColor(GRAY);watching.setMaxLines(1);bindWatchTime(watching,page.info(),"movie_description");s.put(watching,480,405,438,21);
         boolean resume=page.info().progress()>0&&page.info().progress()<100;TextView play=null;if(page.play()!=null)play=s.button(resume?"Resume  ▶":"Play  ▶",480,431,resume?96:113,39,true,()->actions.play(page.play(),-1));
         if(resume&&page.play()!=null)s.button("Restart",584,431,102,39,false,()->actions.restart(page.play(),-1));
         if(page.trailer()!=null)s.button("Trailer  ▷",resume?694:606,431,resume?100:120,39,false,()->actions.play(page.trailer(),-1));
@@ -268,7 +275,7 @@ final class TvUi {
         Stage s=new Stage();header(s,"Continue watching",actions,false);TitleOrb orb=new TitleOrb();s.put(orb,280,20,500,500);s.controls.add(orb);orb.setOnClickListener(v->{CatalogBrowser.Row row=s.rail.current();if(row!=null)actions.details(row,s.selected);});
         TextView remaining=text("",14,false);remaining.setTextColor(GRAY);s.put(remaining,803,476,144,28);
         TextView action=s.button("Resume",803,431,144,36,true,()->{CatalogBrowser.Row row=s.rail.current();if(row!=null){if(row.play()!=null)actions.play(row.play(),s.selected);else actions.details(row,s.selected);}});
-        s.rail=new ContentRail(context,this,s,page,selected,images,log,actions,(row,index)->{orb.bind(row);remaining.setText(row.info().remaining()>0?(row.info().remaining()/60)+" min left":"");action.setText(row.info().progress()>0?"Resume":"Play");});s.put(s.rail,33,65,142,420);
+        s.rail=new ContentRail(context,this,s,page,selected,images,log,actions,(row,index)->{orb.bind(row);remaining.setText(row.info().watch().leftLabel());action.setText(row.info().progress()>0?"Resume":"Play");});s.put(s.rail,33,65,142,420);
         if(page.rows().isEmpty()){orb.title.setText("Continue watching");orb.metadata.setText("No titles in progress");orb.setEnabled(false);orb.setFocusable(false);action.setVisibility(View.GONE);}s.button("Genres",59,493,90,29,false,actions::genres);return s;
     }
     Stage seasons(CatalogBrowser.Page page,Actions actions){
@@ -301,7 +308,8 @@ final class TvUi {
             CatalogBrowser.Row row=page.rows().get(i);final int index=i;FrameLayout entry=new FrameLayout(context);entry.setDefaultFocusHighlightEnabled(false);entry.setBackground(control(false));entry.setFocusable(true);entry.setClickable(true);entry.setContentDescription(row.label());rows.addView(entry,new LinearLayout.LayoutParams(-1,70));s.controls.add(entry);
             ImageView still=new ImageView(context);still.setScaleType(ImageView.ScaleType.CENTER_CROP);FrameLayout.LayoutParams ip=new FrameLayout.LayoutParams(104,59);ip.leftMargin=5;ip.topMargin=8;entry.addView(still,ip);if(!row.info().art().thumb().isEmpty())images.show(still,row.info().art().thumb());
             TextView label=text((row.info().episode()>0?row.info().episode()+". ":"")+row.label(),19,true);label.setMaxLines(1);label.setAutoSizeTextTypeUniformWithConfiguration(13,19,1,TypedValue.COMPLEX_UNIT_PX);FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(390,26);lp.leftMargin=122;lp.topMargin=5;entry.addView(label,lp);
-            String progress=row.info().progress()>=99?"Watched · ":row.info().progress()>0?"Resume · ":"";TextView synopsis=text(progress+row.description(),13,false);synopsis.setTextColor(GRAY);synopsis.setMaxLines(2);FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(390,32);sp.leftMargin=122;sp.topMargin=35;entry.addView(synopsis,sp);
+            boolean known=row.info().watch().known();TextView synopsis=text(row.description(),13,false);synopsis.setTextColor(GRAY);synopsis.setMaxLines(known?1:2);FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(390,known?17:32);sp.leftMargin=122;sp.topMargin=35;entry.addView(synopsis,sp);
+            TextView watching=text("",11,false);watching.setTextColor(GRAY);watching.setMaxLines(1);bindWatchTime(watching,row.info(),"episode_row");FrameLayout.LayoutParams wp=new FrameLayout.LayoutParams(390,14);wp.leftMargin=122;wp.topMargin=54;entry.addView(watching,wp);
             if(row.info().duration()>0){TextView duration=text((row.info().duration()/60000)+"m",13,false);duration.setTextColor(GRAY);FrameLayout.LayoutParams dp=new FrameLayout.LayoutParams(46,22);dp.leftMargin=531;dp.topMargin=27;entry.addView(duration,dp);}
             entry.setOnClickListener(v->{if(row.play()!=null)actions.play(row.play(),index);else actions.open(row,index);});entry.setOnFocusChangeListener((v,focused)->{label.setTextColor(focused?CORAL:IVORY);if(focused)s.selected=index;});s.rowViews.put(index,entry);if(first==null)first=entry;
             if(row.play()!=null)entry.setOnLongClickListener(v->{episodeOptions(row,index,entry,actions);return true;});

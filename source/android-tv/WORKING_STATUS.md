@@ -1,6 +1,39 @@
-# Working status — December 4, 2026
+# Working status — December 11, 2026
 
-## Current: 0.7.5 provider-only shorts/trailer classification
+## Current: 0.7.6 watched and remaining times
+
+Signed private build `0.7.6-watch-times-private` (code 33), APK SHA-256
+`af52f966cde44e266e80dfdb28aaf70d10764b76b59e95a81401a46ef3452e98`,
+adds Smooth Prime's played/left clocks to content cards, title circles, movie
+descriptions, Continue Watching and individual episode rows. Explicit completed
+and zero states display Watched/Unwatched. Unknown state stays blank;
+percentage-derived clock estimates carry `~`.
+
+The actual authorized API 36 TV emulator played Finding Nemo and a Marvel TV
+episode with accepted Widevine licenses and decoded advancement beyond the
+clear lead. Paused native position/duration match the returned movie/episode
+labels. Nemo's card, circle, Continue Watching and cold-reopen state agree.
+The two safe gallery screenshots show readable labels; protected playback and
+the episode page's secure trailer surface were not captured. Original complete
+reports have Content-URI read-permission, byte-count and SHA-256 receipts.
+Fifteen production-class formatter cases separately cover unknown, explicit
+zero/completed, exact/estimated/partial clocks, hours and media/catalog duration
+mismatch. No provider account state was fabricated for those checks.
+
+The provider parser/authentication, shorts policy, native player/DRM, storage
+write/completion policy, cache, artwork and background trailers are unchanged.
+The exact source comparison preserves rail scroll/anchor/preload behavior,
+main navigation and all six arc sections/assets/lock. Build and both lint
+variants passed. No dependency version was changed; receipts retain their
+original dates. Physical TV hardware, fresh sign-in, completed account titles
+and cloud progress synchronization were not exercised.
+
+Evidence: `evidence/releases/0.7.6/account-check/watch-time-verification.json`,
+the native movie/episode traces and their original complete reports.
+Delivery remains limited to main/testing development branches, with no public
+release promotion. See `design/WATCH_TIMES.md`.
+
+## Prior: 0.7.5 provider-only shorts/trailer classification
 
 Signed private build `0.7.5-provider-classification-private` (code 32), APK SHA-256
 `896da96c217e79fbaa60eefeb33493158e26631bf11b3dc8ec5c441da153464f`,

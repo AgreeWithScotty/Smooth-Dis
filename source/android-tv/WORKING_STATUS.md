@@ -1,6 +1,54 @@
-# Working status — December 11, 2026
+# Working status — December 16, 2026
 
-## Current: 0.7.6 watched and remaining times
+## Current: 0.7.7 integrated streaming repair
+
+Signed build `0.7.7-streaming-repair-private` (code 34), APK SHA-256
+`d1a8127107f79346e1363016a727ea022b8e949bb5b7c1534b11aa736c7d0d91`.
+The final real-account integrated audit passed all 18 stages and 307 consolidated
+checks for this exact APK. All six Disney studios, 22 Hulu studio/network entries
+and 31 visible genres were checked through native D-pad navigation. Movie and
+episode players received accepted licenses and decoded advancing video beyond
+the clear lead; both actual media ends returned once to the correct menu.
+Remote controls, Home/pause/resume/Stop, Next Episode, season/episode hierarchy,
+libraries, filters, root exit/reopen, local watch times and background trailers
+passed. Nickelodeon's provider-declared empty page retains explicit availability.
+
+Reproduced 0.7.6's pending-root-request Back failure. The candidate cancels the
+request before root exit handling, stops stale catalog work between safe network
+steps, keeps account requests serialized across Activity recreation, avoids a
+stale prefetch retry delay on a new screen, applies progress to appended rows,
+and pauses playback whose plan finishes after Home.
+Canceling an operation restores focus to its invoking control, including when
+Android moved focus to Diagnostic report while the controls were disabled.
+Reopening a canceled menu starts a fresh request after safe account rotation.
+
+The broader audit found an unavailable title being treated as an empty catalog.
+Known returned title references now open their own raw entity details, preserving
+provider actions and selected movie/series classification. Unavailable movies
+keep their description and an availability message; unavailable shows keep their
+season page. Distinct provider entities are retained: the current search returns
+both unavailable series `Toy Story That Time Forgot` and playable movie special
+`Toy Story: That Time Forgot`. They must never be merged by display name.
+
+Only Diagnostics, DisneyAuth, MainActivity, a conditional movie availability
+message/focus in TvUi, and the app version changed. Native player, parser, media
+transport, storage, filtering, artwork, dependencies and the whole arc lock are
+preserved. Build and debug/release lint pass. Prototype evidence is retained in
+`evidence/audits/20261216/`; earlier candidate hashes are not final-build proof.
+Final evidence: `evidence/releases/0.7.7/full-audit-run.json` and
+`account-check/streaming-repair-verification.json`, with one consolidated report
+and original Content-URI export receipts. Authorized delivery is main/testing
+development only; the upload pipeline records the commit and independent download
+hashes. No public release is authorized.
+
+Verification used the retained authorized account on an API 36 TV emulator.
+Physical TV/L1/HDR output, fresh authentication, protected other-profile/PIN/Junior
+challenges, live events and injected outages were not exercised. Completion used
+real near-end playback rather than full uninterrupted watch-throughs. Watch
+history is local per profile; cloud progress synchronization is not claimed.
+Dependencies were reused with their original maintainer verification dates.
+
+## Prior: 0.7.6 watched and remaining times
 
 Signed private build `0.7.6-watch-times-private` (code 33), APK SHA-256
 `af52f966cde44e266e80dfdb28aaf70d10764b76b59e95a81401a46ef3452e98`,

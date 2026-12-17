@@ -348,12 +348,13 @@ final class DisneyAuth {
         return catalog(selectedId,target,target.feed()==null?CatalogBrowser.Format.ALL:target.feed().format(),op);
     }
     CatalogBrowser.Page catalog(String selectedId,CatalogBrowser.Ref target,CatalogBrowser.Format format,Diagnostics.Operation op)throws Exception{
+        op.checkNavigation();
         if(target.feed()!=null){
             CatalogBrowser.FeedCursor seed=target.feed();CatalogBrowser.FeedCursor filtered=new CatalogBrowser.FeedCursor(seed.title(),seed.info(),seed.remaining(),seed.visited(),seed.sections(),format,Set.of());
             CatalogBrowser.Page result=browseFeed(selectedId,new CatalogBrowser.Ref("feed",target.id(),target.offset(),filtered),op);
             return result.withSelection(new CatalogBrowser.BrowseSelection(target,format,result.selection().observed(),result.next()==null));
         }
-        CatalogBrowser.Page root=browse(selectedId,target,op);
+        CatalogBrowser.Page root=browse(selectedId,target,op);op.checkNavigation();
         if(!root.info().kind().equals("collection"))return root;
         List<CatalogBrowser.Row> collections=CatalogBrowser.collections(root);
         List<CatalogBrowser.Row> titles=root.rows().stream().filter(CatalogBrowser::titleRow).filter(format::accepts).collect(java.util.stream.Collectors.toList());
@@ -375,9 +376,9 @@ final class DisneyAuth {
         Deque<CatalogBrowser.Ref> pending=new ArrayDeque<>(cursor.remaining());Set<String> visited=new HashSet<>(cursor.visited()),seen=new HashSet<>();List<CatalogBrowser.Row> rows=new ArrayList<>();JSONArray sources=new JSONArray();int step=target.offset(),duplicates=0,structural=0,formatExcluded=0;
         Set<CatalogBrowser.Format> observed=new HashSet<>(cursor.observed());
         while(!pending.isEmpty()&&rows.size()<CatalogBrowser.LIMIT){
-            op.check();CatalogBrowser.Ref source=pending.removeFirst();String fingerprint=CatalogBrowser.referenceFingerprint(source);if(!visited.add(fingerprint))continue;
+            op.checkNavigation();CatalogBrowser.Ref source=pending.removeFirst();String fingerprint=CatalogBrowser.referenceFingerprint(source);if(!visited.add(fingerprint))continue;
             if(visited.size()>2000||pending.size()>1000)throw new Failure("catalog_feed","provider_collection_graph_bound",0);
-            CatalogBrowser.Page page=browse(selectedId,source,op);step++;int before=rows.size();
+            CatalogBrowser.Page page=browse(selectedId,source,op);op.checkNavigation();step++;int before=rows.size();
             boolean entity=Set.of("movie","series").contains(page.info().kind());
             if(entity){CatalogBrowser.Row row=new CatalogBrowser.Row(page.title(),page.description(),source,page.play(),page.info());CatalogBrowser.observe(row,observed);if(!cursor.format().accepts(row))formatExcluded++;else if(seen.add(CatalogBrowser.titleFingerprint(row)))rows.add(row);else duplicates++;}
             for(CatalogBrowser.Row row:entity?List.<CatalogBrowser.Row>of():page.rows()){
@@ -394,8 +395,9 @@ final class DisneyAuth {
         return new CatalogBrowser.Page(cursor.title(),"",List.copyOf(rows),next,next==null?"End of the returned collections.":"",facts,null,Map.of(),cursor.info().withKind("catalog"),null,null,cursor.sections(),new CatalogBrowser.BrowseSelection(null,cursor.format(),observed,next==null));
     }
     private CatalogBrowser.Page browse(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op,boolean studioItems)throws Exception{
+        op.checkNavigation();
         if(!Set.of("page","set","season","deeplink","search_set").contains(target.kind()))throw new Failure("catalog_browse","non_network_reference",0);
-        Profiles current=profiles(op);
+        Profiles current=profiles(op);op.checkNavigation();
         if(selectedId==null||!selectedId.equals(current.activeId()))throw new Failure("catalog_browse","profile_changed_choose_again",0);
         long expected=generation();String access=requiredText(store.read(),"accessToken","catalog_home");
         CatalogBrowser.Ref resolved=target;
@@ -557,7 +559,7 @@ final class DisneyAuth {
         log.event("profile_avatar_resolved","profile_avatar",image.isEmpty()?"failure":"success",op,Diagnostics.obj("avatar_array",items!=null,"returned_count",items==null?0:items.length(),"matched_profile_avatar",!image.isEmpty(),"private_profile_values_omitted",true));return image;
     }
     PlaybackPlan playback(String selectedId,CatalogBrowser.PlayRef selected,boolean secure,Diagnostics.Operation op)throws Exception{
-        Profiles current=profiles(op);if(selectedId==null||!selectedId.equals(current.activeId()))throw new Failure("playback_prepare","profile_changed_choose_again",0);
+        op.checkNavigation();Profiles current=profiles(op);op.checkNavigation();if(selectedId==null||!selectedId.equals(current.activeId()))throw new Failure("playback_prepare","profile_changed_choose_again",0);
         long expected=generation();String access=requiredText(store.read(),"accessToken","playback_prepare");
         CatalogBrowser.PlayRef action=selected;
         if(selected==null)throw new Failure("playback_prepare","missing_playback_action",0);

@@ -1,5 +1,26 @@
 # Combined Disney+ / Hulu Android TV app
 
+- December 16 whole-app correction: verify streaming journeys together, using
+  actual D-pad input and licensed playback. Back cancels pending catalog/profile
+  reads or playback preparation before the root exit confirmation. Abandon stale
+  navigation only at safe boundaries; finish in-flight token rotation, then stop
+  before another catalog source. Never let abandoned prefetch delay a new screen
+  with its retry timer. Apply local progress to appended pages. A foreground plan
+  completing after Home must remain paused until the user resumes. Preserve the
+  exact arc and all prior user navigation, filtering and artwork requirements.
+  Keep the account executor scoped to the process across Activity recreation;
+  do not shut it down with a closing Activity and race a new session restore
+  against its in-flight token rotation.
+  Canceling a request restores its invoking control even if Android moved focus
+  while controls were disabled. Reopening an abandoned menu must start a fresh
+  request; never reuse the abandoned preparation or redirect focus to diagnostics.
+  Known provider movie/show/episode references open their own entity page, not
+  an aggregate of recommended collections. Preserve returned unavailable-title
+  details, actual type, artwork and Watchlist/trailer actions. Distinct IDs with
+  similar names remain separate; current search has an unavailable series named
+  `Toy Story That Time Forgot` and a separate playable `Toy Story: That Time Forgot`
+  movie special. Test the intended returned entity instead of matching a name fragment.
+
 - December 11 progress presentation: match Smooth Prime's `6:00 played · 24:00
   left` clocks on cards, title circles, movie descriptions, Continue Watching and
   each episode's own row. Prefer exact per-profile saved playback timelines;

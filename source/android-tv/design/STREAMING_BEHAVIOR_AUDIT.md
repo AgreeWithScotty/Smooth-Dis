@@ -1,4 +1,56 @@
-# Whole-app streaming behavior audit — December 3, 2026
+# Whole-app streaming behavior audit
+
+## December 16, 2026: integrated streaming repair
+
+Primary Android TV controller, navigation, playback-control and Media3 event
+documentation and Disney's navigation/player guidance were reread before the
+current checks. References are in REMOTE_BEHAVIOR_CONTRACT.md; Media3 lifecycle
+and actual end events: https://developer.android.com/media/media3/exoplayer/listening-to-player-events.
+The user's explicit return-to-menu at end and double-Back exit requirements
+continue to take precedence over generic platform examples.
+
+The delivered 0.7.6 build reproduced a pending-request Back failure: selecting
+Hulu then pressing Back armed root exit confirmation and still opened Hulu when
+the request completed. The correction cancels that navigation before root exit.
+It preserves any in-flight authentication rotation, then stops abandoned feed
+work before another source. Stale prefetch cannot impose its failure delay on a
+new screen. Appended pages receive the same per-profile watch state as initial
+pages. If a playback plan completes while the activity is stopped, its player
+stays paused and the system session remains inactive until return.
+Account work uses one process-wide queue, retained when an Activity is destroyed,
+so reopening cannot race a prior Activity's unfinished session rotation.
+Canceling a pending operation restores focus to its invoking button even when
+Android shifted focus while that button was disabled. Rapidly canceling and
+reopening genre metadata must start a fresh request and retain actionable focus.
+
+Known returned movie/show/episode references go directly to their own entity
+response. A title's unavailable response retains its actual type, art and
+Watchlist/trailer actions rather than becoming an empty aggregate catalog.
+Search currently returns both `Toy Story That Time Forgot` (unavailable series)
+and `Toy Story: That Time Forgot` (playable movie special). Native checks keep
+those distinct and play the actual special beyond the clear lead. No title-name
+deduplication, guessed stream or unrelated fallback is used.
+
+The current real-run matrix covers main/profile-popup/settings/selection keys,
+movie and TV playback controls, native audio/subtitle menus, Restart, available
+Next Episode, Home/pause/resume/Stop, actual completion, seasons/episodes,
+libraries, all returned Disney/Hulu studio actions, all returned genres, scoped
+collections, pagination and Back restoration. Each phase records public native
+focus and original complete Content-URI reports. The consolidated report and
+exact APK are in `evidence/releases/0.7.7/account-check/streaming-repair-verification.json`.
+The final signed 0.7.7 APK passed 18 stages and 307 consolidated checks: six Disney
+studios, 22 Hulu studio/network entries, 31 visible genres, and licensed advancing
+movie/episode playback with two actual completion returns. Nickelodeon returned
+a provider-declared empty page and retained explicit availability. Original
+Content-URI receipts and one consolidated redacted report preserve the real run.
+Source preservation is checked separately from actual behavior. Apart from a
+conditional movie-availability message and initial action focus, the UI remains
+unchanged. Provider payloads/routes, native player transport, progress storage
+and all arc sections remain unchanged. Physical TV hardware, fresh authentication and protected
+other-profile challenges need their own real-device evidence. No emulator check
+is presented as proof of those behaviors or of cloud history synchronization.
+
+Older results below remain historical, with their original release scope.
 
 ## 0.7.1 correction and actual remote verification
 

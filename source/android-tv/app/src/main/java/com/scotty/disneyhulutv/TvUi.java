@@ -252,6 +252,7 @@ final class TvUi {
         TextView title=text(page.title(),53,true);title.setMaxLines(2);title.setAutoSizeTextTypeUniformWithConfiguration(26,53,1,TypedValue.COMPLEX_UNIT_PX);s.put(title,480,67,438,79);ImageView titleLogo=new ImageView(context);titleLogo.setScaleType(ImageView.ScaleType.FIT_START);s.put(titleLogo,480,67,438,79);images.showLogo(titleLogo,title,page.info().art().logo());
         ScrollView scroll=new ScrollView(context);LinearLayout body=new LinearLayout(context);body.setOrientation(LinearLayout.VERTICAL);scroll.addView(body);s.put(scroll,480,149,438,244);
         scroll.setFocusable(false);scroll.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        if(page.play()==null)add(body,"This title is currently unavailable to play.",14,GRAY);
         String summary=page.info().summary().isEmpty()?page.description():page.info().summary();TextView description=text(summary,16,false);description.setTextColor(0xffc5c5bf);description.setLineSpacing(4,1);AutoDescription reading=new AutoDescription();reading.addView(description);body.addView(reading,new LinearLayout.LayoutParams(-1,128));
         add(body,page.info().metadata(),14,GRAY);if(!page.info().badge().isEmpty()){TextView badge=text(page.info().badge().toUpperCase(Locale.ROOT),16,true);badge.setPadding(9,5,9,5);badge.setBackground(shape(0,BRONZE,4));body.addView(badge);}
         add(body,String.join("   ·   ",page.info().genres()),16,IVORY);add(body,page.info().credits(),16,GRAY);
@@ -260,7 +261,7 @@ final class TvUi {
         if(resume&&page.play()!=null)s.button("Restart",584,431,102,39,false,()->actions.restart(page.play(),-1));
         if(page.trailer()!=null)s.button("Trailer  ▷",resume?694:606,431,resume?100:120,39,false,()->actions.play(page.trailer(),-1));
         if(page.save()!=null)s.button("Watchlist ☆",resume?802:739,431,resume?116:132,39,false,()->actions.save(page.save()));else s.button("Genres",resume?802:739,431,110,39,false,actions::genres);TextView service=text(page.info().service(),15,false);service.setTextColor(CORAL);s.put(service,480,484,438,25);
-        if(play!=null)play.post(play::requestFocusFromTouch);else scroll.setFocusable(false);scroll.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);return s;
+        View initial=play!=null?play:s.controls.stream().filter(v->!"report".equals(v.getTag())).findFirst().orElse(null);if(initial!=null)initial.post(initial::requestFocusFromTouch);return s;
     }
     private void add(LinearLayout body,String value,int size,int color){if(value.isEmpty())return;TextView text=text(value,size,false);text.setTextColor(color);text.setPadding(0,10,0,9);body.addView(text);}
     private final class AutoDescription extends ScrollView {

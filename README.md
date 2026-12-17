@@ -1,10 +1,10 @@
 # Smooth Disney+
 
-Cards, title circles, movie descriptions, Continue Watching and episode rows now show Smooth Prime's **played · left** times. Exact local checkpoints persist across reopening; percentage estimates carry ~ and unknown progress stays blank. Watched/Unwatched appear only for known state.
+Back now cancels a pending request before root exit confirmation. Abandoned catalog work stops at safe account boundaries, stale prefetch cannot delay a new screen, and local watch times are applied to appended pages. Account work stays serialized across app reopening; playback prepared after Home remains paused until the user resumes. Selected titles retain their own details and provider availability, including distinct movie/show entries with similar names.
 
 ## Remote controls and catalog corrections
 
-Version **0.7.6-watch-times-private** implements documented minimal-remote playback:
+Version **0.7.7-streaming-repair-private** implements documented minimal-remote playback:
 Center plays/pauses, Left/Right seeks, held directions scrub, and Up/Down reveals
 the controls. Explicit focus paths connect every screen region, and profile
 popup cancellation returns to the avatar. Nested provider collection tiles are
@@ -15,8 +15,8 @@ The locked arc remains unchanged. Selected studio logos and genre names keep the
 normal colors; the underline alone indicates focus. Dedicated media keys also
 route through the foreground system media session.
 
-- [Signed APK](packages/android-tv/0.7.6/Disney-Hulu-Login-Private-0.7.6.apk)
-- [Full source and redacted run evidence](packages/android-tv/0.7.6/Disney-Hulu-Login-Source-0.7.6.zip)
+- [Signed APK](packages/android-tv/0.7.7/Disney-Hulu-Login-Private-0.7.7.apk)
+- [Full source and redacted run evidence](packages/android-tv/0.7.7/Disney-Hulu-Login-Source-0.7.7.zip)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Behavior audit and research](source/android-tv/design/STREAMING_BEHAVIOR_AUDIT.md)

@@ -31,7 +31,9 @@ public final class MainActivity extends Activity {
     private PlaybackProgress progress;
     private PlaybackHistory playbackHistory;
     private DisneyAuth auth;
-    private final ExecutorService executor=Executors.newSingleThreadExecutor();
+    // A closing activity must finish rotation before a new one reads the session.
+    private static final ExecutorService ACCOUNT_EXECUTOR=Executors.newSingleThreadExecutor();
+    private final ExecutorService executor=ACCOUNT_EXECUTOR;
     private Diagnostics.Operation active;
     private LinearLayout panel;
     private TextView status;
@@ -115,7 +117,7 @@ public final class MainActivity extends Activity {
         panel.addView(ui.wordmark(),new LinearLayout.LayoutParams(dp(310),dp(73)));
     }
     private Button button(String value,Runnable action){Button button=new Button(this);button.setText(value);TvUi.style(button);button.setSaveEnabled(false);button.setMinHeight(dp(46));button.setOnClickListener(v->action.run());screenButtons.add(button);return button;}
-    private void displayScene(TvUi.Stage value){clearExitPrompt("screen_changed");stopBackgroundTrailer("navigation",true);catalogGeneration++;landingVisible=false;mainVisible=false;scene=value;rootScroll=null;screenButtons.clear();primary=null;otherDevice=null;resend=null;restoreRetry=null;cancel=null;reports=null;accountHeading=null;status=value.status;getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);setContentView(value);}
+    private void displayScene(TvUi.Stage value){clearExitPrompt("screen_changed");abandonPrefetch("screen_changed");prefetchRetryAt=0;stopBackgroundTrailer("navigation",true);catalogGeneration++;landingVisible=false;mainVisible=false;scene=value;rootScroll=null;screenButtons.clear();primary=null;otherDevice=null;resend=null;restoreRetry=null;cancel=null;reports=null;accountHeading=null;status=value.status;getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);setContentView(value);}
     private TvUi.Actions sceneActions(){return new TvUi.Actions(){
         public boolean signedIn(){return currentAccount!=null;}
         public void back(){handleBack();}
@@ -186,6 +188,7 @@ public final class MainActivity extends Activity {
         if(busy)return;if(currentProfiles==null){pendingMainSelection=after;showForm();prepare();return;}
         boolean fullGenres="__genres".equals(after)||after!=null&&after.startsWith("__category:");
         if(menus!=null&&(!fullGenres||!menus.categories().rows().isEmpty())){applyMenuAction(after);maybeStartupReady();return;}
+        if(menuPreparation!=null&&menuPreparation.navigationAbandoned){log.event("menu_request_replaced","startup_menus","cancel",menuPreparation,Diagnostics.obj("abandoned_request_not_reused",true,"inflight_rotation_allowed_to_finish",true));menuPreparation=null;menuAfter=null;}
         if(menuPreparation!=null){if(after!=null){menuAfter=after;active=menuPreparation;setBusy(true);}return;}
         DisneyAuth.Profile profile=currentProfiles.active();String profileId=currentProfiles.activeId(),context=auth.menuContext(),avatar=profileAvatar;
         Diagnostics.Operation op=new Diagnostics.Operation("catalog_menus");menuPreparation=op;menuAfter=after;
@@ -199,7 +202,7 @@ public final class MainActivity extends Activity {
                     if(waiting){active=null;setBusy(false);status.setText("");}startupMark("menus_ready");maybeStartupReady();
                     if(waiting&&action!=null)try{applyMenuAction(action);}catch(Exception error){log.event("ui_transition_failure","catalog_menus","failure",op,Diagnostics.exception(error));showRecovery("catalog_menus",()->loadMenus(action));}
                 });
-            }catch(Exception error){op.finish(log,op.cancelled?"cancel":"failure",Diagnostics.obj("exception",Diagnostics.exception(error)));
+            }catch(Exception error){op.finish(log,op.cancelled||op.navigationAbandoned?"cancel":"failure",Diagnostics.obj("navigation_abandoned",op.navigationAbandoned,"exception",Diagnostics.exception(error)));
                 runOnUiThread(()->{if(destroyed||menuPreparation!=op)return;menuPreparation=null;boolean waiting=active==op;String action=menuAfter;menuAfter=null;
                     if(waiting){active=null;setBusy(false);status.setText(errorMessage(error,op));showRecovery("catalog_menus",()->loadMenus(action));}
                     else log.event("background_menu_setup_unavailable","startup_menus","failure",op,Diagnostics.obj("retry_on_section_selection",true,"profile_screen_retained",true,"exception",Diagnostics.exception(error)));
@@ -280,12 +283,12 @@ public final class MainActivity extends Activity {
     private void hideKeyboard(){InputMethodManager manager=(InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);if(manager!=null)manager.hideSoftInputFromWindow(getWindow().getDecorView().getWindowToken(),0);}
     private void setBusy(boolean value){
         if(value&&!busy)busyReturnFocus=getWindow().getDecorView().findFocus();busy=value;if(scene!=null)scene.busy(value);for(Button button:screenButtons)if(button!=cancel&&button!=reports)button.setEnabled(!value);if(email!=null)email.setEnabled(!value&&!codeRequested);if(code!=null)code.setEnabled(!value);
-        if(!value){if(scene!=null&&!scene.hasFocus()&&!dialogFocusPending){dialogReturnFocus=busyReturnFocus;dialogFocusPending=true;}busyReturnFocus=null;restoreDialogFocus();maybeStartupReady();}
+        if(!value){if(!dialogFocusPending&&(busyReturnFocus!=null||scene!=null&&!scene.hasFocus())){dialogReturnFocus=busyReturnFocus;dialogFocusPending=true;}busyReturnFocus=null;restoreDialogFocus();maybeStartupReady();}
     }
     private interface Job<T>{T call(Diagnostics.Operation operation)throws Exception;}
     private interface Done<T>{void accept(T value);}
     private <T> void run(String kind,Job<T> task,Done<T> done){
-        if(busy)return;catalogGeneration++;Diagnostics.Operation op=new Diagnostics.Operation(kind);active=op;setBusy(true);
+        if(busy)return;abandonPrefetch("foreground_request");catalogGeneration++;Diagnostics.Operation op=new Diagnostics.Operation(kind);active=op;setBusy(true);
         status.setText("");
         log.event("operation_started",kind,"started",op,Diagnostics.obj("loading_text_visible",status.length()>0,"controls_disabled",busy));
         executor.execute(()->{
@@ -297,7 +300,7 @@ public final class MainActivity extends Activity {
                     log.event("initial_artwork_budget","catalog_ui","success",op,Diagnostics.obj("budget_ms",200,"elapsed_ms",android.os.SystemClock.elapsedRealtime()-artStarted,"initial_posters_ready",completed,"remaining_artwork_async",true,"catalog_actions_not_blocked_by_artwork",true));
                 }op.check();op.finish(log,"success",Diagnostics.obj("account_verified",auth.verified()));
                 runOnUiThread(()->{if(destroyed||active!=op){log.event("navigation_result_discarded",kind,"cancel",op,Diagnostics.obj("navigation_changed",true,"account_refresh_completed",true));return;}active=null;clearActivationDisplay();setBusy(false);status.setText("");try{done.accept(value);}catch(Exception error){log.event("ui_transition_failure",kind,"failure",op,Diagnostics.exception(error));status.setText("This screen could not open. Try again or open Diagnostic report.");if(retryable(kind))showRecovery(kind,()->run(kind,task,done));}});
-            }catch(Exception error){op.finish(log,op.cancelled?"cancel":"failure",Diagnostics.obj("exception",Diagnostics.exception(error)));
+            }catch(Exception error){op.finish(log,op.cancelled||op.navigationAbandoned?"cancel":"failure",Diagnostics.obj("navigation_abandoned",op.navigationAbandoned,"exception",Diagnostics.exception(error)));
                 runOnUiThread(()->{if(destroyed||active!=op)return;active=null;clearActivationDisplay();setBusy(false);if(accountHeading!=null&&!auth.verified())accountHeading.setText("Sign-in needs verification");status.setText(errorMessage(error,op));if(codeRequested&&code!=null)code.requestFocus();else if(primary!=null)primary.requestFocus();if(retryable(kind))showRecovery(kind,()->run(kind,task,done));});}
         });
     }
@@ -494,7 +497,14 @@ public final class MainActivity extends Activity {
         }
         run("catalog_browse",op->{
             log.event("catalog_selection","catalog_navigation","started",op,Diagnostics.obj("target_kind",target.kind(),"target_fingerprint",CatalogBrowser.referenceFingerprint(target),"target_offset",target.offset(),"source_screen",previous.page()==null?previous.screen():previous.page().info().kind(),"source_selection",previous.focus()));
-            CatalogBrowser.Page page=auth.catalog(profileId,target,op);
+            CatalogBrowser.Row selected=previous.page()!=null&&focus>=0&&focus<previous.page().rows().size()?previous.page().rows().get(focus):null;
+            String selectedKind=selected==null?"":selected.info().kind();boolean entity=selected!=null&&target.equals(selected.target())&&java.util.Set.of("page","deeplink").contains(target.kind())&&java.util.Set.of("movie","series","episode").contains(selectedKind);
+            CatalogBrowser.Page page=entity?auth.browse(profileId,target,op):auth.catalog(profileId,target,op);
+            if(entity&&page.play()==null&&page.structure().optBoolean("provider_empty_state_present")){
+                    String detailsKind=selectedKind.equals("series")?"series":"movie";UiData.Info info=UiData.prefer(page.info(),selected.info()).withKind(detailsKind);
+                    page=new CatalogBrowser.Page(page.title(),page.description(),page.rows(),page.next(),page.pagination(),page.structure(),page.play(),page.genres(),info,page.trailer(),page.save(),page.sections(),page.selection());
+                    log.event("unavailable_title_details","catalog_navigation","success",op,Diagnostics.obj("selected_kind",selectedKind,"screen_kind",detailsKind,"provider_empty_state",true,"playback_action_available",false,"actual_selected_reference_preserved",true));
+            }
             if(page.info().kind().equals("series")){
                 log.event("series_seasons_opened","catalog_navigation","success",op,Diagnostics.obj("season_count",page.rows().stream().filter(r->r.target()!=null&&r.target().kind().equals("season")).count(),"returned_seasons",CatalogBrowser.rowStructure(page.rows()),"automatic_season_selection",false,"source_screen",previous.page()==null?previous.screen():previous.page().info().kind()));
                 return new CatalogOpen(page,page,null);
@@ -547,6 +557,10 @@ public final class MainActivity extends Activity {
         }
     }
     private static boolean railPage(CatalogBrowser.Page page){return !java.util.Set.of("brands","categories","genres","hulu_studios","series","season","movie").contains(page.info().kind());}
+    private void abandonPrefetch(String reason){
+        Diagnostics.Operation previous=catalogPrefetch;if(previous==null||previous.navigationAbandoned)return;
+        previous.abandonNavigation();log.event("catalog_prefetch_abandoned","catalog_prefetch","cancel",previous,Diagnostics.obj("reason",reason,"finish_inflight_account_rotation",true,"stop_before_next_source",true));
+    }
     private void prefetchCatalog(int position){
         if(destroyed||busy||playbackController!=null||currentProfiles==null||browserPage==null||scene==null||scene.rail==null||browserPage.next()==null||catalogPrefetch!=null||position+80<browserPage.rows().size()||SystemClock.elapsedRealtime()<prefetchRetryAt)return;
         CatalogBrowser.Page base=browserPage;CatalogBrowser.Ref next=base.next();TvUi.Stage recipient=scene;int generation=catalogGeneration;
@@ -557,10 +571,14 @@ public final class MainActivity extends Activity {
             try{CatalogBrowser.Page following=auth.browse(profileId,next,op);op.check();if(next.equals(following.next()))throw new IOException("Provider pagination did not advance");op.finish(log,"success",Diagnostics.obj("returned_rows",following.rows().size(),"next_page",following.next()!=null));
                 runOnUiThread(()->{if(catalogPrefetch==op)catalogPrefetch=null;if(destroyed)return;
                     if(generation!=catalogGeneration||scene!=recipient||browserPage!=base){log.event("catalog_prefetch_discarded","catalog_prefetch","cancel",op,Diagnostics.obj("navigation_changed",true,"session_refresh_completed",true));if(scene!=null)prefetchCatalog(scene.selected);return;}
-                    browserPage=base.append(following);recipient.updatePage(browserPage);prefetchRetryAt=0;
+                    browserPage=withProgress(base.append(following));recipient.updatePage(browserPage);prefetchRetryAt=0;
                     log.event("catalog_prefetch_applied","catalog_prefetch","success",op,Diagnostics.obj("previous_rows",base.rows().size(),"loaded_rows",browserPage.rows().size(),"appended_rows",browserPage.rows().size()-base.rows().size(),"selected_index",recipient.selected,"same_screen",true,"focus_preserved",true,"history_depth",browserHistory.size(),"next_page",browserPage.next()!=null));prefetchCatalog(recipient.selected);
                 });
-            }catch(Exception error){op.finish(log,op.cancelled?"cancel":"failure",Diagnostics.obj("exception",Diagnostics.exception(error),"filled_viewport_retained",true));runOnUiThread(()->{if(catalogPrefetch==op)catalogPrefetch=null;prefetchRetryAt=SystemClock.elapsedRealtime()+10000;if(!destroyed)pairingTimer.postDelayed(()->{if(scene!=null)prefetchCatalog(scene.selected);},10000);});}
+            }catch(Exception error){op.finish(log,op.cancelled||op.navigationAbandoned?"cancel":"failure",Diagnostics.obj("exception",Diagnostics.exception(error),"navigation_abandoned",op.navigationAbandoned,"filled_viewport_retained",true));runOnUiThread(()->{
+                if(catalogPrefetch==op)catalogPrefetch=null;if(destroyed)return;
+                if(op.navigationAbandoned||generation!=catalogGeneration||scene!=recipient){log.event("catalog_prefetch_discarded","catalog_prefetch","cancel",op,Diagnostics.obj("navigation_changed",true,"session_refresh_completed",true,"retry_delay_applied_to_new_screen",false));if(scene!=null)prefetchCatalog(scene.selected);return;}
+                prefetchRetryAt=SystemClock.elapsedRealtime()+10000;pairingTimer.postDelayed(()->{if(scene!=null)prefetchCatalog(scene.selected);},10000);
+            });}
         });
     }
     private void backFromBrowser(){
@@ -607,8 +625,9 @@ public final class MainActivity extends Activity {
                 playbackController=new PlaybackController(this,actual,log,()->stopPlayback("ended",true),this::showReport,()->{
                     stopPlayback("user_retry",true);startPlayback(selected,focus);
                 },preferences(),tracking==null?null:tracking::sample,following==null?null:()->{stopPlayback("next_episode",true);startPlayback(following,followingIndex);},awake->{if(awake&&!activityStopped)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);});
-                getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON|WindowManager.LayoutParams.FLAG_SECURE);setContentView(playbackController.view);
-                PlaybackController opened=playbackController;opened.configureSystemSession(this,recentPlayback(saved,selected).label(),()->{if(playbackController==opened)stopPlayback("media_stop",true);},following==null?null:()->{if(playbackController==opened){stopPlayback("next_episode",true);startPlayback(following,followingIndex);}});opened.view.post(()->{if(playbackController==opened)opened.focusControls();});
+                if(activityStopped){playbackController.hostStopped();log.event("foreground_plan_completed_while_backgrounded","player_lifecycle","success",null,Diagnostics.obj("paused_before_presentation",true,"user_resume_required",true));}
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);if(!activityStopped)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);setContentView(playbackController.view);
+                PlaybackController opened=playbackController;opened.configureSystemSession(this,recentPlayback(saved,selected).label(),()->{if(playbackController==opened)stopPlayback("media_stop",true);},following==null?null:()->{if(playbackController==opened){stopPlayback("next_episode",true);startPlayback(following,followingIndex);}});opened.view.post(()->{if(playbackController==opened&&!activityStopped)opened.focusControls();});
             }catch(Exception error){
                 log.event("player_initialization_failure","player","failure",null,Diagnostics.exception(error));
                 stopPlayback("initialization_failure",true);status.setText("The player could not start. Save the diagnostic report for details.");
@@ -658,7 +677,7 @@ public final class MainActivity extends Activity {
     }
     private void cancelContentOperation(){
         if(active==null){status.setText("No operation is running.");return;}
-        Diagnostics.Operation stopped=active;if(stopped==menuPreparation)menuAfter=null;boolean finishRefresh=stopped.kind.startsWith("catalog_")||stopped.kind.equals("playback_prepare");if(!finishRefresh)stopped.cancel();stopped.finish(log,"cancel",Diagnostics.obj("user_requested",true,"stale_result_will_be_discarded",finishRefresh,"account_refresh_allowed_to_finish",finishRefresh));active=null;setBusy(false);
+        Diagnostics.Operation stopped=active;if(stopped==menuPreparation)menuAfter=null;boolean finishRefresh=retryable(stopped.kind)||stopped.kind.equals("profile_select");if(finishRefresh)stopped.abandonNavigation();else stopped.cancel();if(stopped.kind.equals("watchlist_update"))watchlistDirty=true;stopped.finish(log,"cancel",Diagnostics.obj("user_requested",true,"stale_result_will_be_discarded",finishRefresh,"account_refresh_allowed_to_finish",finishRefresh,"stop_before_next_catalog_step",finishRefresh));active=null;setBusy(false);
         status.setText("Operation canceled. Retry when ready.");
     }
     private void clearExitPrompt(String reason){
@@ -684,6 +703,7 @@ public final class MainActivity extends Activity {
         Diagnostics.Operation operation=new Diagnostics.Operation("remote_back");String before=playbackController==null?screenKind():"player";int depth=browserHistory.size();boolean dismissed=false,exitRequested=false;
         try{
             if(playbackController!=null){clearExitPrompt("player_back");dismissed=playbackController.dismissControls();if(!dismissed)stopPlayback("user_back",true);}
+            else if(busy&&active!=null&&(active.kind.startsWith("catalog_")||active.kind.equals("playback_prepare")||active.kind.equals("profiles")||active.kind.equals("watchlist_update"))){clearExitPrompt("pending_request_back");cancelContentOperation();}
             else if(mainVisible&&landingVisible)exitRequested=backOnMainMenu(operation);
             else{clearExitPrompt("child_screen_back");if(busy)cancelContentOperation();else if(postLoginScreen)backFromBrowser();else returnMain();}
             operation.finish(log,"success",Diagnostics.obj("from_screen",before,"to_screen",playbackController==null?screenKind():"player","history_before",depth,"history_after",browserHistory.size(),"player_controls_dismissed",dismissed,"player_active",playbackController!=null,"exit_requested",exitRequested,"is_finishing",isFinishing()));
@@ -721,7 +741,8 @@ public final class MainActivity extends Activity {
             log.event("report_export","diagnostics","success",null,Diagnostics.obj("chooser_opened",true,"delivery_confirmed",false));
         }catch(Exception error){log.event("report_export","diagnostics","failure",null,Diagnostics.exception(error));new AlertDialog.Builder(this).setMessage("Android could not open the report sharing chooser. The report remains available in this app.").setPositiveButton("OK",null).show();}
     }
+    private void abandonDestroyedNavigation(){abandonPrefetch("activity_destroyed");if(active!=null&&(retryable(active.kind)||active.kind.equals("profile_select")))active.abandonNavigation();if(menuPreparation!=null)menuPreparation.abandonNavigation();}
     @Override protected void onStart(){super.onStart();activityStopped=false;if(playbackController!=null)playbackController.hostStarted();startBackgroundTrailer();}
     @Override protected void onStop(){clearExitPrompt("activity_stopped");activityStopped=true;stopBackgroundTrailer("background",false);if(playbackController!=null)playbackController.hostStopped();super.onStop();}
-    @Override protected void onDestroy(){clearExitPrompt("activity_destroyed");destroyed=true;searchGeneration++;searchTimer.removeCallbacksAndMessages(null);stopBackgroundTrailer("activity_destroyed",true);stopPlayback("activity_destroyed",false);if(active!=null&&!retryable(active.kind)&&!active.kind.equals("profile_select")){active.cancel();active.finish(log,"cancel",Diagnostics.obj("activity_destroyed",true));}active=null;menuPreparation=null;catalogPrefetch=null;clearActivationDisplay();if(email!=null)email.setText("");if(code!=null)code.setText("");pendingEmail=null;if(artwork!=null)artwork.close();executor.shutdown();log.event("activity_destroyed","lifecycle","success",null,Diagnostics.obj("player_released",playbackController==null,"serialized_account_rotation_allowed_to_finish",true,"ui_results_discarded",true));super.onDestroy();}
+    @Override protected void onDestroy(){clearExitPrompt("activity_destroyed");destroyed=true;abandonDestroyedNavigation();searchGeneration++;searchTimer.removeCallbacksAndMessages(null);stopBackgroundTrailer("activity_destroyed",true);stopPlayback("activity_destroyed",false);if(active!=null&&!retryable(active.kind)&&!active.kind.equals("profile_select")){active.cancel();active.finish(log,"cancel",Diagnostics.obj("activity_destroyed",true));}active=null;menuPreparation=null;catalogPrefetch=null;clearActivationDisplay();if(email!=null)email.setText("");if(code!=null)code.setText("");pendingEmail=null;if(artwork!=null)artwork.close();log.event("activity_destroyed","lifecycle","success",null,Diagnostics.obj("player_released",playbackController==null,"serialized_account_rotation_allowed_to_finish",true,"ui_results_discarded",true));super.onDestroy();}
 }

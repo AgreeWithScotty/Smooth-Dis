@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.7.6-watch-times-private** opens to the profile landing
+provider. Current version **0.7.7-streaming-repair-private** opens to the profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -15,6 +15,17 @@ title logo (text fallback) plus rating/year/runtime inside its bottom edge.
 Title details, Continue Watching, season and episode pages use the same styling. The existing native
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
+
+Version 0.7.7 corrects pending-request Back, abandons stale catalog work at safe
+boundaries, retains account serialization across reopening, and keeps playback
+paused if preparation finishes after Home. Newly appended pages receive the
+same local watch state as their initial page. The full remote, player, TV
+hierarchy, library, studio and genre matrix is documented in
+[design/STREAMING_BEHAVIOR_AUDIT.md](design/STREAMING_BEHAVIOR_AUDIT.md), with exact
+native/provider evidence and limits in the packaged validation report.
+Canceled requests restore focus to the invoking button and can be reopened.
+Known titles open their own movie or season page even when Disney returns an
+unavailable state, retaining the provider's artwork and available actions.
 
 Version 0.7.6 adds Smooth Prime's watched/remaining labels to cards, title circles,
 movie descriptions, Continue Watching and episode rows. Exact saved timelines
@@ -197,7 +208,7 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.7.6/Disney-Hulu-Login-Private-0.7.6.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.7.7/Disney-Hulu-Login-Private-0.7.7.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
 
 ## Watch and browse genres

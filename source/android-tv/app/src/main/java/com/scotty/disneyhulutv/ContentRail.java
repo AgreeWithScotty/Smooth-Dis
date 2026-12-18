@@ -58,14 +58,14 @@ final class ContentRail extends RecyclerView {
     boolean atEnd(){return desired()>=page.rows().size()-1&&page.next()==null;}
     void returnFocus(){focus(selected);}
     CatalogBrowser.Row current(){return page.rows().isEmpty()?null:page.rows().get(selected);}
-    void update(CatalogBrowser.Page value){page=value;warmed=-1;refreshReady();warm(selected);}
+    void update(CatalogBrowser.Page value){page=value;warmed=-1;refreshReady();warm(selected);if(selected<page.rows().size())selection.accept(page.rows().get(selected),selected);}
     void controlsEnabled(boolean value){enabled=value;for(int i=0;i<getChildCount();i++)getChildAt(i).setEnabled(value);}
     int scrollValue(){int first=layout.findFirstVisibleItemPosition();View item=layout.findViewByPosition(first);return first<0?0:first*ITEM_HEIGHT-(item==null?0:item.getTop());}
     void restore(int index,int scroll){if(page.rows().isEmpty())return;selected=Math.max(0,Math.min(index,page.rows().size()-1));available=Math.max(available,Math.min(page.rows().size(),selected+3));cards.notifyDataSetChanged();focus(selected);}
     private void select(int index){pending=-1;selected=index;stage.selected=index;selection.accept(page.rows().get(index),index);warm(index);log.event("content_rail_focus","catalog_ui","success",null,Diagnostics.obj("index",index,"loaded_rows",page.rows().size(),"prepared_rows",available,"poster_ready",artwork.ready(page.rows().get(index).info().art().poster())));}
     private void warm(int index){
         actions.prefetch(index);if(index==warmed)return;warmed=index;int from=Math.max(0,index-6),end=Math.min(page.rows().size(),index+ART_AHEAD+1);
-        for(int i=from;i<end;i++){String address=page.rows().get(i).info().art().poster();artwork.preload(address).thenRun(()->post(this::refreshReady));}
+        for(int i=from;i<end;i++){String address=page.rows().get(i).info().art().poster();artwork.preloadAhead(address).thenRun(()->post(this::refreshReady));}
         artwork.prepare(page.rows(),Math.max(0,index-1),index+5,true);
     }
     private void refreshReady(){int before=available;boolean keepFocus=hasFocus();int focused=desired();while(available<page.rows().size()&&artwork.ready(page.rows().get(available).info().art().poster()))available++;if(available>before){cards.notifyItemRangeInserted(before,available-before);if(keepFocus)post(()->{if(enabled&&hasFocus()&&desired()==focused)focus(focused);});}

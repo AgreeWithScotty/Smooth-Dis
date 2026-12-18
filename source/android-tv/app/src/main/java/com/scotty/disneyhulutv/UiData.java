@@ -35,17 +35,18 @@ final class UiData {
     static Info prefer(Info first,Info fallback){
         Art a=first.art(),b=fallback.art();return new Info(new Art(pick(a.hero(),b.hero()),pick(a.poster(),b.poster()),pick(a.thumb(),b.thumb()),pick(a.logo(),b.logo())),pick(first.summary(),fallback.summary()),pick(first.metadata(),fallback.metadata()),first.genres().isEmpty()?fallback.genres():first.genres(),pick(first.badge(),fallback.badge()),pick(first.service(),fallback.service()),pick(first.credits(),fallback.credits()),first.episode()>0?first.episode():fallback.episode(),first.duration()>0?first.duration():fallback.duration(),first.progress()>=0?first.progress():fallback.progress(),first.remaining()>=0?first.remaining():fallback.remaining(),pick(first.kind(),fallback.kind()),first.watch().known()?first.watch():fallback.watch());
     }
-    private static Art art(JSONObject v){
+    private static Art art(JSONObject v){return art(v,false);}
+    private static Art art(JSONObject v,boolean studio){
         JSONObject artwork=object(v,"artwork"),standard=object(artwork,"standard");
-        String hero=image(standard,List.of("background_details","background","hero_collection","thumbnail","tile"),List.of("1.00","1.33","1.78"),1200);
-        String thumb=image(standard,List.of("thumbnail","tile","watermark"),List.of("1.78","1.33","1.00"),480);
-        String poster=image(standard,List.of("tile","thumbnail","watermark"),List.of("0.71","0.75","0.80","1.00","1.78"),320);
+        String hero=image(standard,List.of("background_details","background","hero_collection","thumbnail","tile"),List.of("1.00","1.33","1.78"),1000,!studio);
+        String thumb=image(standard,List.of("thumbnail","tile","watermark"),List.of("1.78","1.33","1.00"),480,!studio);
+        String poster=image(standard,List.of("tile","thumbnail","watermark"),List.of("0.71","0.75","0.80","1.00","1.78"),320,!studio);
         String logo=image(standard,List.of("logo","title_treatment"),List.of("2.00","1.78","3.32","3.00","1.00"),500);
         for(String name:List.of("hero","brand","up_next"))if(hero.isEmpty())hero=image(object(artwork,name),List.of("background","tile"),List.of("1.78","1.00"),1000);
         return new Art(pick(hero,thumb),pick(poster,thumb),pick(thumb,hero),logo);
     }
     private static Art studioArt(JSONObject visuals){
-        Art base=art(visuals);JSONObject artwork=object(visuals,"artwork");
+        Art base=art(visuals,true);JSONObject artwork=object(visuals,"artwork");
         String logo=base.logo(),hero=base.hero(),thumb=base.thumb();
         for(String group:List.of("brand","network","hero")){
             JSONObject art=object(artwork,group);
@@ -58,10 +59,30 @@ final class UiData {
         return new Art(pick(hero,thumb),pick(base.poster(),thumb),thumb,logo);
     }
     private static String image(JSONObject standard,List<String> types,List<String> ratios,int width){
-        for(String type:types)for(String ratio:ratios){JSONObject image=object(object(standard,type),ratio);String url=first(image,"url","href");if(PlaybackPlan.https(url))return url;
-            String id=text(image,"imageId");if(id.matches("[A-Za-z0-9_-]{1,250}"))return "https://disney.images.edge.bamgrid.com/ripcut-delivery/v2/variant/disney/"+id+"/scale?width="+width;
-            JSONObject nested=object(object(image,"default"),"image");url=text(nested,"url");if(PlaybackPlan.https(url))return url;
+        return image(standard,types,ratios,width,false);
+    }
+    private static String image(JSONObject standard,List<String> types,List<String> ratios,int width,boolean opaque){
+        for(String type:types)for(String ratio:ratios){JSONObject image=object(object(standard,type),ratio);String url=first(image,"url","href");if(PlaybackPlan.https(url))return sizedImage(url,width,opaque);
+            String id=text(image,"imageId");if(id.matches("[A-Za-z0-9_-]{1,250}"))return sizedImage("https://disney.images.edge.bamgrid.com/ripcut-delivery/v2/variant/disney/"+id+"/scale?width="+width,width,opaque);
+            JSONObject nested=object(object(image,"default"),"image");url=text(nested,"url");if(PlaybackPlan.https(url))return sizedImage(url,width,opaque);
         }return "";
+    }
+    /** Only transform the existing unsigned Disney scale route; preserve all other URLs. */
+    private static String sizedImage(String address,int width,boolean opaque){
+        try{
+            java.net.URI uri=new java.net.URI(address);String path=uri.getRawPath(),query=uri.getRawQuery();
+            if(!"disney.images.edge.bamgrid.com".equals(uri.getHost())||path==null||!path.matches("/ripcut-delivery/v[12]/variant/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+/scale")||uri.getRawFragment()!=null)return address;
+            List<String> retained=new ArrayList<>();int target=width;
+            if(query!=null)for(String parameter:query.split("&")){
+                String[] pair=parameter.split("=",2);String key=java.net.URLDecoder.decode(pair[0],java.nio.charset.StandardCharsets.UTF_8.name()).toLowerCase(Locale.ROOT);
+                if(key.contains("sign")||key.contains("token")||key.equals("policy")||key.contains("expires")||key.equals("key-pair-id"))return address;
+                if(key.equals("height"))return address;
+                if(key.equals("width")){if(pair.length==2&&pair[1].matches("[0-9]{1,5}"))target=Math.min(target,Integer.parseInt(pair[1]));continue;}
+                if(opaque&&key.equals("format"))continue;retained.add(parameter);
+            }
+            retained.add("width="+Math.max(1,target));if(opaque)retained.add("format=jpeg");
+            return uri.getScheme()+"://"+uri.getRawAuthority()+path+"?"+String.join("&",retained);
+        }catch(Exception ignored){return address;}
     }
     static JSONObject object(JSONObject parent,String key){JSONObject result=parent==null?null:parent.optJSONObject(key);return result==null?new JSONObject():result;}
     static String text(JSONObject parent,String key){Object value=parent==null?null:parent.opt(key);return value instanceof String s?s:"";}

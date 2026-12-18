@@ -55,6 +55,28 @@ final class CatalogBrowser {
     static String referenceFingerprint(Ref ref){return ref==null?"":UUID.nameUUIDFromBytes((ref.kind()+":"+ref.id()+":"+ref.offset()+parameterIdentity(ref)).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();}
     static String titleFingerprint(Row row){return UUID.nameUUIDFromBytes(rowKey(row).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();}
     static boolean titleRow(Row row){return Set.of("title","movie","series","episode").contains(row.info().kind())&&(row.play()!=null||row.target()!=null);}
+    /** Actual returned inline titles, using the same parser/classification as full sets. */
+    static List<Row> inlineTitles(JSONObject root)throws JSONException{
+        List<Row> candidates=new ArrayList<>();inlineTitles(root,candidates,0);Set<String> seen=new HashSet<>();List<Row> result=new ArrayList<>();
+        for(Row row:candidates)if(titleRow(row)&&seen.add(titleFingerprint(row)))result.add(row);return List.copyOf(result);
+    }
+    private static void inlineTitles(JSONObject node,List<Row> result,int depth)throws JSONException{
+        if(depth>8||result.size()>=600)return;
+        if(text(UiData.object(node,"style"),"name").toLowerCase(Locale.ROOT).contains("hero"))return;
+        JSONArray children=node.optJSONArray("containers");if(children==null)children=node.optJSONArray("items");
+        if(children!=null){for(int i=0;i<children.length();i++){JSONObject child=children.optJSONObject(i);if(child!=null)inlineTitles(child,result,depth+1);}return;}
+        CatalogBrowser parser=new CatalogBrowser();parser.visit(node,0);result.addAll(parser.rows);
+    }
+    static Map<String,String> progressReferences(JSONObject root)throws JSONException{Map<String,String> result=new HashMap<>();progressReferences(root,result,0);return result;}
+    private static void progressReferences(JSONObject node,Map<String,String> result,int depth)throws JSONException{
+        if(depth>10||result.size()>1000)return;String pid=text(UiData.object(node,"personalization"),"pid");
+        if(!pid.isEmpty()&&node.optJSONArray("items")==null&&node.optJSONArray("containers")==null){
+            Ref browse=target(node);PlayRef play=playAction(node);
+            if(browse!=null||play!=null)result.put(titleFingerprint(new Row("","",browse,play)),pid);
+        }
+        JSONArray children=node.optJSONArray("containers");if(children==null)children=node.optJSONArray("items");
+        if(children!=null)for(int i=0;i<children.length();i++){JSONObject child=children.optJSONObject(i);if(child!=null)progressReferences(child,result,depth+1);}
+    }
     static List<Row> collections(Page page){return page.rows().stream().filter(r->r.info().kind().equals("collection")&&r.target()!=null&&!r.label().equalsIgnoreCase("hero")&&!hidden(r)).collect(java.util.stream.Collectors.toList());}
     static boolean hidden(Row row){return Set.of("short","trailer").contains(row.info().kind())||row.info().kind().equals("collection")&&hiddenCollection(row.label());}
     private static boolean hiddenCollection(String label){

@@ -69,11 +69,14 @@ final class Diagnostics {
         private final AtomicBoolean done=new AtomicBoolean();
         private final Set<HttpURLConnection> connections=Collections.synchronizedSet(new HashSet<>());
         private final Set<Runnable> cancellationHooks=new HashSet<>();
+        private final Set<Runnable> navigationHooks=new HashSet<>();
         volatile boolean cancelled,navigationAbandoned;
         Operation(String kind){this.kind=kind;}
         void check()throws InterruptedIOException{if(cancelled||Thread.currentThread().isInterrupted())throw new InterruptedIOException("Cancelled");}
         // Finish any in-flight token rotation; stop before another catalog step.
-        void abandonNavigation(){navigationAbandoned=true;}
+        synchronized void abandonNavigation(){navigationAbandoned=true;for(Runnable hook:navigationHooks)hook.run();navigationHooks.clear();}
+        synchronized void onNavigationCancel(Runnable hook){if(navigationAbandoned)hook.run();else navigationHooks.add(hook);}
+        synchronized void removeNavigationCancel(Runnable hook){navigationHooks.remove(hook);}
         void checkNavigation()throws InterruptedIOException{check();if(navigationAbandoned)throw new InterruptedIOException("Navigation abandoned");}
         void add(HttpURLConnection c)throws InterruptedIOException{connections.add(c);check();}
         void remove(HttpURLConnection c){connections.remove(c);}

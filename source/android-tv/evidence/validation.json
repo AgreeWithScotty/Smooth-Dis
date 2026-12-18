@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-17T04:06:17.513716+00:00",
-  "release": "0.7.7-streaming-repair-private",
-  "version_code": 34,
+  "verified_utc": "2026-12-18T23:45:26.100284+00:00",
+  "release": "0.7.8-browsing-performance-private",
+  "version_code": 35,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.7.7.apk",
-    "bytes": 5937758,
-    "sha256": "d1a8127107f79346e1363016a727ea022b8e949bb5b7c1534b11aa736c7d0d91",
+    "file": "Disney-Hulu-Login-Private-0.7.8.apk",
+    "bytes": 5950586,
+    "sha256": "0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533",
     "signature_verified": true,
     "debuggable": false
   },
@@ -28,18 +28,18 @@
   "continuous_scrolling_check": {
     "outcome": "success",
     "evidence": "account-check/streaming-repair-verification.json",
-    "apk_sha256": "d1a8127107f79346e1363016a727ea022b8e949bb5b7c1534b11aa736c7d0d91"
+    "apk_sha256": "0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533"
   },
   "landing_destinations_check": {
     "outcome": "not_retested",
-    "prior_release": "0.7.6-watch-times-private",
+    "prior_release": "0.7.7-streaming-repair-private",
     "prior_verified": true
   },
   "supplied_wordmark_implemented": true,
-  "hulu_studios_verified": false,
+  "hulu_studios_verified": true,
   "studio_presentation_verified": false,
   "disney_circle_size_verified": false,
-  "arc_alignment_verified": false,
+  "arc_alignment_verified": true,
   "hulu_carousel_verified": false,
   "studio_art_alignment_verified": false,
   "studio_arc_logo_alignment_verified": false,
@@ -48,31 +48,108 @@
   "blended_genre_art_verified": false,
   "genre_menu_filter_verified": false,
   "top_anchored_rail_verified": false,
-  "public_menu_and_category_ui_verified": false,
+  "public_menu_and_category_ui_verified": true,
   "provider_playback_verified": true,
   "lint": {
     "debug": {
       "errors": 0,
-      "warnings": 35
+      "warnings": 34
     },
     "release": {
       "errors": 0,
-      "warnings": 35
+      "warnings": 34
     }
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "c21b80f1-3494-4e03-87a3-281074fa203a",
-    "time_utc": "2026-12-17T04:05:47.543277+00:00",
-    "release": "0.7.7-streaming-repair-private",
-    "apk_sha256": "d1a8127107f79346e1363016a727ea022b8e949bb5b7c1534b11aa736c7d0d91",
-    "scope_kind": "streaming_repair",
-    "scope": "Integrated full-app streaming, remote, account lifecycle, cancellation and complete returned catalog audit",
+    "operation_id": "32cfbacd-4b2d-4717-a8d1-78c8931389be",
+    "time_utc": "2026-12-18T23:44:52.507487+00:00",
+    "release": "0.7.8-browsing-performance-private",
+    "apk_sha256": "0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533",
+    "scope_kind": "browsing_performance",
+    "scope": "Measured browsing performance and integrated real provider/native regression audit",
     "checks": {
       "complete-integrated-run-matches-apk": true,
+      "background-trailer-real-run-matches-apk": true,
+      "background-trailer: main-focus-Search": true,
+      "background-trailer: search-query-focused": true,
+      "background-trailer: search-exact-title": true,
+      "background-trailer: description-controls-remain-actionable": true,
+      "disk-delivery-real-run-matches-apk": true,
+      "disk-delivery: main-focus-Search": true,
+      "disk-delivery: search-query-focused": true,
+      "disk-delivery: reopen-keeps-sign-in": true,
+      "disk-delivery: reopen-retains-watched-label": true,
+      "disk-delivery: real-artwork-search-Treasure Planet": true,
+      "disk-delivery: artwork-delivery-retains-native-controls-Treasure Planet": true,
+      "disk-delivery: real-artwork-search-The Black Cauldron": true,
+      "disk-delivery: artwork-delivery-retains-native-controls-The Black Cauldron": true,
+      "disk-delivery: real-artwork-search-The Great Mouse Detective": true,
+      "disk-delivery: artwork-delivery-retains-native-controls-The Great Mouse Detective": true,
+      "disk-delivery: real-artwork-search-Cool Runnings": true,
+      "disk-delivery: artwork-delivery-retains-native-controls-Cool Runnings": true,
+      "large-season-real-run-matches-apk": true,
+      "large-season: main-focus-Search": true,
+      "large-season: search-query-focused": true,
+      "large-season: search-exact-title": true,
+      "large-season: large-show-opens-seasons": true,
+      "large-season: large-season-one-selected": true,
+      "large-season: episode-focus-advances-1": true,
+      "large-season: episode-focus-advances-2": true,
+      "large-season: episode-focus-advances-3": true,
+      "large-season: episode-focus-advances-4": true,
+      "large-season: episode-focus-advances-5": true,
+      "large-season: episode-focus-advances-6": true,
+      "large-season: episode-focus-advances-7": true,
+      "large-season: episode-focus-advances-8": true,
+      "large-season: episode-focus-advances-9": true,
+      "large-season: episode-focus-advances-10": true,
+      "large-season: episode-focus-advances-11": true,
+      "large-season: episode-focus-advances-12": true,
+      "large-season: episode-focus-advances-13": true,
+      "large-season: episode-focus-advances-14": true,
+      "large-season: episode-focus-advances-15": true,
+      "large-season: episode-focus-advances-16": true,
+      "large-season: episode-focus-advances-17": true,
+      "large-season: episode-focus-advances-18": true,
+      "large-season: episode-focus-advances-19": true,
+      "large-season: episode-focus-advances-20": true,
+      "large-season: episode-focus-advances-21": true,
+      "large-season: episode-focus-advances-22": true,
+      "large-season: episode-focus-advances-23": true,
+      "large-season: episode-focus-advances-24": true,
+      "large-season: episode-focus-advances-25": true,
+      "large-season: episode-focus-advances-26": true,
+      "large-season: episode-focus-advances-27": true,
+      "large-season: episode-focus-advances-28": true,
+      "large-season: episode-focus-advances-29": true,
+      "large-season: episode-focus-advances-30": true,
+      "large-season: episode-focus-advances-31": true,
+      "large-season: episode-focus-advances-32": true,
+      "large-season: episode-focus-advances-33": true,
+      "large-season: episode-focus-advances-34": true,
+      "large-season: episode-focus-advances-35": true,
+      "large-season: episode-focus-advances-36": true,
+      "large-season: episode-focus-advances-37": true,
+      "large-season: episode-focus-advances-38": true,
+      "large-season: episode-focus-advances-39": true,
+      "large-season: episode-focus-advances-40": true,
+      "large-season: episode-focus-advances-41": true,
+      "large-season: episode-focus-advances-42": true,
+      "large-season: episode-focus-advances-43": true,
+      "large-season: episode-focus-advances-44": true,
+      "large-season: episode-focus-advances-45": true,
+      "large-season: more-than-one-provider-page-reachable": true,
+      "large-season: episode-pagination-has-no-next-page-button": true,
+      "superseded-search-real-run-matches-apk": true,
+      "superseded-search: main-focus-Search": true,
+      "superseded-search: latest-query-results-retained": true,
+      "superseded-search: stale-query-did-not-replace-result": true,
+      "superseded-search: search-has-no-recovery-dialog": true,
       "menu-reentry-real-run-matches-apk": true,
       "menu-reentry: main-focus-Disney+": true,
       "menu-reentry: genres-reentry-trigger-focused": true,
+      "menu-reentry: cached-menu-back-retains-studio": true,
       "menu-reentry: menu-reentry-restores-invoking-control": true,
       "menu-reentry: rapid-cancel-reopen-populates-real-menu": true,
       "menu-reentry: rapid-menu-reentry-has-actionable-focus": true,
@@ -368,16 +445,22 @@
       "controls-timeout-and-paused-back-observed": true,
       "home-return-paused": true,
       "accepted-account-after-reopen": true,
-      "abandoned-prefetch-recorded": true,
+      "obsolete-read-cancellation-recorded": true,
       "account-rotation-retained-and-reopen-passes": true,
+      "real-season-first-page-and-automatic-second-page": true,
       "watch-time-labels-survive-full-flow": true,
       "unavailable-title-keeps-own-kind-and-provider-reference": true,
       "background-trailer-real-first-frame-underlay": true,
+      "real-fresh-artwork-downloaded-and-decoded": true,
+      "fresh-bitmaps-delivered-before-disk-persistence": true,
+      "actual-async-disk-persistence-succeeded": true,
+      "real-visible-sized-card-bitmaps": true,
+      "real-transparent-studio-logos-retained": true,
       "no-uncaught-exception-or-logging-failure": true,
       "pending-root-back-reproduced-before-and-passes-now": true,
       "protected-source-and-complete-arc-preserved": true
     },
-    "check_count": 307,
+    "check_count": 390,
     "outcome": "success",
     "account_login_verified": true,
     "playback_verified": true,
@@ -396,462 +479,532 @@
     ],
     "source_verification": {
       "outcome": "success",
-      "comparison_release": "0.7.6-watch-times-private",
+      "comparison_release": "0.7.7-streaming-repair-private",
       "changed_runtime_files": [
         "app/build.gradle",
+        "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
+        "app/src/main/java/com/scotty/disneyhulutv/CatalogBrowser.java",
+        "app/src/main/java/com/scotty/disneyhulutv/CatalogMemoryCache.java",
+        "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
         "app/src/main/java/com/scotty/disneyhulutv/Diagnostics.java",
         "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
         "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
-        "app/src/main/java/com/scotty/disneyhulutv/TvUi.java"
+        "app/src/main/java/com/scotty/disneyhulutv/ProviderHttp.java",
+        "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
+        "app/src/main/java/com/scotty/disneyhulutv/UiData.java"
       ],
-      "all_other_ui_remote_mapping_arc_assets_and_lock_unchanged": true,
-      "movie_availability_message_and_action_focus_only": true,
-      "process_scoped_account_queue_verified": true,
-      "provider_auth_rotation_routes_queries_payloads_parser_and_pagination_unchanged": true,
-      "provider_work_changes_only_safe_cancellation_and_returned_availability": true,
-      "native_player_media_source_widevine_transport_track_preferences_and_progress_storage_byte_identical": true,
-      "main_changes_limited_to_documented_streaming_flow_repairs": true,
+      "native_player_drm_license_and_media_source_byte_identical": true,
+      "all_six_arc_sections_complete_lock_assets_and_other_screens_unchanged": true,
+      "episode_rows_keep_exact_styling_and_play_actions": true,
+      "rail_anchor_and_remote_mapping_preserved": true,
+      "provider_routes_queries_selected_playback_actions_and_rotation_preserved": true,
+      "existing_classification_and_set_parameters_byte_identical": true,
+      "progress_storage_history_and_formatting_byte_identical": true,
       "dependencies_unchanged": true
     },
     "original_exports": [
       {
-        "file": "complete-report-final-menu-reentry.jsonl",
-        "bytes": 16653764,
-        "sha256": "47c453cc696d7429e0a7d285bdaa34568d4af877c3429c9c25c2121acc40f2f3",
+        "file": "complete-report-final-disk-delivery.jsonl",
+        "bytes": 13433998,
+        "sha256": "88b3a76edfe3b377bb365695b2cc1b192fc34c9f968688e31ce473e451b2079f",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 16653764,
+          "bytes": 13433998,
           "declared_bytes_match": true,
-          "valid_json_lines": 22076,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 17200,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "47c453cc696d7429e0a7d285bdaa34568d4af877c3429c9c25c2121acc40f2f3"
+          "sha256": "88b3a76edfe3b377bb365695b2cc1b192fc34c9f968688e31ce473e451b2079f"
+        }
+      },
+      {
+        "file": "complete-report-final-large-season.jsonl",
+        "bytes": 14104963,
+        "sha256": "fb5b514e71ffe501d5c9c8565a9f56ecb4775c3a75f345363fdf81c98c114c79",
+        "receipt": {
+          "actual_content_uri_read": true,
+          "received_file_saved": true,
+          "filename": "diagnostic-report.jsonl",
+          "bytes": 14104963,
+          "declared_bytes_match": true,
+          "valid_json_lines": 17813,
+          "release": "0.7.8-browsing-performance-private",
+          "read_permission_granted": true,
+          "sha256": "fb5b514e71ffe501d5c9c8565a9f56ecb4775c3a75f345363fdf81c98c114c79"
+        }
+      },
+      {
+        "file": "complete-report-final-superseded-search.jsonl",
+        "bytes": 14220137,
+        "sha256": "3654e9cd178747b32701d5d10fa9381ffca7845ccb32a888a3405b2792fe9b72",
+        "receipt": {
+          "actual_content_uri_read": true,
+          "received_file_saved": true,
+          "filename": "diagnostic-report.jsonl",
+          "bytes": 14220137,
+          "declared_bytes_match": true,
+          "valid_json_lines": 18020,
+          "release": "0.7.8-browsing-performance-private",
+          "read_permission_granted": true,
+          "sha256": "3654e9cd178747b32701d5d10fa9381ffca7845ccb32a888a3405b2792fe9b72"
+        }
+      },
+      {
+        "file": "complete-report-final-menu-reentry.jsonl",
+        "bytes": 14306238,
+        "sha256": "631e1a9141f036c168ee21bf1de41be9d0ca61911be78f1376316bce20d08d16",
+        "receipt": {
+          "actual_content_uri_read": true,
+          "received_file_saved": true,
+          "filename": "diagnostic-report.jsonl",
+          "bytes": 14306238,
+          "declared_bytes_match": true,
+          "valid_json_lines": 18166,
+          "release": "0.7.8-browsing-performance-private",
+          "read_permission_granted": true,
+          "sha256": "631e1a9141f036c168ee21bf1de41be9d0ca61911be78f1376316bce20d08d16"
         }
       },
       {
         "file": "complete-report-final-unavailable-title.jsonl",
-        "bytes": 8580682,
-        "sha256": "0a0dd537639375875bc8a46605e130b4662ce544a4da5dd836d66772217c1737",
+        "bytes": 14572820,
+        "sha256": "a6d55062afcd44b29675534cd7d2033aa2cca2ec20e331169c7c30664406db4a",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 8580682,
+          "bytes": 14572820,
           "declared_bytes_match": true,
-          "valid_json_lines": 11597,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 18606,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "0a0dd537639375875bc8a46605e130b4662ce544a4da5dd836d66772217c1737"
+          "sha256": "a6d55062afcd44b29675534cd7d2033aa2cca2ec20e331169c7c30664406db4a"
         }
       },
       {
         "file": "complete-report-final-formats-specials.jsonl",
-        "bytes": 8880424,
-        "sha256": "b54b64afd44551e15dd2e7ce7b88b460a6aeee22076209721e426d63ba6e7271",
+        "bytes": 15191673,
+        "sha256": "fa18a8e30d186af46655bfad8510b089bf656f164ac8651b2c838d0d0e774044",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 8880424,
+          "bytes": 15191673,
           "declared_bytes_match": true,
-          "valid_json_lines": 12134,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 19207,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "b54b64afd44551e15dd2e7ce7b88b460a6aeee22076209721e426d63ba6e7271"
+          "sha256": "fa18a8e30d186af46655bfad8510b089bf656f164ac8651b2c838d0d0e774044"
         }
       },
       {
         "file": "complete-report-final-edges.jsonl",
-        "bytes": 9225158,
-        "sha256": "13e7511d924490bf86444cc9b86457f9a8bd6b14244cb56f9567614ce0cc1051",
+        "bytes": 15524880,
+        "sha256": "c6855479f8fb1fe928d63b89221ca85f53c789d9c9b648f992987b83a3dcb5e3",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9225158,
+          "bytes": 15524880,
           "declared_bytes_match": true,
-          "valid_json_lines": 12716,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 19751,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "13e7511d924490bf86444cc9b86457f9a8bd6b14244cb56f9567614ce0cc1051"
+          "sha256": "c6855479f8fb1fe928d63b89221ca85f53c789d9c9b648f992987b83a3dcb5e3"
         }
       },
       {
         "file": "complete-report-final-main.jsonl",
-        "bytes": 9333189,
-        "sha256": "94e2ea1b847f1ced5e919597c2a194f01190f04300c3b1497fe32db4ae18d7d7",
+        "bytes": 15998737,
+        "sha256": "5f68fba4f4115735f0c3a3dbb33e667736ba5918cacb88a659aad2e50323537a",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9333189,
+          "bytes": 15998737,
           "declared_bytes_match": true,
-          "valid_json_lines": 12908,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 20071,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "94e2ea1b847f1ced5e919597c2a194f01190f04300c3b1497fe32db4ae18d7d7"
+          "sha256": "5f68fba4f4115735f0c3a3dbb33e667736ba5918cacb88a659aad2e50323537a"
         }
       },
       {
         "file": "complete-report-final-movie.jsonl",
-        "bytes": 11004300,
-        "sha256": "c85d485897f517cedbca60214b511f205f844db5f46190a44b4841d3616a5b09",
+        "bytes": 9297735,
+        "sha256": "58534ce604d6e51c618e34db586e6a606d47cec907ed0640938fe507414ea41b",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11004300,
+          "bytes": 9297735,
           "declared_bytes_match": true,
-          "valid_json_lines": 16003,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 11779,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "c85d485897f517cedbca60214b511f205f844db5f46190a44b4841d3616a5b09"
+          "sha256": "58534ce604d6e51c618e34db586e6a606d47cec907ed0640938fe507414ea41b"
         }
       },
       {
         "file": "complete-report-final-show.jsonl",
-        "bytes": 12020628,
-        "sha256": "9bd8b9a34aea7e737dc9b45dcbc6377020a536fa614ed1fdaa2f5b72f73687f3",
+        "bytes": 10609835,
+        "sha256": "f3883356bfd93206ff6c2b48c0b126f46d27f92cb9028fcc019f878fed2db9a5",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 12020628,
+          "bytes": 10609835,
           "declared_bytes_match": true,
-          "valid_json_lines": 17733,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 13481,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "9bd8b9a34aea7e737dc9b45dcbc6377020a536fa614ed1fdaa2f5b72f73687f3"
+          "sha256": "f3883356bfd93206ff6c2b48c0b126f46d27f92cb9028fcc019f878fed2db9a5"
         }
       },
       {
         "file": "complete-report-final-single-season.jsonl",
-        "bytes": 12252914,
-        "sha256": "e0e4588377b0e223a1f47848109b5ff0fd0bbd0a2e2c4aaa0bda2743c4b44bda",
+        "bytes": 11152755,
+        "sha256": "bc8e6f7cda51ec34d991d789cd3b690ac1535d7846c52673e1a759f82ec2a480",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 12252914,
+          "bytes": 11152755,
           "declared_bytes_match": true,
-          "valid_json_lines": 18142,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 13904,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "e0e4588377b0e223a1f47848109b5ff0fd0bbd0a2e2c4aaa0bda2743c4b44bda"
+          "sha256": "bc8e6f7cda51ec34d991d789cd3b690ac1535d7846c52673e1a759f82ec2a480"
         }
       },
       {
         "file": "complete-report-final-library.jsonl",
-        "bytes": 13106326,
-        "sha256": "04c48931779adf96fab023f06499613ad84001eaf7e7352c4ec0af27f221e741",
+        "bytes": 11905918,
+        "sha256": "ea430be8c4394d7c00a0023a0d213166df2379784669e9ccf105c3cbdd78a761",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13106326,
+          "bytes": 11905918,
           "declared_bytes_match": true,
-          "valid_json_lines": 19057,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 14978,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "04c48931779adf96fab023f06499613ad84001eaf7e7352c4ec0af27f221e741"
+          "sha256": "ea430be8c4394d7c00a0023a0d213166df2379784669e9ccf105c3cbdd78a761"
         }
       },
       {
         "file": "complete-report-final-root-exit.jsonl",
-        "bytes": 13238916,
-        "sha256": "e15287e55ca3a4a79a77ae05470eac6333a3b91cfb0dbd4b682008270bbcdcee",
+        "bytes": 13865931,
+        "sha256": "2f5720533a8866ccd658c758255a4133ae3ff94aa5685f5e352f62539385c0f1",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13238916,
+          "bytes": 13865931,
           "declared_bytes_match": true,
-          "valid_json_lines": 19322,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 15739,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "e15287e55ca3a4a79a77ae05470eac6333a3b91cfb0dbd4b682008270bbcdcee"
+          "sha256": "2f5720533a8866ccd658c758255a4133ae3ff94aa5685f5e352f62539385c0f1"
         }
       },
       {
         "file": "complete-report-final-formats-animation.jsonl",
-        "bytes": 13820484,
-        "sha256": "7752070ccdddcfc687f96792fc962367bbca56502e69ca6b138534be8f47045e",
+        "bytes": 14293429,
+        "sha256": "c7eb29147153deb2c61f0ae5a4e4d03a12f969c2eaa8451e7e5c21ecce58caff",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13820484,
+          "bytes": 14293429,
           "declared_bytes_match": true,
-          "valid_json_lines": 20126,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 16305,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "7752070ccdddcfc687f96792fc962367bbca56502e69ca6b138534be8f47045e"
+          "sha256": "c7eb29147153deb2c61f0ae5a4e4d03a12f969c2eaa8451e7e5c21ecce58caff"
         }
       },
       {
         "file": "complete-report-final-formats-tv.jsonl",
-        "bytes": 15508163,
-        "sha256": "a92bfe80a0831be9619852842d1eba2202cfa2c90bb03bf0767156401ae658a6",
+        "bytes": 16000860,
+        "sha256": "04027077663a378014451229b6f14e6702974d6ed848f9ed2a96c54e1192e4ed",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15508163,
+          "bytes": 16000860,
           "declared_bytes_match": true,
-          "valid_json_lines": 21918,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 18525,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "a92bfe80a0831be9619852842d1eba2202cfa2c90bb03bf0767156401ae658a6"
+          "sha256": "04027077663a378014451229b6f14e6702974d6ed848f9ed2a96c54e1192e4ed"
         }
       },
       {
         "file": "complete-report-final-disney.jsonl",
-        "bytes": 9791240,
-        "sha256": "d59bf8c61580d7a0658617e028d6a1ba7f7a1b31840dcb9a5cd6961acc744d48",
+        "bytes": 9750567,
+        "sha256": "d54889663055806d3f2cbfdd72de9d4d6fadd5918965d7f10073c4570ce86f8c",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9791240,
+          "bytes": 9750567,
           "declared_bytes_match": true,
-          "valid_json_lines": 14089,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 11296,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "d59bf8c61580d7a0658617e028d6a1ba7f7a1b31840dcb9a5cd6961acc744d48"
+          "sha256": "d54889663055806d3f2cbfdd72de9d4d6fadd5918965d7f10073c4570ce86f8c"
         }
       },
       {
         "file": "complete-report-final-hulu.jsonl",
-        "bytes": 15314581,
-        "sha256": "5c29abf1da1bea3c87f253d4cd9ab67f979156b810c86ef43eb7e6eecef76b57",
+        "bytes": 14846991,
+        "sha256": "5e204adbc4a4720975c0d1bd6ff21fa7a94f33d881eb6b41d16ce3642aab065e",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15314581,
+          "bytes": 14846991,
           "declared_bytes_match": true,
-          "valid_json_lines": 21715,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 18274,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "5c29abf1da1bea3c87f253d4cd9ab67f979156b810c86ef43eb7e6eecef76b57"
+          "sha256": "5e204adbc4a4720975c0d1bd6ff21fa7a94f33d881eb6b41d16ce3642aab065e"
         }
       },
       {
         "file": "complete-report-final-genre-bindings.jsonl",
-        "bytes": 15345165,
-        "sha256": "3c57d617200dfbd0f65be44f0c5709f75ae5972e626e982bb7274830501254d2",
+        "bytes": 15033250,
+        "sha256": "a6d4e452392b34a032a0589afbe13e8fe756a88f473148d595ee254a9d4ce32e",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15345165,
+          "bytes": 15033250,
           "declared_bytes_match": true,
-          "valid_json_lines": 21766,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 18354,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "3c57d617200dfbd0f65be44f0c5709f75ae5972e626e982bb7274830501254d2"
+          "sha256": "a6d4e452392b34a032a0589afbe13e8fe756a88f473148d595ee254a9d4ce32e"
         }
       },
       {
         "file": "complete-report-final-genres.jsonl",
-        "bytes": 15078905,
-        "sha256": "c50d20c510c182c1e1e146a0d45bb5b404f7763bf8f7e01bc5603b6cf9e3a44e",
+        "bytes": 13421996,
+        "sha256": "986794d0fc810fab9cf244b3dbaf27bf3862c6107d800de78dd02b32656449f1",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15078905,
+          "bytes": 13421996,
           "declared_bytes_match": true,
-          "valid_json_lines": 20743,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 17763,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "c50d20c510c182c1e1e146a0d45bb5b404f7763bf8f7e01bc5603b6cf9e3a44e"
+          "sha256": "986794d0fc810fab9cf244b3dbaf27bf3862c6107d800de78dd02b32656449f1"
+        }
+      },
+      {
+        "file": "complete-report-final-background-trailer.jsonl",
+        "bytes": 13949802,
+        "sha256": "55dce88f9084be1b3e7ce4016525f4a8748c505a20b2d2d4595d027122503845",
+        "receipt": {
+          "actual_content_uri_read": true,
+          "received_file_saved": true,
+          "filename": "diagnostic-report.jsonl",
+          "bytes": 13949802,
+          "declared_bytes_match": true,
+          "valid_json_lines": 18165,
+          "release": "0.7.8-browsing-performance-private",
+          "read_permission_granted": true,
+          "sha256": "55dce88f9084be1b3e7ce4016525f4a8748c505a20b2d2d4595d027122503845"
         }
       },
       {
         "file": "complete-report-final-disney-checkpoint-5.jsonl",
-        "bytes": 9569997,
-        "sha256": "bc518f6f69cabfd0665139d9e888285be2fb446137259176790bf3e54e174a32",
+        "bytes": 9540341,
+        "sha256": "2ccf6e7a147b13d0d8e6ed604dd39d981b8ee05edf703c9e23a2eb8c5735a5e2",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9569997,
+          "bytes": 9540341,
           "declared_bytes_match": true,
-          "valid_json_lines": 13833,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 11022,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "bc518f6f69cabfd0665139d9e888285be2fb446137259176790bf3e54e174a32"
+          "sha256": "2ccf6e7a147b13d0d8e6ed604dd39d981b8ee05edf703c9e23a2eb8c5735a5e2"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-5.jsonl",
-        "bytes": 11682578,
-        "sha256": "f8169d959dc63e5e27db676b52165622946008b66ee394f45993e78ad0dcbf31",
+        "bytes": 11536454,
+        "sha256": "be414fc0e184698419ee6236ad7db8a84245d682f5667d3c2bca058ce55b3bd0",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11682578,
+          "bytes": 11536454,
           "declared_bytes_match": true,
-          "valid_json_lines": 16628,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 13647,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "f8169d959dc63e5e27db676b52165622946008b66ee394f45993e78ad0dcbf31"
+          "sha256": "be414fc0e184698419ee6236ad7db8a84245d682f5667d3c2bca058ce55b3bd0"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-10.jsonl",
-        "bytes": 12811473,
-        "sha256": "5722a700f32723912ff2eebaaa300cddde2277e0540b8cd8be314eab814ca46b",
+        "bytes": 12679638,
+        "sha256": "babb59db9f4bc5f5e856a4c683de21d6357a1a9f533e8533a1588f5502377d96",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 12811473,
+          "bytes": 12679638,
           "declared_bytes_match": true,
-          "valid_json_lines": 18236,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 15174,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "5722a700f32723912ff2eebaaa300cddde2277e0540b8cd8be314eab814ca46b"
+          "sha256": "babb59db9f4bc5f5e856a4c683de21d6357a1a9f533e8533a1588f5502377d96"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-15.jsonl",
-        "bytes": 14006901,
-        "sha256": "3b308c419c621b90c6f18a42a55cf11c10345523a60cea990c481e6080bcac68",
+        "bytes": 13681950,
+        "sha256": "7eb593c4425b519c4a6defc9194bdd31eddcc0d5e0642b192084c20575fe563a",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14006901,
+          "bytes": 13681950,
           "declared_bytes_match": true,
-          "valid_json_lines": 19843,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 16579,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "3b308c419c621b90c6f18a42a55cf11c10345523a60cea990c481e6080bcac68"
+          "sha256": "7eb593c4425b519c4a6defc9194bdd31eddcc0d5e0642b192084c20575fe563a"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-20.jsonl",
-        "bytes": 14735175,
-        "sha256": "e1c36ded492fd626710d4c2714289a9374ffffd212c83ea70f5a8703d820d12d",
+        "bytes": 14352461,
+        "sha256": "e269b3d1c06a71c8efc5ace7c94e1b9cd964421f00cbf418bc8374940e36abb8",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14735175,
+          "bytes": 14352461,
           "declared_bytes_match": true,
-          "valid_json_lines": 20876,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 17621,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "e1c36ded492fd626710d4c2714289a9374ffffd212c83ea70f5a8703d820d12d"
+          "sha256": "e269b3d1c06a71c8efc5ace7c94e1b9cd964421f00cbf418bc8374940e36abb8"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-5.jsonl",
-        "bytes": 8880390,
-        "sha256": "089d388ad6479a1507cd87f68585734f514446e727889d7f7f7518af4a2a5c98",
+        "bytes": 16663229,
+        "sha256": "1df1067bc61e1d93de1b420ab9c666368d3db01ae41acf4b42200b6868ad563b",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 8880390,
+          "bytes": 16663229,
           "declared_bytes_match": true,
-          "valid_json_lines": 11882,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 20259,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "089d388ad6479a1507cd87f68585734f514446e727889d7f7f7518af4a2a5c98"
+          "sha256": "1df1067bc61e1d93de1b420ab9c666368d3db01ae41acf4b42200b6868ad563b"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-10.jsonl",
-        "bytes": 10210632,
-        "sha256": "bfe22e9a3e5b6e10bc81a5f57c67712b6e79a6af6068076150b04ebe3595f87d",
+        "bytes": 9404982,
+        "sha256": "f58a61fc034fcbed6fb6d10a7b37288f510f41e6937bdb1f1d0f03d58e909e1d",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 10210632,
+          "bytes": 9404982,
           "declared_bytes_match": true,
-          "valid_json_lines": 13690,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 12170,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "bfe22e9a3e5b6e10bc81a5f57c67712b6e79a6af6068076150b04ebe3595f87d"
+          "sha256": "f58a61fc034fcbed6fb6d10a7b37288f510f41e6937bdb1f1d0f03d58e909e1d"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-15.jsonl",
-        "bytes": 11307621,
-        "sha256": "e17f90b8ae713ef05b7db95cece9ff45698a4c77127640516707525b85a05a2f",
+        "bytes": 10368722,
+        "sha256": "b67dfce09331ba23092dc34f2cf59dacd0203c00f93e50b607f9edc4bae613fa",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11307621,
+          "bytes": 10368722,
           "declared_bytes_match": true,
-          "valid_json_lines": 15277,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 13485,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "e17f90b8ae713ef05b7db95cece9ff45698a4c77127640516707525b85a05a2f"
+          "sha256": "b67dfce09331ba23092dc34f2cf59dacd0203c00f93e50b607f9edc4bae613fa"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-20.jsonl",
-        "bytes": 12492775,
-        "sha256": "c4b9a5018ac32d74726317fcdcfd62d169b9d35ab17f544d02c78720e8b557da",
+        "bytes": 11424590,
+        "sha256": "d910ac3a4027e8714ff187b984187bce538a39a4b00e1830db223ecfa053d88b",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 12492775,
+          "bytes": 11424590,
           "declared_bytes_match": true,
-          "valid_json_lines": 16892,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 14853,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "c4b9a5018ac32d74726317fcdcfd62d169b9d35ab17f544d02c78720e8b557da"
+          "sha256": "d910ac3a4027e8714ff187b984187bce538a39a4b00e1830db223ecfa053d88b"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-25.jsonl",
-        "bytes": 13653375,
-        "sha256": "0f5015aa2cd6410620916c7810392573ca4673f6a8b97ae5ab9b941f298299f4",
+        "bytes": 12386983,
+        "sha256": "b9e5d0da067dda31140cba844720382ce93adaafae5b8cdf5e4b22ae01003994",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13653375,
+          "bytes": 12386983,
           "declared_bytes_match": true,
-          "valid_json_lines": 18642,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 16199,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "0f5015aa2cd6410620916c7810392573ca4673f6a8b97ae5ab9b941f298299f4"
+          "sha256": "b9e5d0da067dda31140cba844720382ce93adaafae5b8cdf5e4b22ae01003994"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-30.jsonl",
-        "bytes": 14837488,
-        "sha256": "5bd97b4a818a8129062abd6ed3e0bf270bdbd6fedd39c3ee7dd4510887b122c0",
+        "bytes": 13235777,
+        "sha256": "a6043a3f6cb3d13f778183212c30c6cd19662b2f2c483f126d69822f1d8543b3",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14837488,
+          "bytes": 13235777,
           "declared_bytes_match": true,
-          "valid_json_lines": 20351,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 17485,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "5bd97b4a818a8129062abd6ed3e0bf270bdbd6fedd39c3ee7dd4510887b122c0"
+          "sha256": "a6043a3f6cb3d13f778183212c30c6cd19662b2f2c483f126d69822f1d8543b3"
         }
       }
     ],
     "complete_report": {
       "file": "complete-final-run.jsonl",
-      "bytes": 25435193,
-      "sha256": "be305811dffd0d60914e07206d80de6eecce182e7db91506b06e1c00c73d367f",
-      "events": 33214
+      "bytes": 28920175,
+      "sha256": "2e584d4f9dbac476afbbc9fe1ee39abdcc69941b746367adc53e66934534470e",
+      "events": 33781
     },
     "verification_limits": [
       "Actual API 36 TV emulator with the retained authorized account, real D-pad and native licensed playback. Physical TV/L1/HDR output was not exercised.",
@@ -862,68 +1015,503 @@
       "Existing dependencies/toolchain were reused, with original maintainer verification dates retained. Earlier events in original exports remain verbatim; current-build assertions use the final run cutoff and exact installed APK."
     ],
     "logging_failure": false,
-    "streaming_repair_source_verification": {
+    "loading_speed_verified": true,
+    "loading_speed_check": {
+      "operation_id": "4fc21380-0cc7-4751-9489-5a6517b6f04d",
+      "verified_utc": "2026-12-18T23:16:31.424605+00:00",
+      "release": "0.7.8-browsing-performance-private",
+      "apk_sha256": "0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533",
+      "comparison_release": "0.7.7-streaming-repair-private",
+      "comparison_apk_sha256": "d1a8127107f79346e1363016a727ea022b8e949bb5b7c1534b11aa736c7d0d91",
+      "measurement_scope": "Retained authorized emulator account and disk artwork; process cold starts and same-process revisits. Native polling adds measurement overhead.",
+      "timing_unit": "milliseconds, host input command through native actionable-screen observation; polling/ADB overhead included",
+      "table": [
+        {
+          "label": "cold_process_signed_in_main",
+          "samples_per_build": 3,
+          "before_ms": [
+            2016,
+            1593,
+            1359
+          ],
+          "after_ms": [
+            1609,
+            1687,
+            2765
+          ],
+          "before_median_ms": 1593,
+          "after_median_ms": 1687,
+          "median_reduction_percent": -5.9
+        },
+        {
+          "label": "marvel_first",
+          "samples_per_build": 3,
+          "before_ms": [
+            2421,
+            1672,
+            1562
+          ],
+          "after_ms": [
+            1515,
+            1062,
+            1344
+          ],
+          "before_median_ms": 1672,
+          "after_median_ms": 1344,
+          "median_reduction_percent": 19.6
+        },
+        {
+          "label": "marvel_revisit",
+          "samples_per_build": 3,
+          "before_ms": [
+            1734,
+            1875,
+            1672
+          ],
+          "after_ms": [
+            531,
+            453,
+            469
+          ],
+          "before_median_ms": 1734,
+          "after_median_ms": 469,
+          "median_reduction_percent": 73.0
+        },
+        {
+          "label": "genre_menu",
+          "samples_per_build": 3,
+          "before_ms": [
+            3188,
+            500,
+            516
+          ],
+          "after_ms": [
+            1531,
+            391,
+            453
+          ],
+          "before_median_ms": 516,
+          "after_median_ms": 453,
+          "median_reduction_percent": 12.2
+        },
+        {
+          "label": "comedy_first",
+          "samples_per_build": 3,
+          "before_ms": [
+            1329,
+            1015,
+            875
+          ],
+          "after_ms": [
+            515,
+            531,
+            515
+          ],
+          "before_median_ms": 1015,
+          "after_median_ms": 515,
+          "median_reduction_percent": 49.3
+        },
+        {
+          "label": "comedy_revisit",
+          "samples_per_build": 3,
+          "before_ms": [
+            828,
+            906,
+            906
+          ],
+          "after_ms": [
+            469,
+            453,
+            562
+          ],
+          "before_median_ms": 906,
+          "after_median_ms": 469,
+          "median_reduction_percent": 48.2
+        },
+        {
+          "label": "hulu_studios_first",
+          "samples_per_build": 3,
+          "before_ms": [
+            1547,
+            1921,
+            1890
+          ],
+          "after_ms": [
+            1516,
+            2187,
+            1609
+          ],
+          "before_median_ms": 1890,
+          "after_median_ms": 1609,
+          "median_reduction_percent": 14.9
+        },
+        {
+          "label": "hulu_studios_revisit",
+          "samples_per_build": 3,
+          "before_ms": [
+            1547,
+            1672,
+            1844
+          ],
+          "after_ms": [
+            516,
+            407,
+            406
+          ],
+          "before_median_ms": 1672,
+          "after_median_ms": 407,
+          "median_reduction_percent": 75.7
+        },
+        {
+          "label": "abc_first",
+          "samples_per_build": 3,
+          "before_ms": [
+            2390,
+            1953,
+            1875
+          ],
+          "after_ms": [
+            547,
+            531,
+            891
+          ],
+          "before_median_ms": 1953,
+          "after_median_ms": 547,
+          "median_reduction_percent": 72.0
+        },
+        {
+          "label": "abc_revisit",
+          "samples_per_build": 3,
+          "before_ms": [
+            1921,
+            1796,
+            1578
+          ],
+          "after_ms": [
+            500,
+            469,
+            422
+          ],
+          "before_median_ms": 1796,
+          "after_median_ms": 469,
+          "median_reduction_percent": 73.9
+        },
+        {
+          "label": "search_results",
+          "samples_per_build": 3,
+          "before_ms": [
+            2516,
+            2813,
+            2516
+          ],
+          "after_ms": [
+            1438,
+            1187,
+            1109
+          ],
+          "before_median_ms": 2516,
+          "after_median_ms": 1187,
+          "median_reduction_percent": 52.8
+        }
+      ],
+      "checks": {
+        "exact_installed_build_measured": true,
+        "all_native_cases_passed": true,
+        "same_33_remote_journeys": true,
+        "major_browse_and_search_medians_improved": true,
+        "actual_pooled_api_reuse": true,
+        "actual_gzip_api_responses": true,
+        "cached_catalog_displayed_without_api_request": true,
+        "real_visible_card_bitmaps_presented": true,
+        "no_artwork_http_failure": true,
+        "no_uncaught_or_logging_failure": true
+      },
+      "baseline_exports": [
+        {
+          "file": "baseline-complete-report-performance-baseline-1.jsonl",
+          "bytes": 8455229,
+          "sha256": "03aaac407ffe9c4e1eabc2a2d1371567d0812eb9ebe1ae404af631c42156eac6",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 8455229,
+            "declared_bytes_match": true,
+            "valid_json_lines": 11356,
+            "release": "0.7.7-streaming-repair-private",
+            "read_permission_granted": true,
+            "sha256": "03aaac407ffe9c4e1eabc2a2d1371567d0812eb9ebe1ae404af631c42156eac6"
+          }
+        },
+        {
+          "file": "baseline-complete-report-performance-baseline-2.jsonl",
+          "bytes": 9857277,
+          "sha256": "273d533217fc1a2b55336ce2451d0d9f4b4e75dba705351efa096b3c1b94bd6d",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 9857277,
+            "declared_bytes_match": true,
+            "valid_json_lines": 12749,
+            "release": "0.7.7-streaming-repair-private",
+            "read_permission_granted": true,
+            "sha256": "273d533217fc1a2b55336ce2451d0d9f4b4e75dba705351efa096b3c1b94bd6d"
+          }
+        },
+        {
+          "file": "baseline-complete-report-performance-baseline-3.jsonl",
+          "bytes": 11248189,
+          "sha256": "577ee0646df02ee8eb65aa1c8214464855aa9a9725d876708018b1096c7036ed",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 11248189,
+            "declared_bytes_match": true,
+            "valid_json_lines": 14124,
+            "release": "0.7.7-streaming-repair-private",
+            "read_permission_granted": true,
+            "sha256": "577ee0646df02ee8eb65aa1c8214464855aa9a9725d876708018b1096c7036ed"
+          }
+        }
+      ],
+      "measurement_exports": [
+        {
+          "file": "complete-report-performance-release-1.jsonl",
+          "bytes": 9122834,
+          "sha256": "8edb1e3fe126f3461833094427afd75540704720962bfa12817e73c81e96344a",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 9122834,
+            "declared_bytes_match": true,
+            "valid_json_lines": 12178,
+            "release": "0.7.8-browsing-performance-private",
+            "read_permission_granted": true,
+            "sha256": "8edb1e3fe126f3461833094427afd75540704720962bfa12817e73c81e96344a"
+          }
+        },
+        {
+          "file": "complete-report-performance-release-2.jsonl",
+          "bytes": 10374140,
+          "sha256": "1dffff06452d397b8cf543df36a3f82016b9795d85f729b1020c9a4f4bd338b8",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 10374140,
+            "declared_bytes_match": true,
+            "valid_json_lines": 13635,
+            "release": "0.7.8-browsing-performance-private",
+            "read_permission_granted": true,
+            "sha256": "1dffff06452d397b8cf543df36a3f82016b9795d85f729b1020c9a4f4bd338b8"
+          }
+        },
+        {
+          "file": "complete-report-performance-release-3.jsonl",
+          "bytes": 11663071,
+          "sha256": "685317e3985a73eed709baca693e9c894b79c39525b9a0ca21d3845748d91446",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 11663071,
+            "declared_bytes_match": true,
+            "valid_json_lines": 15140,
+            "release": "0.7.8-browsing-performance-private",
+            "read_permission_granted": true,
+            "sha256": "685317e3985a73eed709baca693e9c894b79c39525b9a0ca21d3845748d91446"
+          }
+        }
+      ],
+      "transport": {
+        "api_calls": 110,
+        "api_reused_connections": 104,
+        "api_tls_handshakes": 6,
+        "api_gzip_responses": 95,
+        "artwork_calls": 0,
+        "artwork_reused_connections": 0
+      },
+      "cached_browse_input_to_frame_ms": [
+        39,
+        26,
+        29,
+        33,
+        49,
+        29,
+        25,
+        36,
+        39,
+        35,
+        30
+      ],
+      "max_nonempty_feed_sources": 2,
+      "limits": [
+        "Three repeated measurements per case on the retained authorized API 36 emulator, with retained disk artwork. This is not physical-TV latency or an isolated network benchmark.",
+        "Cold process is not empty disk cache. Genre menu samples mix encrypted-menu cache hits/misses; exact native samples and original events are retained.",
+        "Search includes actual text dispatch, keyboard/dialog dismissal, debounce and native observation. App frame diagnostics separately start at the job; do not compare those shorter numbers directly with host measurements.",
+        "Native screen readiness is not a promise that every offscreen image has loaded. Actual bitmap presentation, artwork request outcomes, first-poster work and transport events are retained separately.",
+        "Cold-main startup is reported without an improvement claim. Its median/range and network variation remain visible; no authentication check was removed to obtain faster startup."
+      ],
       "outcome": "success",
-      "comparison_release": "0.7.6-watch-times-private",
+      "logging_failure": false
+    },
+    "performance_source_verification": {
+      "outcome": "success",
+      "comparison_release": "0.7.7-streaming-repair-private",
       "changed_runtime_files": [
         "app/build.gradle",
+        "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
+        "app/src/main/java/com/scotty/disneyhulutv/CatalogBrowser.java",
+        "app/src/main/java/com/scotty/disneyhulutv/CatalogMemoryCache.java",
+        "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
         "app/src/main/java/com/scotty/disneyhulutv/Diagnostics.java",
         "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
         "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
-        "app/src/main/java/com/scotty/disneyhulutv/TvUi.java"
+        "app/src/main/java/com/scotty/disneyhulutv/ProviderHttp.java",
+        "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
+        "app/src/main/java/com/scotty/disneyhulutv/UiData.java"
       ],
-      "all_other_ui_remote_mapping_arc_assets_and_lock_unchanged": true,
-      "movie_availability_message_and_action_focus_only": true,
-      "process_scoped_account_queue_verified": true,
-      "provider_auth_rotation_routes_queries_payloads_parser_and_pagination_unchanged": true,
-      "provider_work_changes_only_safe_cancellation_and_returned_availability": true,
-      "native_player_media_source_widevine_transport_track_preferences_and_progress_storage_byte_identical": true,
-      "main_changes_limited_to_documented_streaming_flow_repairs": true,
+      "native_player_drm_license_and_media_source_byte_identical": true,
+      "all_six_arc_sections_complete_lock_assets_and_other_screens_unchanged": true,
+      "episode_rows_keep_exact_styling_and_play_actions": true,
+      "rail_anchor_and_remote_mapping_preserved": true,
+      "provider_routes_queries_selected_playback_actions_and_rotation_preserved": true,
+      "existing_classification_and_set_parameters_byte_identical": true,
+      "progress_storage_history_and_formatting_byte_identical": true,
       "dependencies_unchanged": true
     },
     "runtime_source_changes": [
+      "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
+      "app/src/main/java/com/scotty/disneyhulutv/CatalogBrowser.java",
+      "app/src/main/java/com/scotty/disneyhulutv/CatalogMemoryCache.java",
+      "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
       "app/src/main/java/com/scotty/disneyhulutv/Diagnostics.java",
       "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
       "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
+      "app/src/main/java/com/scotty/disneyhulutv/ProviderHttp.java",
       "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
+      "app/src/main/java/com/scotty/disneyhulutv/UiData.java",
       "app/build.gradle"
     ]
   },
-  "verification_scope": "Integrated full-app streaming, remote, account lifecycle, cancellation and complete returned catalog audit",
+  "verification_scope": "Measured browsing performance and integrated real provider/native regression audit",
   "ui_only_update": false,
-  "background_trailer_verified": false,
+  "background_trailer_verified": true,
   "hulu_studios_update": false,
   "prior_real_playback_verification": {
-    "release": "0.7.6-watch-times-private",
-    "apk_sha256": "af52f966cde44e266e80dfdb28aaf70d10764b76b59e95a81401a46ef3452e98",
+    "release": "0.7.7-streaming-repair-private",
+    "apk_sha256": "d1a8127107f79346e1363016a727ea022b8e949bb5b7c1534b11aa736c7d0d91",
     "playback_verified": true,
     "player_session_and_rail_source_unchanged": false,
     "rail_top_focus_behavior_changed": false,
     "rail_poster_presentation_only_changed": false,
     "player_status_presentation_only_changed": false,
     "player_description_background_presentation_changed": false,
-    "existing_auth_and_playback_transport_methods_unchanged": true,
+    "existing_auth_and_playback_transport_methods_unchanged": false,
     "catalog_addition": null,
     "provider_catalog_source_unchanged": false,
+    "provider_json_transport_changed": true,
+    "native_player_media_and_license_transport_byte_identical": true,
+    "rail_preload_scheduling_and_progress_rebind_changed": true,
     "native_player_transport_and_ui_byte_identical": true,
     "only_safe_navigation_boundaries_added_to_auth": true
   },
   "publication": "Development upload authorized for main and testing; no release promotion.",
   "account_login_verified": true,
   "playback_verified": true,
-  "streaming_repair_verified": true,
-  "streaming_repair_check": {
-    "operation_id": "c21b80f1-3494-4e03-87a3-281074fa203a",
-    "time_utc": "2026-12-17T04:05:47.543277+00:00",
-    "release": "0.7.7-streaming-repair-private",
-    "apk_sha256": "d1a8127107f79346e1363016a727ea022b8e949bb5b7c1534b11aa736c7d0d91",
-    "scope_kind": "streaming_repair",
-    "scope": "Integrated full-app streaming, remote, account lifecycle, cancellation and complete returned catalog audit",
+  "performance_verified": true,
+  "performance_check": {
+    "operation_id": "32cfbacd-4b2d-4717-a8d1-78c8931389be",
+    "time_utc": "2026-12-18T23:44:52.507487+00:00",
+    "release": "0.7.8-browsing-performance-private",
+    "apk_sha256": "0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533",
+    "scope_kind": "browsing_performance",
+    "scope": "Measured browsing performance and integrated real provider/native regression audit",
     "checks": {
       "complete-integrated-run-matches-apk": true,
+      "background-trailer-real-run-matches-apk": true,
+      "background-trailer: main-focus-Search": true,
+      "background-trailer: search-query-focused": true,
+      "background-trailer: search-exact-title": true,
+      "background-trailer: description-controls-remain-actionable": true,
+      "disk-delivery-real-run-matches-apk": true,
+      "disk-delivery: main-focus-Search": true,
+      "disk-delivery: search-query-focused": true,
+      "disk-delivery: reopen-keeps-sign-in": true,
+      "disk-delivery: reopen-retains-watched-label": true,
+      "disk-delivery: real-artwork-search-Treasure Planet": true,
+      "disk-delivery: artwork-delivery-retains-native-controls-Treasure Planet": true,
+      "disk-delivery: real-artwork-search-The Black Cauldron": true,
+      "disk-delivery: artwork-delivery-retains-native-controls-The Black Cauldron": true,
+      "disk-delivery: real-artwork-search-The Great Mouse Detective": true,
+      "disk-delivery: artwork-delivery-retains-native-controls-The Great Mouse Detective": true,
+      "disk-delivery: real-artwork-search-Cool Runnings": true,
+      "disk-delivery: artwork-delivery-retains-native-controls-Cool Runnings": true,
+      "large-season-real-run-matches-apk": true,
+      "large-season: main-focus-Search": true,
+      "large-season: search-query-focused": true,
+      "large-season: search-exact-title": true,
+      "large-season: large-show-opens-seasons": true,
+      "large-season: large-season-one-selected": true,
+      "large-season: episode-focus-advances-1": true,
+      "large-season: episode-focus-advances-2": true,
+      "large-season: episode-focus-advances-3": true,
+      "large-season: episode-focus-advances-4": true,
+      "large-season: episode-focus-advances-5": true,
+      "large-season: episode-focus-advances-6": true,
+      "large-season: episode-focus-advances-7": true,
+      "large-season: episode-focus-advances-8": true,
+      "large-season: episode-focus-advances-9": true,
+      "large-season: episode-focus-advances-10": true,
+      "large-season: episode-focus-advances-11": true,
+      "large-season: episode-focus-advances-12": true,
+      "large-season: episode-focus-advances-13": true,
+      "large-season: episode-focus-advances-14": true,
+      "large-season: episode-focus-advances-15": true,
+      "large-season: episode-focus-advances-16": true,
+      "large-season: episode-focus-advances-17": true,
+      "large-season: episode-focus-advances-18": true,
+      "large-season: episode-focus-advances-19": true,
+      "large-season: episode-focus-advances-20": true,
+      "large-season: episode-focus-advances-21": true,
+      "large-season: episode-focus-advances-22": true,
+      "large-season: episode-focus-advances-23": true,
+      "large-season: episode-focus-advances-24": true,
+      "large-season: episode-focus-advances-25": true,
+      "large-season: episode-focus-advances-26": true,
+      "large-season: episode-focus-advances-27": true,
+      "large-season: episode-focus-advances-28": true,
+      "large-season: episode-focus-advances-29": true,
+      "large-season: episode-focus-advances-30": true,
+      "large-season: episode-focus-advances-31": true,
+      "large-season: episode-focus-advances-32": true,
+      "large-season: episode-focus-advances-33": true,
+      "large-season: episode-focus-advances-34": true,
+      "large-season: episode-focus-advances-35": true,
+      "large-season: episode-focus-advances-36": true,
+      "large-season: episode-focus-advances-37": true,
+      "large-season: episode-focus-advances-38": true,
+      "large-season: episode-focus-advances-39": true,
+      "large-season: episode-focus-advances-40": true,
+      "large-season: episode-focus-advances-41": true,
+      "large-season: episode-focus-advances-42": true,
+      "large-season: episode-focus-advances-43": true,
+      "large-season: episode-focus-advances-44": true,
+      "large-season: episode-focus-advances-45": true,
+      "large-season: more-than-one-provider-page-reachable": true,
+      "large-season: episode-pagination-has-no-next-page-button": true,
+      "superseded-search-real-run-matches-apk": true,
+      "superseded-search: main-focus-Search": true,
+      "superseded-search: latest-query-results-retained": true,
+      "superseded-search: stale-query-did-not-replace-result": true,
+      "superseded-search: search-has-no-recovery-dialog": true,
       "menu-reentry-real-run-matches-apk": true,
       "menu-reentry: main-focus-Disney+": true,
       "menu-reentry: genres-reentry-trigger-focused": true,
+      "menu-reentry: cached-menu-back-retains-studio": true,
       "menu-reentry: menu-reentry-restores-invoking-control": true,
       "menu-reentry: rapid-cancel-reopen-populates-real-menu": true,
       "menu-reentry: rapid-menu-reentry-has-actionable-focus": true,
@@ -1219,16 +1807,22 @@
       "controls-timeout-and-paused-back-observed": true,
       "home-return-paused": true,
       "accepted-account-after-reopen": true,
-      "abandoned-prefetch-recorded": true,
+      "obsolete-read-cancellation-recorded": true,
       "account-rotation-retained-and-reopen-passes": true,
+      "real-season-first-page-and-automatic-second-page": true,
       "watch-time-labels-survive-full-flow": true,
       "unavailable-title-keeps-own-kind-and-provider-reference": true,
       "background-trailer-real-first-frame-underlay": true,
+      "real-fresh-artwork-downloaded-and-decoded": true,
+      "fresh-bitmaps-delivered-before-disk-persistence": true,
+      "actual-async-disk-persistence-succeeded": true,
+      "real-visible-sized-card-bitmaps": true,
+      "real-transparent-studio-logos-retained": true,
       "no-uncaught-exception-or-logging-failure": true,
       "pending-root-back-reproduced-before-and-passes-now": true,
       "protected-source-and-complete-arc-preserved": true
     },
-    "check_count": 307,
+    "check_count": 390,
     "outcome": "success",
     "account_login_verified": true,
     "playback_verified": true,
@@ -1247,462 +1841,532 @@
     ],
     "source_verification": {
       "outcome": "success",
-      "comparison_release": "0.7.6-watch-times-private",
+      "comparison_release": "0.7.7-streaming-repair-private",
       "changed_runtime_files": [
         "app/build.gradle",
+        "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
+        "app/src/main/java/com/scotty/disneyhulutv/CatalogBrowser.java",
+        "app/src/main/java/com/scotty/disneyhulutv/CatalogMemoryCache.java",
+        "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
         "app/src/main/java/com/scotty/disneyhulutv/Diagnostics.java",
         "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
         "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
-        "app/src/main/java/com/scotty/disneyhulutv/TvUi.java"
+        "app/src/main/java/com/scotty/disneyhulutv/ProviderHttp.java",
+        "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
+        "app/src/main/java/com/scotty/disneyhulutv/UiData.java"
       ],
-      "all_other_ui_remote_mapping_arc_assets_and_lock_unchanged": true,
-      "movie_availability_message_and_action_focus_only": true,
-      "process_scoped_account_queue_verified": true,
-      "provider_auth_rotation_routes_queries_payloads_parser_and_pagination_unchanged": true,
-      "provider_work_changes_only_safe_cancellation_and_returned_availability": true,
-      "native_player_media_source_widevine_transport_track_preferences_and_progress_storage_byte_identical": true,
-      "main_changes_limited_to_documented_streaming_flow_repairs": true,
+      "native_player_drm_license_and_media_source_byte_identical": true,
+      "all_six_arc_sections_complete_lock_assets_and_other_screens_unchanged": true,
+      "episode_rows_keep_exact_styling_and_play_actions": true,
+      "rail_anchor_and_remote_mapping_preserved": true,
+      "provider_routes_queries_selected_playback_actions_and_rotation_preserved": true,
+      "existing_classification_and_set_parameters_byte_identical": true,
+      "progress_storage_history_and_formatting_byte_identical": true,
       "dependencies_unchanged": true
     },
     "original_exports": [
       {
-        "file": "complete-report-final-menu-reentry.jsonl",
-        "bytes": 16653764,
-        "sha256": "47c453cc696d7429e0a7d285bdaa34568d4af877c3429c9c25c2121acc40f2f3",
+        "file": "complete-report-final-disk-delivery.jsonl",
+        "bytes": 13433998,
+        "sha256": "88b3a76edfe3b377bb365695b2cc1b192fc34c9f968688e31ce473e451b2079f",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 16653764,
+          "bytes": 13433998,
           "declared_bytes_match": true,
-          "valid_json_lines": 22076,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 17200,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "47c453cc696d7429e0a7d285bdaa34568d4af877c3429c9c25c2121acc40f2f3"
+          "sha256": "88b3a76edfe3b377bb365695b2cc1b192fc34c9f968688e31ce473e451b2079f"
+        }
+      },
+      {
+        "file": "complete-report-final-large-season.jsonl",
+        "bytes": 14104963,
+        "sha256": "fb5b514e71ffe501d5c9c8565a9f56ecb4775c3a75f345363fdf81c98c114c79",
+        "receipt": {
+          "actual_content_uri_read": true,
+          "received_file_saved": true,
+          "filename": "diagnostic-report.jsonl",
+          "bytes": 14104963,
+          "declared_bytes_match": true,
+          "valid_json_lines": 17813,
+          "release": "0.7.8-browsing-performance-private",
+          "read_permission_granted": true,
+          "sha256": "fb5b514e71ffe501d5c9c8565a9f56ecb4775c3a75f345363fdf81c98c114c79"
+        }
+      },
+      {
+        "file": "complete-report-final-superseded-search.jsonl",
+        "bytes": 14220137,
+        "sha256": "3654e9cd178747b32701d5d10fa9381ffca7845ccb32a888a3405b2792fe9b72",
+        "receipt": {
+          "actual_content_uri_read": true,
+          "received_file_saved": true,
+          "filename": "diagnostic-report.jsonl",
+          "bytes": 14220137,
+          "declared_bytes_match": true,
+          "valid_json_lines": 18020,
+          "release": "0.7.8-browsing-performance-private",
+          "read_permission_granted": true,
+          "sha256": "3654e9cd178747b32701d5d10fa9381ffca7845ccb32a888a3405b2792fe9b72"
+        }
+      },
+      {
+        "file": "complete-report-final-menu-reentry.jsonl",
+        "bytes": 14306238,
+        "sha256": "631e1a9141f036c168ee21bf1de41be9d0ca61911be78f1376316bce20d08d16",
+        "receipt": {
+          "actual_content_uri_read": true,
+          "received_file_saved": true,
+          "filename": "diagnostic-report.jsonl",
+          "bytes": 14306238,
+          "declared_bytes_match": true,
+          "valid_json_lines": 18166,
+          "release": "0.7.8-browsing-performance-private",
+          "read_permission_granted": true,
+          "sha256": "631e1a9141f036c168ee21bf1de41be9d0ca61911be78f1376316bce20d08d16"
         }
       },
       {
         "file": "complete-report-final-unavailable-title.jsonl",
-        "bytes": 8580682,
-        "sha256": "0a0dd537639375875bc8a46605e130b4662ce544a4da5dd836d66772217c1737",
+        "bytes": 14572820,
+        "sha256": "a6d55062afcd44b29675534cd7d2033aa2cca2ec20e331169c7c30664406db4a",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 8580682,
+          "bytes": 14572820,
           "declared_bytes_match": true,
-          "valid_json_lines": 11597,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 18606,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "0a0dd537639375875bc8a46605e130b4662ce544a4da5dd836d66772217c1737"
+          "sha256": "a6d55062afcd44b29675534cd7d2033aa2cca2ec20e331169c7c30664406db4a"
         }
       },
       {
         "file": "complete-report-final-formats-specials.jsonl",
-        "bytes": 8880424,
-        "sha256": "b54b64afd44551e15dd2e7ce7b88b460a6aeee22076209721e426d63ba6e7271",
+        "bytes": 15191673,
+        "sha256": "fa18a8e30d186af46655bfad8510b089bf656f164ac8651b2c838d0d0e774044",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 8880424,
+          "bytes": 15191673,
           "declared_bytes_match": true,
-          "valid_json_lines": 12134,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 19207,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "b54b64afd44551e15dd2e7ce7b88b460a6aeee22076209721e426d63ba6e7271"
+          "sha256": "fa18a8e30d186af46655bfad8510b089bf656f164ac8651b2c838d0d0e774044"
         }
       },
       {
         "file": "complete-report-final-edges.jsonl",
-        "bytes": 9225158,
-        "sha256": "13e7511d924490bf86444cc9b86457f9a8bd6b14244cb56f9567614ce0cc1051",
+        "bytes": 15524880,
+        "sha256": "c6855479f8fb1fe928d63b89221ca85f53c789d9c9b648f992987b83a3dcb5e3",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9225158,
+          "bytes": 15524880,
           "declared_bytes_match": true,
-          "valid_json_lines": 12716,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 19751,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "13e7511d924490bf86444cc9b86457f9a8bd6b14244cb56f9567614ce0cc1051"
+          "sha256": "c6855479f8fb1fe928d63b89221ca85f53c789d9c9b648f992987b83a3dcb5e3"
         }
       },
       {
         "file": "complete-report-final-main.jsonl",
-        "bytes": 9333189,
-        "sha256": "94e2ea1b847f1ced5e919597c2a194f01190f04300c3b1497fe32db4ae18d7d7",
+        "bytes": 15998737,
+        "sha256": "5f68fba4f4115735f0c3a3dbb33e667736ba5918cacb88a659aad2e50323537a",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9333189,
+          "bytes": 15998737,
           "declared_bytes_match": true,
-          "valid_json_lines": 12908,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 20071,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "94e2ea1b847f1ced5e919597c2a194f01190f04300c3b1497fe32db4ae18d7d7"
+          "sha256": "5f68fba4f4115735f0c3a3dbb33e667736ba5918cacb88a659aad2e50323537a"
         }
       },
       {
         "file": "complete-report-final-movie.jsonl",
-        "bytes": 11004300,
-        "sha256": "c85d485897f517cedbca60214b511f205f844db5f46190a44b4841d3616a5b09",
+        "bytes": 9297735,
+        "sha256": "58534ce604d6e51c618e34db586e6a606d47cec907ed0640938fe507414ea41b",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11004300,
+          "bytes": 9297735,
           "declared_bytes_match": true,
-          "valid_json_lines": 16003,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 11779,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "c85d485897f517cedbca60214b511f205f844db5f46190a44b4841d3616a5b09"
+          "sha256": "58534ce604d6e51c618e34db586e6a606d47cec907ed0640938fe507414ea41b"
         }
       },
       {
         "file": "complete-report-final-show.jsonl",
-        "bytes": 12020628,
-        "sha256": "9bd8b9a34aea7e737dc9b45dcbc6377020a536fa614ed1fdaa2f5b72f73687f3",
+        "bytes": 10609835,
+        "sha256": "f3883356bfd93206ff6c2b48c0b126f46d27f92cb9028fcc019f878fed2db9a5",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 12020628,
+          "bytes": 10609835,
           "declared_bytes_match": true,
-          "valid_json_lines": 17733,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 13481,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "9bd8b9a34aea7e737dc9b45dcbc6377020a536fa614ed1fdaa2f5b72f73687f3"
+          "sha256": "f3883356bfd93206ff6c2b48c0b126f46d27f92cb9028fcc019f878fed2db9a5"
         }
       },
       {
         "file": "complete-report-final-single-season.jsonl",
-        "bytes": 12252914,
-        "sha256": "e0e4588377b0e223a1f47848109b5ff0fd0bbd0a2e2c4aaa0bda2743c4b44bda",
+        "bytes": 11152755,
+        "sha256": "bc8e6f7cda51ec34d991d789cd3b690ac1535d7846c52673e1a759f82ec2a480",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 12252914,
+          "bytes": 11152755,
           "declared_bytes_match": true,
-          "valid_json_lines": 18142,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 13904,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "e0e4588377b0e223a1f47848109b5ff0fd0bbd0a2e2c4aaa0bda2743c4b44bda"
+          "sha256": "bc8e6f7cda51ec34d991d789cd3b690ac1535d7846c52673e1a759f82ec2a480"
         }
       },
       {
         "file": "complete-report-final-library.jsonl",
-        "bytes": 13106326,
-        "sha256": "04c48931779adf96fab023f06499613ad84001eaf7e7352c4ec0af27f221e741",
+        "bytes": 11905918,
+        "sha256": "ea430be8c4394d7c00a0023a0d213166df2379784669e9ccf105c3cbdd78a761",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13106326,
+          "bytes": 11905918,
           "declared_bytes_match": true,
-          "valid_json_lines": 19057,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 14978,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "04c48931779adf96fab023f06499613ad84001eaf7e7352c4ec0af27f221e741"
+          "sha256": "ea430be8c4394d7c00a0023a0d213166df2379784669e9ccf105c3cbdd78a761"
         }
       },
       {
         "file": "complete-report-final-root-exit.jsonl",
-        "bytes": 13238916,
-        "sha256": "e15287e55ca3a4a79a77ae05470eac6333a3b91cfb0dbd4b682008270bbcdcee",
+        "bytes": 13865931,
+        "sha256": "2f5720533a8866ccd658c758255a4133ae3ff94aa5685f5e352f62539385c0f1",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13238916,
+          "bytes": 13865931,
           "declared_bytes_match": true,
-          "valid_json_lines": 19322,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 15739,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "e15287e55ca3a4a79a77ae05470eac6333a3b91cfb0dbd4b682008270bbcdcee"
+          "sha256": "2f5720533a8866ccd658c758255a4133ae3ff94aa5685f5e352f62539385c0f1"
         }
       },
       {
         "file": "complete-report-final-formats-animation.jsonl",
-        "bytes": 13820484,
-        "sha256": "7752070ccdddcfc687f96792fc962367bbca56502e69ca6b138534be8f47045e",
+        "bytes": 14293429,
+        "sha256": "c7eb29147153deb2c61f0ae5a4e4d03a12f969c2eaa8451e7e5c21ecce58caff",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13820484,
+          "bytes": 14293429,
           "declared_bytes_match": true,
-          "valid_json_lines": 20126,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 16305,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "7752070ccdddcfc687f96792fc962367bbca56502e69ca6b138534be8f47045e"
+          "sha256": "c7eb29147153deb2c61f0ae5a4e4d03a12f969c2eaa8451e7e5c21ecce58caff"
         }
       },
       {
         "file": "complete-report-final-formats-tv.jsonl",
-        "bytes": 15508163,
-        "sha256": "a92bfe80a0831be9619852842d1eba2202cfa2c90bb03bf0767156401ae658a6",
+        "bytes": 16000860,
+        "sha256": "04027077663a378014451229b6f14e6702974d6ed848f9ed2a96c54e1192e4ed",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15508163,
+          "bytes": 16000860,
           "declared_bytes_match": true,
-          "valid_json_lines": 21918,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 18525,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "a92bfe80a0831be9619852842d1eba2202cfa2c90bb03bf0767156401ae658a6"
+          "sha256": "04027077663a378014451229b6f14e6702974d6ed848f9ed2a96c54e1192e4ed"
         }
       },
       {
         "file": "complete-report-final-disney.jsonl",
-        "bytes": 9791240,
-        "sha256": "d59bf8c61580d7a0658617e028d6a1ba7f7a1b31840dcb9a5cd6961acc744d48",
+        "bytes": 9750567,
+        "sha256": "d54889663055806d3f2cbfdd72de9d4d6fadd5918965d7f10073c4570ce86f8c",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9791240,
+          "bytes": 9750567,
           "declared_bytes_match": true,
-          "valid_json_lines": 14089,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 11296,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "d59bf8c61580d7a0658617e028d6a1ba7f7a1b31840dcb9a5cd6961acc744d48"
+          "sha256": "d54889663055806d3f2cbfdd72de9d4d6fadd5918965d7f10073c4570ce86f8c"
         }
       },
       {
         "file": "complete-report-final-hulu.jsonl",
-        "bytes": 15314581,
-        "sha256": "5c29abf1da1bea3c87f253d4cd9ab67f979156b810c86ef43eb7e6eecef76b57",
+        "bytes": 14846991,
+        "sha256": "5e204adbc4a4720975c0d1bd6ff21fa7a94f33d881eb6b41d16ce3642aab065e",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15314581,
+          "bytes": 14846991,
           "declared_bytes_match": true,
-          "valid_json_lines": 21715,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 18274,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "5c29abf1da1bea3c87f253d4cd9ab67f979156b810c86ef43eb7e6eecef76b57"
+          "sha256": "5e204adbc4a4720975c0d1bd6ff21fa7a94f33d881eb6b41d16ce3642aab065e"
         }
       },
       {
         "file": "complete-report-final-genre-bindings.jsonl",
-        "bytes": 15345165,
-        "sha256": "3c57d617200dfbd0f65be44f0c5709f75ae5972e626e982bb7274830501254d2",
+        "bytes": 15033250,
+        "sha256": "a6d4e452392b34a032a0589afbe13e8fe756a88f473148d595ee254a9d4ce32e",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15345165,
+          "bytes": 15033250,
           "declared_bytes_match": true,
-          "valid_json_lines": 21766,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 18354,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "3c57d617200dfbd0f65be44f0c5709f75ae5972e626e982bb7274830501254d2"
+          "sha256": "a6d4e452392b34a032a0589afbe13e8fe756a88f473148d595ee254a9d4ce32e"
         }
       },
       {
         "file": "complete-report-final-genres.jsonl",
-        "bytes": 15078905,
-        "sha256": "c50d20c510c182c1e1e146a0d45bb5b404f7763bf8f7e01bc5603b6cf9e3a44e",
+        "bytes": 13421996,
+        "sha256": "986794d0fc810fab9cf244b3dbaf27bf3862c6107d800de78dd02b32656449f1",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15078905,
+          "bytes": 13421996,
           "declared_bytes_match": true,
-          "valid_json_lines": 20743,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 17763,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "c50d20c510c182c1e1e146a0d45bb5b404f7763bf8f7e01bc5603b6cf9e3a44e"
+          "sha256": "986794d0fc810fab9cf244b3dbaf27bf3862c6107d800de78dd02b32656449f1"
+        }
+      },
+      {
+        "file": "complete-report-final-background-trailer.jsonl",
+        "bytes": 13949802,
+        "sha256": "55dce88f9084be1b3e7ce4016525f4a8748c505a20b2d2d4595d027122503845",
+        "receipt": {
+          "actual_content_uri_read": true,
+          "received_file_saved": true,
+          "filename": "diagnostic-report.jsonl",
+          "bytes": 13949802,
+          "declared_bytes_match": true,
+          "valid_json_lines": 18165,
+          "release": "0.7.8-browsing-performance-private",
+          "read_permission_granted": true,
+          "sha256": "55dce88f9084be1b3e7ce4016525f4a8748c505a20b2d2d4595d027122503845"
         }
       },
       {
         "file": "complete-report-final-disney-checkpoint-5.jsonl",
-        "bytes": 9569997,
-        "sha256": "bc518f6f69cabfd0665139d9e888285be2fb446137259176790bf3e54e174a32",
+        "bytes": 9540341,
+        "sha256": "2ccf6e7a147b13d0d8e6ed604dd39d981b8ee05edf703c9e23a2eb8c5735a5e2",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9569997,
+          "bytes": 9540341,
           "declared_bytes_match": true,
-          "valid_json_lines": 13833,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 11022,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "bc518f6f69cabfd0665139d9e888285be2fb446137259176790bf3e54e174a32"
+          "sha256": "2ccf6e7a147b13d0d8e6ed604dd39d981b8ee05edf703c9e23a2eb8c5735a5e2"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-5.jsonl",
-        "bytes": 11682578,
-        "sha256": "f8169d959dc63e5e27db676b52165622946008b66ee394f45993e78ad0dcbf31",
+        "bytes": 11536454,
+        "sha256": "be414fc0e184698419ee6236ad7db8a84245d682f5667d3c2bca058ce55b3bd0",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11682578,
+          "bytes": 11536454,
           "declared_bytes_match": true,
-          "valid_json_lines": 16628,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 13647,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "f8169d959dc63e5e27db676b52165622946008b66ee394f45993e78ad0dcbf31"
+          "sha256": "be414fc0e184698419ee6236ad7db8a84245d682f5667d3c2bca058ce55b3bd0"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-10.jsonl",
-        "bytes": 12811473,
-        "sha256": "5722a700f32723912ff2eebaaa300cddde2277e0540b8cd8be314eab814ca46b",
+        "bytes": 12679638,
+        "sha256": "babb59db9f4bc5f5e856a4c683de21d6357a1a9f533e8533a1588f5502377d96",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 12811473,
+          "bytes": 12679638,
           "declared_bytes_match": true,
-          "valid_json_lines": 18236,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 15174,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "5722a700f32723912ff2eebaaa300cddde2277e0540b8cd8be314eab814ca46b"
+          "sha256": "babb59db9f4bc5f5e856a4c683de21d6357a1a9f533e8533a1588f5502377d96"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-15.jsonl",
-        "bytes": 14006901,
-        "sha256": "3b308c419c621b90c6f18a42a55cf11c10345523a60cea990c481e6080bcac68",
+        "bytes": 13681950,
+        "sha256": "7eb593c4425b519c4a6defc9194bdd31eddcc0d5e0642b192084c20575fe563a",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14006901,
+          "bytes": 13681950,
           "declared_bytes_match": true,
-          "valid_json_lines": 19843,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 16579,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "3b308c419c621b90c6f18a42a55cf11c10345523a60cea990c481e6080bcac68"
+          "sha256": "7eb593c4425b519c4a6defc9194bdd31eddcc0d5e0642b192084c20575fe563a"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-20.jsonl",
-        "bytes": 14735175,
-        "sha256": "e1c36ded492fd626710d4c2714289a9374ffffd212c83ea70f5a8703d820d12d",
+        "bytes": 14352461,
+        "sha256": "e269b3d1c06a71c8efc5ace7c94e1b9cd964421f00cbf418bc8374940e36abb8",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14735175,
+          "bytes": 14352461,
           "declared_bytes_match": true,
-          "valid_json_lines": 20876,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 17621,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "e1c36ded492fd626710d4c2714289a9374ffffd212c83ea70f5a8703d820d12d"
+          "sha256": "e269b3d1c06a71c8efc5ace7c94e1b9cd964421f00cbf418bc8374940e36abb8"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-5.jsonl",
-        "bytes": 8880390,
-        "sha256": "089d388ad6479a1507cd87f68585734f514446e727889d7f7f7518af4a2a5c98",
+        "bytes": 16663229,
+        "sha256": "1df1067bc61e1d93de1b420ab9c666368d3db01ae41acf4b42200b6868ad563b",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 8880390,
+          "bytes": 16663229,
           "declared_bytes_match": true,
-          "valid_json_lines": 11882,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 20259,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "089d388ad6479a1507cd87f68585734f514446e727889d7f7f7518af4a2a5c98"
+          "sha256": "1df1067bc61e1d93de1b420ab9c666368d3db01ae41acf4b42200b6868ad563b"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-10.jsonl",
-        "bytes": 10210632,
-        "sha256": "bfe22e9a3e5b6e10bc81a5f57c67712b6e79a6af6068076150b04ebe3595f87d",
+        "bytes": 9404982,
+        "sha256": "f58a61fc034fcbed6fb6d10a7b37288f510f41e6937bdb1f1d0f03d58e909e1d",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 10210632,
+          "bytes": 9404982,
           "declared_bytes_match": true,
-          "valid_json_lines": 13690,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 12170,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "bfe22e9a3e5b6e10bc81a5f57c67712b6e79a6af6068076150b04ebe3595f87d"
+          "sha256": "f58a61fc034fcbed6fb6d10a7b37288f510f41e6937bdb1f1d0f03d58e909e1d"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-15.jsonl",
-        "bytes": 11307621,
-        "sha256": "e17f90b8ae713ef05b7db95cece9ff45698a4c77127640516707525b85a05a2f",
+        "bytes": 10368722,
+        "sha256": "b67dfce09331ba23092dc34f2cf59dacd0203c00f93e50b607f9edc4bae613fa",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11307621,
+          "bytes": 10368722,
           "declared_bytes_match": true,
-          "valid_json_lines": 15277,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 13485,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "e17f90b8ae713ef05b7db95cece9ff45698a4c77127640516707525b85a05a2f"
+          "sha256": "b67dfce09331ba23092dc34f2cf59dacd0203c00f93e50b607f9edc4bae613fa"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-20.jsonl",
-        "bytes": 12492775,
-        "sha256": "c4b9a5018ac32d74726317fcdcfd62d169b9d35ab17f544d02c78720e8b557da",
+        "bytes": 11424590,
+        "sha256": "d910ac3a4027e8714ff187b984187bce538a39a4b00e1830db223ecfa053d88b",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 12492775,
+          "bytes": 11424590,
           "declared_bytes_match": true,
-          "valid_json_lines": 16892,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 14853,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "c4b9a5018ac32d74726317fcdcfd62d169b9d35ab17f544d02c78720e8b557da"
+          "sha256": "d910ac3a4027e8714ff187b984187bce538a39a4b00e1830db223ecfa053d88b"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-25.jsonl",
-        "bytes": 13653375,
-        "sha256": "0f5015aa2cd6410620916c7810392573ca4673f6a8b97ae5ab9b941f298299f4",
+        "bytes": 12386983,
+        "sha256": "b9e5d0da067dda31140cba844720382ce93adaafae5b8cdf5e4b22ae01003994",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13653375,
+          "bytes": 12386983,
           "declared_bytes_match": true,
-          "valid_json_lines": 18642,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 16199,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "0f5015aa2cd6410620916c7810392573ca4673f6a8b97ae5ab9b941f298299f4"
+          "sha256": "b9e5d0da067dda31140cba844720382ce93adaafae5b8cdf5e4b22ae01003994"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-30.jsonl",
-        "bytes": 14837488,
-        "sha256": "5bd97b4a818a8129062abd6ed3e0bf270bdbd6fedd39c3ee7dd4510887b122c0",
+        "bytes": 13235777,
+        "sha256": "a6043a3f6cb3d13f778183212c30c6cd19662b2f2c483f126d69822f1d8543b3",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14837488,
+          "bytes": 13235777,
           "declared_bytes_match": true,
-          "valid_json_lines": 20351,
-          "release": "0.7.7-streaming-repair-private",
+          "valid_json_lines": 17485,
+          "release": "0.7.8-browsing-performance-private",
           "read_permission_granted": true,
-          "sha256": "5bd97b4a818a8129062abd6ed3e0bf270bdbd6fedd39c3ee7dd4510887b122c0"
+          "sha256": "a6043a3f6cb3d13f778183212c30c6cd19662b2f2c483f126d69822f1d8543b3"
         }
       }
     ],
     "complete_report": {
       "file": "complete-final-run.jsonl",
-      "bytes": 25435193,
-      "sha256": "be305811dffd0d60914e07206d80de6eecce182e7db91506b06e1c00c73d367f",
-      "events": 33214
+      "bytes": 28920175,
+      "sha256": "2e584d4f9dbac476afbbc9fe1ee39abdcc69941b746367adc53e66934534470e",
+      "events": 33781
     },
     "verification_limits": [
       "Actual API 36 TV emulator with the retained authorized account, real D-pad and native licensed playback. Physical TV/L1/HDR output was not exercised.",
@@ -1712,18 +2376,556 @@
       "Provider-declared unavailable/empty pages retain a clear message and actionable focus. Other titles were not substituted. Current explicit availability results are recorded separately.",
       "Existing dependencies/toolchain were reused, with original maintainer verification dates retained. Earlier events in original exports remain verbatim; current-build assertions use the final run cutoff and exact installed APK."
     ],
-    "logging_failure": false
+    "logging_failure": false,
+    "loading_speed_verified": true,
+    "loading_speed_check": {
+      "operation_id": "4fc21380-0cc7-4751-9489-5a6517b6f04d",
+      "verified_utc": "2026-12-18T23:16:31.424605+00:00",
+      "release": "0.7.8-browsing-performance-private",
+      "apk_sha256": "0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533",
+      "comparison_release": "0.7.7-streaming-repair-private",
+      "comparison_apk_sha256": "d1a8127107f79346e1363016a727ea022b8e949bb5b7c1534b11aa736c7d0d91",
+      "measurement_scope": "Retained authorized emulator account and disk artwork; process cold starts and same-process revisits. Native polling adds measurement overhead.",
+      "timing_unit": "milliseconds, host input command through native actionable-screen observation; polling/ADB overhead included",
+      "table": [
+        {
+          "label": "cold_process_signed_in_main",
+          "samples_per_build": 3,
+          "before_ms": [
+            2016,
+            1593,
+            1359
+          ],
+          "after_ms": [
+            1609,
+            1687,
+            2765
+          ],
+          "before_median_ms": 1593,
+          "after_median_ms": 1687,
+          "median_reduction_percent": -5.9
+        },
+        {
+          "label": "marvel_first",
+          "samples_per_build": 3,
+          "before_ms": [
+            2421,
+            1672,
+            1562
+          ],
+          "after_ms": [
+            1515,
+            1062,
+            1344
+          ],
+          "before_median_ms": 1672,
+          "after_median_ms": 1344,
+          "median_reduction_percent": 19.6
+        },
+        {
+          "label": "marvel_revisit",
+          "samples_per_build": 3,
+          "before_ms": [
+            1734,
+            1875,
+            1672
+          ],
+          "after_ms": [
+            531,
+            453,
+            469
+          ],
+          "before_median_ms": 1734,
+          "after_median_ms": 469,
+          "median_reduction_percent": 73.0
+        },
+        {
+          "label": "genre_menu",
+          "samples_per_build": 3,
+          "before_ms": [
+            3188,
+            500,
+            516
+          ],
+          "after_ms": [
+            1531,
+            391,
+            453
+          ],
+          "before_median_ms": 516,
+          "after_median_ms": 453,
+          "median_reduction_percent": 12.2
+        },
+        {
+          "label": "comedy_first",
+          "samples_per_build": 3,
+          "before_ms": [
+            1329,
+            1015,
+            875
+          ],
+          "after_ms": [
+            515,
+            531,
+            515
+          ],
+          "before_median_ms": 1015,
+          "after_median_ms": 515,
+          "median_reduction_percent": 49.3
+        },
+        {
+          "label": "comedy_revisit",
+          "samples_per_build": 3,
+          "before_ms": [
+            828,
+            906,
+            906
+          ],
+          "after_ms": [
+            469,
+            453,
+            562
+          ],
+          "before_median_ms": 906,
+          "after_median_ms": 469,
+          "median_reduction_percent": 48.2
+        },
+        {
+          "label": "hulu_studios_first",
+          "samples_per_build": 3,
+          "before_ms": [
+            1547,
+            1921,
+            1890
+          ],
+          "after_ms": [
+            1516,
+            2187,
+            1609
+          ],
+          "before_median_ms": 1890,
+          "after_median_ms": 1609,
+          "median_reduction_percent": 14.9
+        },
+        {
+          "label": "hulu_studios_revisit",
+          "samples_per_build": 3,
+          "before_ms": [
+            1547,
+            1672,
+            1844
+          ],
+          "after_ms": [
+            516,
+            407,
+            406
+          ],
+          "before_median_ms": 1672,
+          "after_median_ms": 407,
+          "median_reduction_percent": 75.7
+        },
+        {
+          "label": "abc_first",
+          "samples_per_build": 3,
+          "before_ms": [
+            2390,
+            1953,
+            1875
+          ],
+          "after_ms": [
+            547,
+            531,
+            891
+          ],
+          "before_median_ms": 1953,
+          "after_median_ms": 547,
+          "median_reduction_percent": 72.0
+        },
+        {
+          "label": "abc_revisit",
+          "samples_per_build": 3,
+          "before_ms": [
+            1921,
+            1796,
+            1578
+          ],
+          "after_ms": [
+            500,
+            469,
+            422
+          ],
+          "before_median_ms": 1796,
+          "after_median_ms": 469,
+          "median_reduction_percent": 73.9
+        },
+        {
+          "label": "search_results",
+          "samples_per_build": 3,
+          "before_ms": [
+            2516,
+            2813,
+            2516
+          ],
+          "after_ms": [
+            1438,
+            1187,
+            1109
+          ],
+          "before_median_ms": 2516,
+          "after_median_ms": 1187,
+          "median_reduction_percent": 52.8
+        }
+      ],
+      "checks": {
+        "exact_installed_build_measured": true,
+        "all_native_cases_passed": true,
+        "same_33_remote_journeys": true,
+        "major_browse_and_search_medians_improved": true,
+        "actual_pooled_api_reuse": true,
+        "actual_gzip_api_responses": true,
+        "cached_catalog_displayed_without_api_request": true,
+        "real_visible_card_bitmaps_presented": true,
+        "no_artwork_http_failure": true,
+        "no_uncaught_or_logging_failure": true
+      },
+      "baseline_exports": [
+        {
+          "file": "baseline-complete-report-performance-baseline-1.jsonl",
+          "bytes": 8455229,
+          "sha256": "03aaac407ffe9c4e1eabc2a2d1371567d0812eb9ebe1ae404af631c42156eac6",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 8455229,
+            "declared_bytes_match": true,
+            "valid_json_lines": 11356,
+            "release": "0.7.7-streaming-repair-private",
+            "read_permission_granted": true,
+            "sha256": "03aaac407ffe9c4e1eabc2a2d1371567d0812eb9ebe1ae404af631c42156eac6"
+          }
+        },
+        {
+          "file": "baseline-complete-report-performance-baseline-2.jsonl",
+          "bytes": 9857277,
+          "sha256": "273d533217fc1a2b55336ce2451d0d9f4b4e75dba705351efa096b3c1b94bd6d",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 9857277,
+            "declared_bytes_match": true,
+            "valid_json_lines": 12749,
+            "release": "0.7.7-streaming-repair-private",
+            "read_permission_granted": true,
+            "sha256": "273d533217fc1a2b55336ce2451d0d9f4b4e75dba705351efa096b3c1b94bd6d"
+          }
+        },
+        {
+          "file": "baseline-complete-report-performance-baseline-3.jsonl",
+          "bytes": 11248189,
+          "sha256": "577ee0646df02ee8eb65aa1c8214464855aa9a9725d876708018b1096c7036ed",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 11248189,
+            "declared_bytes_match": true,
+            "valid_json_lines": 14124,
+            "release": "0.7.7-streaming-repair-private",
+            "read_permission_granted": true,
+            "sha256": "577ee0646df02ee8eb65aa1c8214464855aa9a9725d876708018b1096c7036ed"
+          }
+        }
+      ],
+      "measurement_exports": [
+        {
+          "file": "complete-report-performance-release-1.jsonl",
+          "bytes": 9122834,
+          "sha256": "8edb1e3fe126f3461833094427afd75540704720962bfa12817e73c81e96344a",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 9122834,
+            "declared_bytes_match": true,
+            "valid_json_lines": 12178,
+            "release": "0.7.8-browsing-performance-private",
+            "read_permission_granted": true,
+            "sha256": "8edb1e3fe126f3461833094427afd75540704720962bfa12817e73c81e96344a"
+          }
+        },
+        {
+          "file": "complete-report-performance-release-2.jsonl",
+          "bytes": 10374140,
+          "sha256": "1dffff06452d397b8cf543df36a3f82016b9795d85f729b1020c9a4f4bd338b8",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 10374140,
+            "declared_bytes_match": true,
+            "valid_json_lines": 13635,
+            "release": "0.7.8-browsing-performance-private",
+            "read_permission_granted": true,
+            "sha256": "1dffff06452d397b8cf543df36a3f82016b9795d85f729b1020c9a4f4bd338b8"
+          }
+        },
+        {
+          "file": "complete-report-performance-release-3.jsonl",
+          "bytes": 11663071,
+          "sha256": "685317e3985a73eed709baca693e9c894b79c39525b9a0ca21d3845748d91446",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 11663071,
+            "declared_bytes_match": true,
+            "valid_json_lines": 15140,
+            "release": "0.7.8-browsing-performance-private",
+            "read_permission_granted": true,
+            "sha256": "685317e3985a73eed709baca693e9c894b79c39525b9a0ca21d3845748d91446"
+          }
+        }
+      ],
+      "transport": {
+        "api_calls": 110,
+        "api_reused_connections": 104,
+        "api_tls_handshakes": 6,
+        "api_gzip_responses": 95,
+        "artwork_calls": 0,
+        "artwork_reused_connections": 0
+      },
+      "cached_browse_input_to_frame_ms": [
+        39,
+        26,
+        29,
+        33,
+        49,
+        29,
+        25,
+        36,
+        39,
+        35,
+        30
+      ],
+      "max_nonempty_feed_sources": 2,
+      "limits": [
+        "Three repeated measurements per case on the retained authorized API 36 emulator, with retained disk artwork. This is not physical-TV latency or an isolated network benchmark.",
+        "Cold process is not empty disk cache. Genre menu samples mix encrypted-menu cache hits/misses; exact native samples and original events are retained.",
+        "Search includes actual text dispatch, keyboard/dialog dismissal, debounce and native observation. App frame diagnostics separately start at the job; do not compare those shorter numbers directly with host measurements.",
+        "Native screen readiness is not a promise that every offscreen image has loaded. Actual bitmap presentation, artwork request outcomes, first-poster work and transport events are retained separately.",
+        "Cold-main startup is reported without an improvement claim. Its median/range and network variation remain visible; no authentication check was removed to obtain faster startup."
+      ],
+      "outcome": "success",
+      "logging_failure": false
+    }
   },
+  "loading_speed_verified": true,
+  "loading_speed_table": [
+    {
+      "label": "cold_process_signed_in_main",
+      "samples_per_build": 3,
+      "before_ms": [
+        2016,
+        1593,
+        1359
+      ],
+      "after_ms": [
+        1609,
+        1687,
+        2765
+      ],
+      "before_median_ms": 1593,
+      "after_median_ms": 1687,
+      "median_reduction_percent": -5.9
+    },
+    {
+      "label": "marvel_first",
+      "samples_per_build": 3,
+      "before_ms": [
+        2421,
+        1672,
+        1562
+      ],
+      "after_ms": [
+        1515,
+        1062,
+        1344
+      ],
+      "before_median_ms": 1672,
+      "after_median_ms": 1344,
+      "median_reduction_percent": 19.6
+    },
+    {
+      "label": "marvel_revisit",
+      "samples_per_build": 3,
+      "before_ms": [
+        1734,
+        1875,
+        1672
+      ],
+      "after_ms": [
+        531,
+        453,
+        469
+      ],
+      "before_median_ms": 1734,
+      "after_median_ms": 469,
+      "median_reduction_percent": 73.0
+    },
+    {
+      "label": "genre_menu",
+      "samples_per_build": 3,
+      "before_ms": [
+        3188,
+        500,
+        516
+      ],
+      "after_ms": [
+        1531,
+        391,
+        453
+      ],
+      "before_median_ms": 516,
+      "after_median_ms": 453,
+      "median_reduction_percent": 12.2
+    },
+    {
+      "label": "comedy_first",
+      "samples_per_build": 3,
+      "before_ms": [
+        1329,
+        1015,
+        875
+      ],
+      "after_ms": [
+        515,
+        531,
+        515
+      ],
+      "before_median_ms": 1015,
+      "after_median_ms": 515,
+      "median_reduction_percent": 49.3
+    },
+    {
+      "label": "comedy_revisit",
+      "samples_per_build": 3,
+      "before_ms": [
+        828,
+        906,
+        906
+      ],
+      "after_ms": [
+        469,
+        453,
+        562
+      ],
+      "before_median_ms": 906,
+      "after_median_ms": 469,
+      "median_reduction_percent": 48.2
+    },
+    {
+      "label": "hulu_studios_first",
+      "samples_per_build": 3,
+      "before_ms": [
+        1547,
+        1921,
+        1890
+      ],
+      "after_ms": [
+        1516,
+        2187,
+        1609
+      ],
+      "before_median_ms": 1890,
+      "after_median_ms": 1609,
+      "median_reduction_percent": 14.9
+    },
+    {
+      "label": "hulu_studios_revisit",
+      "samples_per_build": 3,
+      "before_ms": [
+        1547,
+        1672,
+        1844
+      ],
+      "after_ms": [
+        516,
+        407,
+        406
+      ],
+      "before_median_ms": 1672,
+      "after_median_ms": 407,
+      "median_reduction_percent": 75.7
+    },
+    {
+      "label": "abc_first",
+      "samples_per_build": 3,
+      "before_ms": [
+        2390,
+        1953,
+        1875
+      ],
+      "after_ms": [
+        547,
+        531,
+        891
+      ],
+      "before_median_ms": 1953,
+      "after_median_ms": 547,
+      "median_reduction_percent": 72.0
+    },
+    {
+      "label": "abc_revisit",
+      "samples_per_build": 3,
+      "before_ms": [
+        1921,
+        1796,
+        1578
+      ],
+      "after_ms": [
+        500,
+        469,
+        422
+      ],
+      "before_median_ms": 1796,
+      "after_median_ms": 469,
+      "median_reduction_percent": 73.9
+    },
+    {
+      "label": "search_results",
+      "samples_per_build": 3,
+      "before_ms": [
+        2516,
+        2813,
+        2516
+      ],
+      "after_ms": [
+        1438,
+        1187,
+        1109
+      ],
+      "before_median_ms": 2516,
+      "after_median_ms": 1187,
+      "median_reduction_percent": 52.8
+    }
+  ],
   "playback_retested": true,
   "background_trailer_preserved_verified": true,
-  "account_verification_scope": "Saved authorized account restored; no fresh sign-in or protected-profile challenge exercised",
+  "account_verification_scope": "Retained authorized account restored; no fresh sign-in or protected-profile challenge exercised",
   "verification_limits": [
     "Actual API 36 TV emulator with the retained authorized account, real D-pad and native licensed playback. Physical TV/L1/HDR output was not exercised.",
     "Fresh sign-in, protected other-profile/PIN/Junior challenges, unavailable subscriptions, live-event playback and injected network outages were not exercised. No emulator result is proof of those cases.",
     "Catalog actions, genre/studio membership, native controls, seasons/episodes, libraries, root exit/reopen, TV/Movies filters, specials and real media completion were checked. Completion used real near-end seeking and playback to the end, not a full uninterrupted watch-through. Native audio/subtitle menus were exercised; this is not an exhaustive language/codec matrix.",
     "Watch history/times persist locally per profile. Provider cloud progress synchronization is not claimed; no alternate provider route or stream was guessed.",
     "Provider-declared unavailable/empty pages retain a clear message and actionable focus. Other titles were not substituted. Current explicit availability results are recorded separately.",
-    "Existing dependencies/toolchain were reused, with original maintainer verification dates retained. Earlier events in original exports remain verbatim; current-build assertions use the final run cutoff and exact installed APK."
+    "Existing dependencies/toolchain were reused, with original maintainer verification dates retained. Earlier events in original exports remain verbatim; current-build assertions use the final run cutoff and exact installed APK.",
+    "Three repeated measurements per case on the retained authorized API 36 emulator, with retained disk artwork. This is not physical-TV latency or an isolated network benchmark.",
+    "Cold process is not empty disk cache. Genre menu samples mix encrypted-menu cache hits/misses; exact native samples and original events are retained.",
+    "Search includes actual text dispatch, keyboard/dialog dismissal, debounce and native observation. App frame diagnostics separately start at the job; do not compare those shorter numbers directly with host measurements.",
+    "Native screen readiness is not a promise that every offscreen image has loaded. Actual bitmap presentation, artwork request outcomes, first-poster work and transport events are retained separately.",
+    "Cold-main startup is reported without an improvement claim. Its median/range and network variation remain visible; no authentication check was removed to obtain faster startup."
   ],
   "evidence_scope": "Recorded actual signed APK run; not a new test performed during upload."
 }

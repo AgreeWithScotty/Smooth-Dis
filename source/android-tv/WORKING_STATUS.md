@@ -1,4 +1,41 @@
-# Working status — December 16, 2026
+# Working status — December 18, 2026
+
+## Current: 0.7.8 browsing performance
+
+Signed build `0.7.8-browsing-performance-private` (code 35), APK SHA-256
+`0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533`.
+Real loading measurements passed 33 before and 33 after samples. The matching-APK
+native/provider audit passed 390 checks across 22 stages: all six Disney studios,
+22 Hulu studio/network entries and 31 visible genres, licensed movie/episode
+playback with advancing decoded video, actual completion/return, remote controls,
+Back/exit/reopen, filters, libraries, saved watch times, automatic long-season
+paging, superseded search and the background trailer/circle fade.
+
+Median Marvel revisits fell from 1.734 to 0.469 seconds, Hulu studio revisits from
+1.672 to 0.407 seconds, ABC first entry from 1.953 to 0.547 seconds and Search
+from 2.516 to 1.187 seconds. Cold signed-in main was 1.593 before / 1.687 after;
+no startup improvement is claimed. These are three-sample API 36 TV emulator
+measurements with retained disk art and native/ADB polling overhead, not physical
+TV guarantees. All raw samples and original export receipts are retained.
+
+Catalog/session JSON and artwork now use the process-wide connection pool and
+gzip. Scoped memory caching, incremental first batches, deferred watch-state
+hydration and priority artwork remove blocking work. Disk decoding, persistence
+and amortized directory indexing/trimming run off the UI thread; fresh bitmaps
+do not wait for disk writes. Long seasons append pages before focus reaches them.
+The complete arc lock, native player/license/media source, remote mappings,
+existing parser/classification/source parameters and encrypted account storage
+are preserved. Source and APK are bound by `build-snapshot.json`.
+
+Debug/release compilation and both lint variants pass (zero errors). Exact proof
+and limits are in `design/BROWSING_PERFORMANCE.md`, `full-audit-run.json` and
+`account-check/performance-verification.json` under `evidence/releases/0.7.8/`.
+The existing GitHub workflow skips compilation without a wrapper; a green skip
+is not remote build proof. No public release is authorized; delivery is
+main/testing only. Dependencies/toolchain are unchanged; OkHttp 5.5.1 was
+reverified December 18 and other maintainer receipts keep their original dates.
+
+## Historical December 16 status
 
 ## Current: 0.7.7 integrated streaming repair
 

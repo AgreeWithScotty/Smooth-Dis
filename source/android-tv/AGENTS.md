@@ -1,5 +1,28 @@
 # Combined Disney+ / Hulu Android TV app
 
+- December 18 performance correction: verify real before/after loading speeds,
+  then rerun the full native/provider journeys before main/testing delivery.
+  Keep the arc and native player unchanged. Provider JSON/artwork share a
+  process-wide pool with gzip and redacted DNS/TLS/reuse/byte timings; never
+  evict that shared pool or cancel unrelated calls when a page closes.
+  Preserve safe token rotation while abandoning obsolete idempotent reads.
+  Catalog caching is bounded and scoped to a freshly verified profile and its
+  restrictions/context, expires after two minutes, and never grants auth.
+  Catalog reads may reuse a verified profile for 30 seconds; playback/profile
+  selection keep independent checks. Invalidate on profile/context/sign-out and
+  Watchlist mutations. Preserve exact provider references, parameters and filters.
+  Show matching inline/first-batch titles without filling a 40-title waterfall;
+  hydrate optional watch state after display. Search must not wait for posters.
+  Keep disk bitmap decoding off the UI thread and prioritize visible art over
+  distant preload. Preserve logo alpha and the selected title's own artwork.
+  Deliver fresh bitmaps before asynchronous disk persistence; bound that writer's
+  task/byte queue and amortize off-UI cache indexing/trimming. Cache-only native
+  tests must retain sign-in, profile and saved watch state.
+  Long seasons append pages ahead of selection; do not fetch every page first.
+  Record every native timing sample and original report; retain cache/polling
+  limits. Do not call cold startup faster when the measured median is higher,
+  or count GitHub's wrapper-missing workflow skip as a successful compilation.
+
 - December 16 whole-app correction: verify streaming journeys together, using
   actual D-pad input and licensed playback. Back cancels pending catalog/profile
   reads or playback preparation before the root exit confirmation. Abandon stale

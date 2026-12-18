@@ -14,8 +14,20 @@ import java.util.concurrent.*;
 /** Bounded, credential-free public artwork loader. URLs and image payloads are never logged. */
 final class ArtworkLoader {
     private final Diagnostics log;
-    private final ExecutorService pool=Executors.newFixedThreadPool(6);
-    private final ExecutorService secondary=Executors.newFixedThreadPool(2);
+    private final ThreadPoolExecutor pool=priorityPool(2),secondary=priorityPool(2),ahead=priorityPool(4);
+    private final ThreadPoolExecutor diskWriter=new ThreadPoolExecutor(1,1,0,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<>(16),r->{Thread t=new Thread(r,"DisneyArtworkDisk");t.setPriority(Thread.MIN_PRIORITY);return t;});
+    private final java.util.concurrent.atomic.AtomicLong pendingDiskBytes=new java.util.concurrent.atomic.AtomicLong();
+    private long diskBytes=-1,nextTrimAt;
+    private static final java.util.concurrent.atomic.AtomicLong SEQUENCE=new java.util.concurrent.atomic.AtomicLong();
+    private final ConcurrentHashMap<String,Work> queued=new ConcurrentHashMap<>();
+    private static ThreadPoolExecutor priorityPool(int count){return new ThreadPoolExecutor(count,count,0,TimeUnit.MILLISECONDS,new PriorityBlockingQueue<>());}
+    private final class Work implements Runnable,Comparable<Work>{
+        final long order=SEQUENCE.incrementAndGet();final Runnable action;final String address;volatile int priority;volatile ThreadPoolExecutor scheduler;
+        Work(String address,int priority,ThreadPoolExecutor scheduler,Runnable action){this.address=address;this.priority=priority;this.scheduler=scheduler;this.action=action;}
+        @Override public int compareTo(Work other){int value=Integer.compare(priority,other.priority);return value!=0?value:Long.compare(order,other.order);}
+        @Override public void run(){queued.remove(address,this);action.run();}
+        synchronized void promote(ThreadPoolExecutor target,int value){if(value>=priority||!scheduler.remove(this))return;priority=value;scheduler=target;target.execute(this);}
+    }
     private final Handler main=new Handler(Looper.getMainLooper());
     private final Set<Diagnostics.Operation> operations=ConcurrentHashMap.newKeySet();
     private final LruCache<String,Bitmap> cache=new LruCache<>(64*1024*1024){@Override protected int sizeOf(String key,Bitmap b){return b.getAllocationByteCount();}};
@@ -24,15 +36,15 @@ final class ArtworkLoader {
     private final Set<ImageView> wholeCircleArt=Collections.newSetFromMap(new WeakHashMap<>());
     private final File disk;
     private volatile boolean closed;
-    ArtworkLoader(Context context,Diagnostics log){this.log=log;disk=new File(context.getCacheDir(),"catalog-art");if(!disk.exists()&&!disk.mkdirs())log.event("artwork_disk_cache","artwork_cache","failure",null,Diagnostics.obj("directory_unavailable",true));}
+    ArtworkLoader(Context context,Diagnostics log){this.log=log;disk=new File(context.getCacheDir(),"catalog-art");if(!disk.exists()&&!disk.mkdirs())log.event("artwork_disk_cache","artwork_cache","failure",null,Diagnostics.obj("directory_unavailable",true));diskWriter.execute(()->{try{initializeDisk();}catch(Exception error){log.event("artwork_disk_index","artwork_cache","failure",null,Diagnostics.exception(error));}});}
     private File file(String address){try{byte[] digest=java.security.MessageDigest.getInstance("SHA-256").digest(address.getBytes(java.nio.charset.StandardCharsets.UTF_8));char[] hex="0123456789abcdef".toCharArray();StringBuilder key=new StringBuilder(64);for(byte b:digest)key.append(hex[(b&255)>>>4]).append(hex[b&15]);return new File(disk,key+".img");}catch(Exception error){throw new IllegalStateException(error);}}
-    Bitmap cached(String address){if(address==null||address.isEmpty())return null;Bitmap result=cache.get(address);if(result!=null)return result;File saved=file(address);if(saved.isFile())try{Bitmap bitmap=read(saved);cache.put(address,bitmap);saved.setLastModified(System.currentTimeMillis());return bitmap;}catch(Exception error){boolean removed=saved.delete();log.event("artwork_disk_read","artwork_cache","failure",null,Diagnostics.obj("exception",Diagnostics.exception(error),"invalid_cache_removed",removed));}return null;}
+    Bitmap cached(String address){return address==null||address.isEmpty()?null:cache.get(address);}
     boolean ready(String address){return address==null||address.isEmpty()||cache.get(address)!=null||file(address).isFile()||SystemClock.elapsedRealtime()-failures.getOrDefault(address,Long.MIN_VALUE/2)<30000;}
     void show(ImageView view,String address){show(view,address,false);}
     void show(ImageView view,String address,boolean preserve){
         view.setTag(address);Bitmap bitmap=cached(address);if(bitmap!=null){present(view,bitmap);return;}
         if(!preserve)view.setImageDrawable(new ColorDrawable(0xff181a18));if(address==null||address.isEmpty())return;
-        preload(address).thenAccept(loaded->main.post(()->{if(!closed&&address.equals(view.getTag())&&loaded!=null)present(view,loaded);}));
+        preload(address,pool,0).thenAccept(loaded->main.post(()->{if(!closed&&address.equals(view.getTag())&&loaded!=null)present(view,loaded);}));
     }
     void containCircleArt(ImageView view){
         wholeCircleArt.add(view);if(view.getDrawable() instanceof BitmapDrawable current)present(view,current.getBitmap());
@@ -193,37 +205,64 @@ final class ArtworkLoader {
         }
         @Override public void setAlpha(int alpha){paint.setAlpha(alpha);}@Override public void setColorFilter(ColorFilter filter){paint.setColorFilter(filter);}@Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
     }
-    CompletableFuture<Void> prepare(List<CatalogBrowser.Row> rows,int start,int end,boolean heroes){List<CompletableFuture<Bitmap>> work=new ArrayList<>();for(int i=Math.max(0,start);i<Math.min(rows.size(),end);i++){UiData.Art art=rows.get(i).info().art();work.add(preload(art.poster()));if(heroes){work.add(preload(art.hero(),secondary));work.add(preload(art.logo(),secondary));}}return CompletableFuture.allOf(work.toArray(new CompletableFuture<?>[0]));}
-    CompletableFuture<Bitmap> preload(String address){return preload(address,pool);}
-    private CompletableFuture<Bitmap> preload(String address,ExecutorService scheduler){
+    CompletableFuture<Void> prepare(List<CatalogBrowser.Row> rows,int start,int end,boolean heroes){List<CompletableFuture<Bitmap>> work=new ArrayList<>();for(int i=Math.max(0,start);i<Math.min(rows.size(),end);i++){UiData.Art art=rows.get(i).info().art();work.add(preload(art.poster(),pool,0));if(heroes){work.add(preload(art.hero(),secondary,0));work.add(preload(art.logo(),secondary,0));}}return CompletableFuture.allOf(work.toArray(new CompletableFuture<?>[0]));}
+    CompletableFuture<Bitmap> preload(String address){return preload(address,pool,0);}
+    CompletableFuture<Bitmap> preloadAhead(String address){return preload(address,ahead,2);}
+    private CompletableFuture<Bitmap> preload(String address,ThreadPoolExecutor scheduler){return preload(address,scheduler,0);}
+    private CompletableFuture<Bitmap> preload(String address,ThreadPoolExecutor scheduler,int priority){
         if(closed||address==null||address.isEmpty())return CompletableFuture.completedFuture(null);Bitmap bitmap=cache.get(address);if(bitmap!=null)return CompletableFuture.completedFuture(bitmap);
-        CompletableFuture<Bitmap> existing=flights.get(address);if(existing!=null)return existing;
+        CompletableFuture<Bitmap> existing=flights.get(address);if(existing!=null){Work work=queued.get(address);if(work!=null)work.promote(scheduler,priority);return existing;}
         CompletableFuture<Bitmap> result=new CompletableFuture<>();existing=flights.putIfAbsent(address,result);if(existing!=null)return existing;
         if(SystemClock.elapsedRealtime()-failures.getOrDefault(address,Long.MIN_VALUE/2)<30000){flights.remove(address,result);result.complete(null);return result;}
-        try{scheduler.execute(()->{
+        try{Work task=new Work(address,priority,scheduler,()->{
             Diagnostics.Operation op=new Diagnostics.Operation("artwork");operations.add(op);long started=SystemClock.elapsedRealtime();
             try{
-                File saved=file(address);if(saved.isFile()){Bitmap loaded=read(saved);cache.put(address,loaded);saved.setLastModified(System.currentTimeMillis());result.complete(loaded);op.finish(log,"success",Diagnostics.obj("cache","disk","credential_headers_sent",false));return;}
+                File saved=file(address);if(saved.isFile())try{Bitmap loaded=read(saved);cache.put(address,loaded);saved.setLastModified(System.currentTimeMillis());result.complete(loaded);op.finish(log,"success",Diagnostics.obj("cache","disk","credential_headers_sent",false,"disk_decode_off_ui_thread",true));return;}catch(IOException error){boolean removed=saved.delete();log.event("artwork_disk_read","artwork_cache","failure",op,Diagnostics.obj("exception",Diagnostics.exception(error),"invalid_cache_removed",removed,"network_retry",true));}
                 String url=address;byte[] bytes=null;
                 for(int hop=0;hop<4;hop++){
-                    if(!PlaybackPlan.https(url))throw new IOException("Unsupported artwork destination");op.check();HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
+                    if(!PlaybackPlan.https(url))throw new IOException("Unsupported artwork destination");op.check();String attempt=UUID.randomUUID().toString();okhttp3.Request request=new okhttp3.Request.Builder().url(url).header("User-Agent",DisneyAuth.userAgent()).build();
+                    okhttp3.Call call=ProviderHttp.ART.newCall(ProviderHttp.traced(request,log,op,"artwork",attempt));Runnable cancellation=call::cancel;op.onCancel(cancellation);
                     try{
-                        op.add(c);c.setConnectTimeout(12000);c.setReadTimeout(15000);c.setInstanceFollowRedirects(false);c.setUseCaches(false);c.setRequestProperty("User-Agent",DisneyAuth.userAgent());
-                        int status=c.getResponseCode();log.event("artwork_http","artwork",status>=200&&status<300?"success":status>=300&&status<400?"progress":"failure",op,Diagnostics.obj("attempt_id",UUID.randomUUID().toString(),"http_status",status,"route",Diagnostics.route(url),"redirect_hop",hop,"elapsed_ms",SystemClock.elapsedRealtime()-started));
-                        if(status>=300&&status<400){url=new URI(url).resolve(c.getHeaderField("Location")).toString();continue;}
+                        try(okhttp3.Response response=call.execute()){
+                        int status=response.code();log.event("artwork_http","artwork",status>=200&&status<300?"success":status>=300&&status<400?"progress":"failure",op,Diagnostics.obj("attempt_id",attempt,"http_status",status,"route",Diagnostics.route(url),"redirect_hop",hop,"elapsed_ms",SystemClock.elapsedRealtime()-started));
+                        if(status>=300&&status<400){url=new URI(url).resolve(response.header("Location")).toString();continue;}
                         if(status!=200)throw new IOException("Artwork HTTP failure");ByteArrayOutputStream output=new ByteArrayOutputStream();
-                        try(InputStream input=c.getInputStream()){byte[] buffer=new byte[8192];int count;while((count=input.read(buffer))!=-1){op.check();if(output.size()+count>6*1024*1024)throw new IOException("Artwork too large");output.write(buffer,0,count);}}
+                        if(response.body()==null)throw new IOException("Artwork body missing");try(InputStream input=response.body().byteStream()){byte[] buffer=new byte[8192];int count;while((count=input.read(buffer))!=-1){op.check();if(output.size()+count>6*1024*1024)throw new IOException("Artwork too large");output.write(buffer,0,count);}}
                         bytes=output.toByteArray();break;
-                    }finally{op.remove(c);c.disconnect();}
+                        }
+                    }finally{op.removeCancel(cancellation);}
                 }
                 if(bytes==null)throw new IOException("Artwork redirect limit");Bitmap loaded=decode(bytes);
-                op.check();if(closed)throw new InterruptedIOException("Artwork loader closed");cache.put(address,loaded);failures.remove(address);try{File temporary=new File(disk,file(address).getName()+".part");java.nio.file.Files.write(temporary.toPath(),bytes);java.nio.file.Files.move(temporary.toPath(),file(address).toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);trimDisk();}catch(Exception error){log.event("artwork_disk_write","artwork_cache","failure",op,Diagnostics.exception(error));}result.complete(loaded);
-                op.finish(log,"success",Diagnostics.obj("bytes",bytes.length,"width",loaded.getWidth(),"height",loaded.getHeight(),"credential_headers_sent",false));
+                op.check();if(closed)throw new InterruptedIOException("Artwork loader closed");cache.put(address,loaded);failures.remove(address);result.complete(loaded);
+                boolean queued=queueDiskWrite(file(address),bytes,op);
+                op.finish(log,"success",Diagnostics.obj("bytes",bytes.length,"width",loaded.getWidth(),"height",loaded.getHeight(),"credential_headers_sent",false,"disk_write_async",queued,"disk_persistence_required_for_display",false));
             }catch(Exception error){failures.put(address,SystemClock.elapsedRealtime());op.finish(log,op.cancelled?"cancel":"failure",Diagnostics.exception(error));result.complete(null);}finally{operations.remove(op);flights.remove(address,result);}
-        });}catch(RejectedExecutionException error){flights.remove(address,result);result.complete(null);log.event("artwork_queue","artwork_cache","cancel",null,Diagnostics.obj("loader_closed",closed,"exception",Diagnostics.exception(error)));}return result;
+        });queued.put(address,task);scheduler.execute(task);}catch(RejectedExecutionException error){queued.remove(address);flights.remove(address,result);result.complete(null);log.event("artwork_queue","artwork_cache","cancel",null,Diagnostics.obj("loader_closed",closed,"exception",Diagnostics.exception(error)));}return result;
     }
     private Bitmap read(File saved)throws IOException{if(saved.length()>6*1024*1024)throw new IOException("Artwork cache exceeds size limit");return decode(java.nio.file.Files.readAllBytes(saved.toPath()));}
     private Bitmap decode(byte[] bytes)throws IOException{BitmapFactory.Options options=new BitmapFactory.Options();options.inJustDecodeBounds=true;BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);options.inSampleSize=1;while(options.outWidth/options.inSampleSize>1400||options.outHeight/options.inSampleSize>1400)options.inSampleSize*=2;options.inJustDecodeBounds=false;Bitmap b=BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);if(b==null)throw new IOException("Artwork decode failed");return b;}
-    private synchronized void trimDisk(){File[] files=disk.listFiles((d,name)->name.endsWith(".img"));if(files==null)return;long size=0;for(File f:files)size+=f.length();if(size<=128L*1024*1024)return;Arrays.sort(files,Comparator.comparingLong(File::lastModified));for(File f:files){long bytes=f.length();if(f.delete())size-=bytes;if(size<=112L*1024*1024)break;}}
-    void close(){closed=true;for(CompletableFuture<Bitmap> pending:flights.values())pending.complete(null);Thread cleanup=new Thread(()->{for(Diagnostics.Operation op:operations)op.cancel();pool.shutdownNow();secondary.shutdownNow();cache.evictAll();},"ArtworkCleanup");cleanup.start();}
+    private void initializeDisk()throws IOException{long start=SystemClock.elapsedRealtime();File[] files=disk.listFiles((d,name)->name.endsWith(".img"));if(files==null)throw new IOException("Artwork cache listing unavailable");diskBytes=0;for(File f:files)diskBytes+=f.length();if(!closed&&diskBytes>128L*1024*1024)trimDisk();log.event("artwork_disk_index","artwork_cache",closed?"cancel":"success",null,Diagnostics.obj("elapsed_ms",SystemClock.elapsedRealtime()-start,"files_scanned",files.length,"disk_bytes",diskBytes,"off_ui_thread",true,"delivery_not_blocked",true));}
+    private boolean queueDiskWrite(File saved,byte[] bytes,Diagnostics.Operation source){
+        long queued=pendingDiskBytes.addAndGet(bytes.length);
+        if(closed||queued>8L*1024*1024){pendingDiskBytes.addAndGet(-bytes.length);log.event("artwork_disk_queue","artwork_cache","cancel",source,Diagnostics.obj("reason",closed?"loader_closed":"bounded_queue","bitmap_delivered",true,"queued_bytes",queued,"budget_bytes",8L*1024*1024));return false;}
+        try{diskWriter.execute(()->persistArt(saved,bytes,source));return true;}
+        catch(RejectedExecutionException error){pendingDiskBytes.addAndGet(-bytes.length);log.event("artwork_disk_queue","artwork_cache","cancel",source,Diagnostics.obj("bitmap_delivered",true,"exception",Diagnostics.exception(error)));return false;}
+    }
+    private void persistArt(File saved,byte[] bytes,Diagnostics.Operation source){
+        long start=SystemClock.elapsedRealtime();File temporary=new File(disk,saved.getName()+"."+UUID.randomUUID()+".part");
+        try{
+            if(closed){log.event("artwork_disk_write","artwork_cache","cancel",source,Diagnostics.obj("reason","loader_closed","bitmap_delivered",true));return;}
+            if(diskBytes<0)initializeDisk();long previous=saved.isFile()?saved.length():0;
+            if(diskBytes+bytes.length-previous>128L*1024*1024){if(SystemClock.elapsedRealtime()>=nextTrimAt)trimDisk();if(diskBytes+bytes.length-previous>128L*1024*1024){log.event("artwork_disk_write","artwork_cache","cancel",source,Diagnostics.obj("reason","cache_capacity","bitmap_delivered",true,"disk_bytes",diskBytes));return;}}
+            java.nio.file.Files.write(temporary.toPath(),bytes);java.nio.file.Files.move(temporary.toPath(),saved.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);diskBytes+=bytes.length-previous;
+            log.event("artwork_disk_write","artwork_cache","success",source,Diagnostics.obj("bytes",bytes.length,"elapsed_ms",SystemClock.elapsedRealtime()-start,"disk_bytes",diskBytes,"delivery_not_blocked",true,"off_ui_thread",true));
+        }catch(Exception error){log.event("artwork_disk_write","artwork_cache",closed||Thread.currentThread().isInterrupted()?"cancel":"failure",source,Diagnostics.obj("elapsed_ms",SystemClock.elapsedRealtime()-start,"bitmap_delivered",true,"exception",Diagnostics.exception(error)));}
+        finally{if(temporary.exists()&&!temporary.delete())log.event("artwork_disk_temporary_cleanup","artwork_cache","failure",source,Diagnostics.obj("temporary_cleanup_failed",true));pendingDiskBytes.addAndGet(-bytes.length);}
+    }
+    private void trimDisk()throws IOException{
+        long start=SystemClock.elapsedRealtime();nextTrimAt=start+30000;File[] files=disk.listFiles((d,name)->name.endsWith(".img"));if(files==null)throw new IOException("Artwork cache listing unavailable");long size=0;int removed=0;for(File f:files)size+=f.length();
+        Arrays.sort(files,Comparator.comparingLong(File::lastModified));for(File f:files){if(size<=112L*1024*1024)break;long count=f.length();if(f.delete()){size-=count;removed++;}}diskBytes=size;
+        log.event("artwork_disk_trim","artwork_cache",size<=128L*1024*1024?"success":"failure",null,Diagnostics.obj("elapsed_ms",SystemClock.elapsedRealtime()-start,"files_scanned",files.length,"files_removed",removed,"disk_bytes",size,"delivery_not_blocked",true,"off_ui_thread",true));
+    }
+    void close(){closed=true;for(CompletableFuture<Bitmap> pending:flights.values())pending.complete(null);Thread cleanup=new Thread(()->{for(Diagnostics.Operation op:operations)op.cancel();pool.shutdownNow();secondary.shutdownNow();ahead.shutdownNow();int pending=diskWriter.shutdownNow().size();log.event("artwork_disk_queue","artwork_cache","cancel",null,Diagnostics.obj("reason","loader_closed","queued_tasks_cancelled",pending,"delivery_not_blocked",true));cache.evictAll();},"ArtworkCleanup");cleanup.start();}
 }

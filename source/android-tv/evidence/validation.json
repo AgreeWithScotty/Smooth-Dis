@@ -1,11 +1,11 @@
 {
-  "verified_utc": "2026-12-18T23:45:26.100284+00:00",
-  "release": "0.7.8-browsing-performance-private",
-  "version_code": 35,
+  "verified_utc": "2026-12-19T01:51:34.355690+00:00",
+  "release": "0.7.9-persistent-performance-private",
+  "version_code": 36,
   "apk": {
-    "file": "Disney-Hulu-Login-Private-0.7.8.apk",
-    "bytes": 5950586,
-    "sha256": "0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533",
+    "file": "Disney-Hulu-Login-Private-0.7.9.apk",
+    "bytes": 5962862,
+    "sha256": "a6235d2ef8953bcbdd7343c70dadcc54228e67959b3deb25157890b8b72b0fd4",
     "signature_verified": true,
     "debuggable": false
   },
@@ -28,11 +28,11 @@
   "continuous_scrolling_check": {
     "outcome": "success",
     "evidence": "account-check/streaming-repair-verification.json",
-    "apk_sha256": "0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533"
+    "apk_sha256": "a6235d2ef8953bcbdd7343c70dadcc54228e67959b3deb25157890b8b72b0fd4"
   },
   "landing_destinations_check": {
     "outcome": "not_retested",
-    "prior_release": "0.7.7-streaming-repair-private",
+    "prior_release": "0.7.8-browsing-performance-private",
     "prior_verified": true
   },
   "supplied_wordmark_implemented": true,
@@ -62,14 +62,22 @@
   },
   "signature_verifier_output": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1",
   "actual_emulator_check": {
-    "operation_id": "32cfbacd-4b2d-4717-a8d1-78c8931389be",
-    "time_utc": "2026-12-18T23:44:52.507487+00:00",
-    "release": "0.7.8-browsing-performance-private",
-    "apk_sha256": "0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533",
-    "scope_kind": "browsing_performance",
+    "operation_id": "1e93aa84-8980-4c06-b492-0874dafef06c",
+    "time_utc": "2026-12-19T01:50:36.934188+00:00",
+    "release": "0.7.9-persistent-performance-private",
+    "apk_sha256": "a6235d2ef8953bcbdd7343c70dadcc54228e67959b3deb25157890b8b72b0fd4",
+    "scope_kind": "persistent_performance",
     "scope": "Measured browsing performance and integrated real provider/native regression audit",
     "checks": {
       "complete-integrated-run-matches-apk": true,
+      "watchlist-invalidation-real-run-matches-apk": true,
+      "watchlist-invalidation: main-focus-Watchlist": true,
+      "watchlist-invalidation: existing-watchlist-title-selected": true,
+      "watchlist-invalidation: option-Remove from Watchlist": true,
+      "watchlist-invalidation: remove-finished-without-recovery": true,
+      "watchlist-invalidation: option-Add to Watchlist": true,
+      "watchlist-invalidation: readd-finished-without-recovery": true,
+      "watchlist-invalidation: edited-watchlist-reopens-with-original-title": true,
       "background-trailer-real-run-matches-apk": true,
       "background-trailer: main-focus-Search": true,
       "background-trailer: search-query-focused": true,
@@ -458,9 +466,20 @@
       "real-transparent-studio-logos-retained": true,
       "no-uncaught-exception-or-logging-failure": true,
       "pending-root-back-reproduced-before-and-passes-now": true,
-      "protected-source-and-complete-arc-preserved": true
+      "protected-source-and-complete-arc-preserved": true,
+      "persistent-cache: actual-encrypted-disk-catalog-reads": true,
+      "persistent-cache: actual-compressed-disk-writes-without-blocking-display": true,
+      "persistent-cache: real-two-to-ten-minute-stale-cache-read": true,
+      "persistent-cache: actual-quiet-revalidation-retains-selection-and-arc": true,
+      "persistent-cache: five-real-overlapping-catalog-workers": true,
+      "persistent-cache: catalog-workers-use-server-verified-read-only-snapshots": true,
+      "persistent-cache: resolved-deeplink-used-without-earlier-resolution-after-restart": true,
+      "persistent-cache: real-provider-connections-use-ipv4-and-new-timeouts": true,
+      "persistent-cache: no-uncaught-exception-or-final-run-cache-write-failure": true,
+      "persistent-cache: live-watchlist-edits-acknowledged-and-cache-invalidated": true,
+      "persistent-cache: progress-save-invalidates-continue-watching": true
     },
-    "check_count": 390,
+    "check_count": 409,
     "outcome": "success",
     "account_login_verified": true,
     "playback_verified": true,
@@ -479,532 +498,544 @@
     ],
     "source_verification": {
       "outcome": "success",
-      "comparison_release": "0.7.7-streaming-repair-private",
+      "comparison_release": "0.7.8-browsing-performance-private",
       "changed_runtime_files": [
         "app/build.gradle",
-        "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
-        "app/src/main/java/com/scotty/disneyhulutv/CatalogBrowser.java",
+        "app/src/main/java/com/scotty/disneyhulutv/CatalogDiskCache.java",
         "app/src/main/java/com/scotty/disneyhulutv/CatalogMemoryCache.java",
-        "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
-        "app/src/main/java/com/scotty/disneyhulutv/Diagnostics.java",
         "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
         "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
+        "app/src/main/java/com/scotty/disneyhulutv/MenuCache.java",
         "app/src/main/java/com/scotty/disneyhulutv/ProviderHttp.java",
-        "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
         "app/src/main/java/com/scotty/disneyhulutv/UiData.java"
       ],
+      "all_six_arc_sections_and_reference_assets_unchanged": true,
+      "entire_ui_rail_and_remote_classes_byte_identical": true,
       "native_player_drm_license_and_media_source_byte_identical": true,
-      "all_six_arc_sections_complete_lock_assets_and_other_screens_unchanged": true,
-      "episode_rows_keep_exact_styling_and_play_actions": true,
-      "rail_anchor_and_remote_mapping_preserved": true,
-      "provider_routes_queries_selected_playback_actions_and_rotation_preserved": true,
-      "existing_classification_and_set_parameters_byte_identical": true,
-      "progress_storage_history_and_formatting_byte_identical": true,
+      "existing_parser_classification_parameters_and_artwork_renderer_byte_identical": true,
+      "playback_selection_method_byte_identical": true,
+      "session_progress_history_storage_and_clocks_byte_identical": true,
       "dependencies_unchanged": true
     },
     "original_exports": [
       {
         "file": "complete-report-final-disk-delivery.jsonl",
-        "bytes": 13433998,
-        "sha256": "88b3a76edfe3b377bb365695b2cc1b192fc34c9f968688e31ce473e451b2079f",
+        "bytes": 14548936,
+        "sha256": "1313a24e676d8cbf325bf1f837374ca4748e0a720cc396c8d7ab57561542b4db",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13433998,
+          "bytes": 14548936,
           "declared_bytes_match": true,
-          "valid_json_lines": 17200,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 17617,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "88b3a76edfe3b377bb365695b2cc1b192fc34c9f968688e31ce473e451b2079f"
+          "sha256": "1313a24e676d8cbf325bf1f837374ca4748e0a720cc396c8d7ab57561542b4db"
         }
       },
       {
         "file": "complete-report-final-large-season.jsonl",
-        "bytes": 14104963,
-        "sha256": "fb5b514e71ffe501d5c9c8565a9f56ecb4775c3a75f345363fdf81c98c114c79",
+        "bytes": 15553261,
+        "sha256": "c668dd7e8b13f7f74e2f7e67c2ca622f646c38c9438fda8726160eb38b550c9d",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14104963,
+          "bytes": 15553261,
           "declared_bytes_match": true,
-          "valid_json_lines": 17813,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 18658,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "fb5b514e71ffe501d5c9c8565a9f56ecb4775c3a75f345363fdf81c98c114c79"
+          "sha256": "c668dd7e8b13f7f74e2f7e67c2ca622f646c38c9438fda8726160eb38b550c9d"
         }
       },
       {
         "file": "complete-report-final-superseded-search.jsonl",
-        "bytes": 14220137,
-        "sha256": "3654e9cd178747b32701d5d10fa9381ffca7845ccb32a888a3405b2792fe9b72",
+        "bytes": 15799461,
+        "sha256": "0ba903a1348d7009e640cfa98048377bdc624ebe5af842c7417b007edb9f21bf",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14220137,
+          "bytes": 15799461,
           "declared_bytes_match": true,
-          "valid_json_lines": 18020,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 19050,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "3654e9cd178747b32701d5d10fa9381ffca7845ccb32a888a3405b2792fe9b72"
+          "sha256": "0ba903a1348d7009e640cfa98048377bdc624ebe5af842c7417b007edb9f21bf"
         }
       },
       {
         "file": "complete-report-final-menu-reentry.jsonl",
-        "bytes": 14306238,
-        "sha256": "631e1a9141f036c168ee21bf1de41be9d0ca61911be78f1376316bce20d08d16",
+        "bytes": 15891657,
+        "sha256": "ee5f045746de0557d1195f26287ed8cbe5603facca5f5c376a7dc0593deac6f2",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14306238,
+          "bytes": 15891657,
           "declared_bytes_match": true,
-          "valid_json_lines": 18166,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 19195,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "631e1a9141f036c168ee21bf1de41be9d0ca61911be78f1376316bce20d08d16"
+          "sha256": "ee5f045746de0557d1195f26287ed8cbe5603facca5f5c376a7dc0593deac6f2"
         }
       },
       {
         "file": "complete-report-final-unavailable-title.jsonl",
-        "bytes": 14572820,
-        "sha256": "a6d55062afcd44b29675534cd7d2033aa2cca2ec20e331169c7c30664406db4a",
+        "bytes": 16300810,
+        "sha256": "cf736e0262aeb9a33a5e5c66cf2ee4b9f43cff51e72e565f3f51a030a0be4b0e",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14572820,
+          "bytes": 16300810,
           "declared_bytes_match": true,
-          "valid_json_lines": 18606,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 19846,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "a6d55062afcd44b29675534cd7d2033aa2cca2ec20e331169c7c30664406db4a"
+          "sha256": "cf736e0262aeb9a33a5e5c66cf2ee4b9f43cff51e72e565f3f51a030a0be4b0e"
         }
       },
       {
         "file": "complete-report-final-formats-specials.jsonl",
-        "bytes": 15191673,
-        "sha256": "fa18a8e30d186af46655bfad8510b089bf656f164ac8651b2c838d0d0e774044",
+        "bytes": 8766515,
+        "sha256": "3804c085fcd01ceef8123566f345738abaa9cb04b817fcb36b4761cdb4e6ab49",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15191673,
+          "bytes": 8766515,
           "declared_bytes_match": true,
-          "valid_json_lines": 19207,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 10884,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "fa18a8e30d186af46655bfad8510b089bf656f164ac8651b2c838d0d0e774044"
+          "sha256": "3804c085fcd01ceef8123566f345738abaa9cb04b817fcb36b4761cdb4e6ab49"
         }
       },
       {
         "file": "complete-report-final-edges.jsonl",
-        "bytes": 15524880,
-        "sha256": "c6855479f8fb1fe928d63b89221ca85f53c789d9c9b648f992987b83a3dcb5e3",
+        "bytes": 9150967,
+        "sha256": "16105671e63cbfb002d0435c3cafc77c16d8ad999b5c6331021b890d2b2a065d",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15524880,
+          "bytes": 9150967,
           "declared_bytes_match": true,
-          "valid_json_lines": 19751,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 11533,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "c6855479f8fb1fe928d63b89221ca85f53c789d9c9b648f992987b83a3dcb5e3"
+          "sha256": "16105671e63cbfb002d0435c3cafc77c16d8ad999b5c6331021b890d2b2a065d"
         }
       },
       {
         "file": "complete-report-final-main.jsonl",
-        "bytes": 15998737,
-        "sha256": "5f68fba4f4115735f0c3a3dbb33e667736ba5918cacb88a659aad2e50323537a",
+        "bytes": 9829269,
+        "sha256": "06776c9de896e6f424df29eb446845a9e7a2add476357e8f09eb8c5192491040",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15998737,
+          "bytes": 9829269,
           "declared_bytes_match": true,
-          "valid_json_lines": 20071,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 11961,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "5f68fba4f4115735f0c3a3dbb33e667736ba5918cacb88a659aad2e50323537a"
+          "sha256": "06776c9de896e6f424df29eb446845a9e7a2add476357e8f09eb8c5192491040"
         }
       },
       {
         "file": "complete-report-final-movie.jsonl",
-        "bytes": 9297735,
-        "sha256": "58534ce604d6e51c618e34db586e6a606d47cec907ed0640938fe507414ea41b",
+        "bytes": 11810881,
+        "sha256": "55e60fdb4bcf6e69ff6df72fb0e749c08a87118ea331fb11294fea3d9934464b",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9297735,
+          "bytes": 11810881,
           "declared_bytes_match": true,
-          "valid_json_lines": 11779,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 15729,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "58534ce604d6e51c618e34db586e6a606d47cec907ed0640938fe507414ea41b"
+          "sha256": "55e60fdb4bcf6e69ff6df72fb0e749c08a87118ea331fb11294fea3d9934464b"
         }
       },
       {
         "file": "complete-report-final-show.jsonl",
-        "bytes": 10609835,
-        "sha256": "f3883356bfd93206ff6c2b48c0b126f46d27f92cb9028fcc019f878fed2db9a5",
+        "bytes": 13511882,
+        "sha256": "ebe84979da8c7aeb3d21277dab43ac033fef38bd5f38ebb8de79d53c268029e0",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 10609835,
+          "bytes": 13511882,
           "declared_bytes_match": true,
-          "valid_json_lines": 13481,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 18006,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "f3883356bfd93206ff6c2b48c0b126f46d27f92cb9028fcc019f878fed2db9a5"
+          "sha256": "ebe84979da8c7aeb3d21277dab43ac033fef38bd5f38ebb8de79d53c268029e0"
         }
       },
       {
         "file": "complete-report-final-single-season.jsonl",
-        "bytes": 11152755,
-        "sha256": "bc8e6f7cda51ec34d991d789cd3b690ac1535d7846c52673e1a759f82ec2a480",
+        "bytes": 14273481,
+        "sha256": "8b33c368c84e404933ea45d23bbff9985b154911ff73ac2599aa6710df3f5c09",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11152755,
+          "bytes": 14273481,
           "declared_bytes_match": true,
-          "valid_json_lines": 13904,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 18705,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "bc8e6f7cda51ec34d991d789cd3b690ac1535d7846c52673e1a759f82ec2a480"
+          "sha256": "8b33c368c84e404933ea45d23bbff9985b154911ff73ac2599aa6710df3f5c09"
         }
       },
       {
         "file": "complete-report-final-library.jsonl",
-        "bytes": 11905918,
-        "sha256": "ea430be8c4394d7c00a0023a0d213166df2379784669e9ccf105c3cbdd78a761",
+        "bytes": 15115580,
+        "sha256": "912a36fb30263b86f5f41b327ab57ba671b830bb6de2587646cb03c79b58365a",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11905918,
+          "bytes": 15115580,
           "declared_bytes_match": true,
-          "valid_json_lines": 14978,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 19996,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "ea430be8c4394d7c00a0023a0d213166df2379784669e9ccf105c3cbdd78a761"
+          "sha256": "912a36fb30263b86f5f41b327ab57ba671b830bb6de2587646cb03c79b58365a"
         }
       },
       {
         "file": "complete-report-final-root-exit.jsonl",
-        "bytes": 13865931,
-        "sha256": "2f5720533a8866ccd658c758255a4133ae3ff94aa5685f5e352f62539385c0f1",
+        "bytes": 16263371,
+        "sha256": "5b6c937c63c1879299ae2a0ca57c8871ad50a0b10de8aae58565c3090b5f708b",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13865931,
+          "bytes": 16263371,
           "declared_bytes_match": true,
-          "valid_json_lines": 15739,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 20853,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "2f5720533a8866ccd658c758255a4133ae3ff94aa5685f5e352f62539385c0f1"
+          "sha256": "5b6c937c63c1879299ae2a0ca57c8871ad50a0b10de8aae58565c3090b5f708b"
         }
       },
       {
         "file": "complete-report-final-formats-animation.jsonl",
-        "bytes": 14293429,
-        "sha256": "c7eb29147153deb2c61f0ae5a4e4d03a12f969c2eaa8451e7e5c21ecce58caff",
+        "bytes": 8543633,
+        "sha256": "5c42ef4c95bd793fbb632139ab8142801b4f792f208c3c26c7fa6c0e20aa254d",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14293429,
+          "bytes": 8543633,
           "declared_bytes_match": true,
-          "valid_json_lines": 16305,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 11207,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "c7eb29147153deb2c61f0ae5a4e4d03a12f969c2eaa8451e7e5c21ecce58caff"
+          "sha256": "5c42ef4c95bd793fbb632139ab8142801b4f792f208c3c26c7fa6c0e20aa254d"
         }
       },
       {
         "file": "complete-report-final-formats-tv.jsonl",
-        "bytes": 16000860,
-        "sha256": "04027077663a378014451229b6f14e6702974d6ed848f9ed2a96c54e1192e4ed",
+        "bytes": 11023355,
+        "sha256": "a7f5497f93ca29c38da02717291814d32f56dd347de181a8f003a249f1434771",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 16000860,
+          "bytes": 11023355,
           "declared_bytes_match": true,
-          "valid_json_lines": 18525,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 14248,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "04027077663a378014451229b6f14e6702974d6ed848f9ed2a96c54e1192e4ed"
+          "sha256": "a7f5497f93ca29c38da02717291814d32f56dd347de181a8f003a249f1434771"
         }
       },
       {
         "file": "complete-report-final-disney.jsonl",
-        "bytes": 9750567,
-        "sha256": "d54889663055806d3f2cbfdd72de9d4d6fadd5918965d7f10073c4570ce86f8c",
+        "bytes": 14021531,
+        "sha256": "8b7fcd45c49fd538e07a22e6c3e86ac23607e2bf40a919e16de58e6843fecab2",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9750567,
+          "bytes": 14021531,
           "declared_bytes_match": true,
-          "valid_json_lines": 11296,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 18288,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "d54889663055806d3f2cbfdd72de9d4d6fadd5918965d7f10073c4570ce86f8c"
+          "sha256": "8b7fcd45c49fd538e07a22e6c3e86ac23607e2bf40a919e16de58e6843fecab2"
         }
       },
       {
         "file": "complete-report-final-hulu.jsonl",
-        "bytes": 14846991,
-        "sha256": "5e204adbc4a4720975c0d1bd6ff21fa7a94f33d881eb6b41d16ce3642aab065e",
+        "bytes": 12764967,
+        "sha256": "963aa7b753070743c5bc07fdb3d45862953ad6bbb257ffea76444bae580a4b71",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14846991,
+          "bytes": 12764967,
           "declared_bytes_match": true,
-          "valid_json_lines": 18274,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 16987,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "5e204adbc4a4720975c0d1bd6ff21fa7a94f33d881eb6b41d16ce3642aab065e"
+          "sha256": "963aa7b753070743c5bc07fdb3d45862953ad6bbb257ffea76444bae580a4b71"
         }
       },
       {
         "file": "complete-report-final-genre-bindings.jsonl",
-        "bytes": 15033250,
-        "sha256": "a6d4e452392b34a032a0589afbe13e8fe756a88f473148d595ee254a9d4ce32e",
+        "bytes": 13221700,
+        "sha256": "ca7dd4c9dc63363ff5471a946cebef4e8f831bd398ee14091e66544571948a56",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15033250,
+          "bytes": 13221700,
           "declared_bytes_match": true,
-          "valid_json_lines": 18354,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 17194,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "a6d4e452392b34a032a0589afbe13e8fe756a88f473148d595ee254a9d4ce32e"
+          "sha256": "ca7dd4c9dc63363ff5471a946cebef4e8f831bd398ee14091e66544571948a56"
         }
       },
       {
         "file": "complete-report-final-genres.jsonl",
-        "bytes": 13421996,
-        "sha256": "986794d0fc810fab9cf244b3dbaf27bf3862c6107d800de78dd02b32656449f1",
+        "bytes": 14401038,
+        "sha256": "d61db0742d76fac7f377a391701586912403b008dcd86535dda68ba42f84d2eb",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13421996,
+          "bytes": 14401038,
           "declared_bytes_match": true,
-          "valid_json_lines": 17763,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 19103,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "986794d0fc810fab9cf244b3dbaf27bf3862c6107d800de78dd02b32656449f1"
+          "sha256": "d61db0742d76fac7f377a391701586912403b008dcd86535dda68ba42f84d2eb"
         }
       },
       {
         "file": "complete-report-final-background-trailer.jsonl",
-        "bytes": 13949802,
-        "sha256": "55dce88f9084be1b3e7ce4016525f4a8748c505a20b2d2d4595d027122503845",
+        "bytes": 15129058,
+        "sha256": "27ce2aab2dc3ccacfb1bb5fdd985f05e60bd32e485cfc0138d28bdd977ed9dde",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13949802,
+          "bytes": 15129058,
           "declared_bytes_match": true,
-          "valid_json_lines": 18165,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 19751,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "55dce88f9084be1b3e7ce4016525f4a8748c505a20b2d2d4595d027122503845"
+          "sha256": "27ce2aab2dc3ccacfb1bb5fdd985f05e60bd32e485cfc0138d28bdd977ed9dde"
+        }
+      },
+      {
+        "file": "complete-report-final-watchlist-invalidation.jsonl",
+        "bytes": 16029508,
+        "sha256": "e10c38474848cca415dc6c8901312155e8425c4dff54a254526d0d83f5dcf049",
+        "receipt": {
+          "actual_content_uri_read": true,
+          "received_file_saved": true,
+          "filename": "diagnostic-report.jsonl",
+          "bytes": 16029508,
+          "declared_bytes_match": true,
+          "valid_json_lines": 20686,
+          "release": "0.7.9-persistent-performance-private",
+          "read_permission_granted": true,
+          "sha256": "e10c38474848cca415dc6c8901312155e8425c4dff54a254526d0d83f5dcf049"
         }
       },
       {
         "file": "complete-report-final-disney-checkpoint-5.jsonl",
-        "bytes": 9540341,
-        "sha256": "2ccf6e7a147b13d0d8e6ed604dd39d981b8ee05edf703c9e23a2eb8c5735a5e2",
+        "bytes": 13654793,
+        "sha256": "79242815a57374b96d893e1f1d8648d5ed927b2c27ca36a456f802000b47f703",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9540341,
+          "bytes": 13654793,
           "declared_bytes_match": true,
-          "valid_json_lines": 11022,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 17779,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "2ccf6e7a147b13d0d8e6ed604dd39d981b8ee05edf703c9e23a2eb8c5735a5e2"
+          "sha256": "79242815a57374b96d893e1f1d8648d5ed927b2c27ca36a456f802000b47f703"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-5.jsonl",
-        "bytes": 11536454,
-        "sha256": "be414fc0e184698419ee6236ad7db8a84245d682f5667d3c2bca058ce55b3bd0",
+        "bytes": 16498744,
+        "sha256": "d11ce8a43d0ebb41a6f78208c987be2ca1d96f0f4615beee7a36de1e692715ec",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11536454,
+          "bytes": 16498744,
           "declared_bytes_match": true,
-          "valid_json_lines": 13647,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 21450,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "be414fc0e184698419ee6236ad7db8a84245d682f5667d3c2bca058ce55b3bd0"
+          "sha256": "d11ce8a43d0ebb41a6f78208c987be2ca1d96f0f4615beee7a36de1e692715ec"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-10.jsonl",
-        "bytes": 12679638,
-        "sha256": "babb59db9f4bc5f5e856a4c683de21d6357a1a9f533e8533a1588f5502377d96",
+        "bytes": 9719465,
+        "sha256": "2653ee6b47914f9d7bb6102a6d384203b6bb7a40d0893a85710d010bddc66a03",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 12679638,
+          "bytes": 9719465,
           "declared_bytes_match": true,
-          "valid_json_lines": 15174,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 12676,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "babb59db9f4bc5f5e856a4c683de21d6357a1a9f533e8533a1588f5502377d96"
+          "sha256": "2653ee6b47914f9d7bb6102a6d384203b6bb7a40d0893a85710d010bddc66a03"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-15.jsonl",
-        "bytes": 13681950,
-        "sha256": "7eb593c4425b519c4a6defc9194bdd31eddcc0d5e0642b192084c20575fe563a",
+        "bytes": 11153480,
+        "sha256": "ebe4fcf00ec3990e9b4e4476d6470d82f2572abfd798f0fe70ee2640df4e75eb",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13681950,
+          "bytes": 11153480,
           "declared_bytes_match": true,
-          "valid_json_lines": 16579,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 14683,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "7eb593c4425b519c4a6defc9194bdd31eddcc0d5e0642b192084c20575fe563a"
+          "sha256": "ebe4fcf00ec3990e9b4e4476d6470d82f2572abfd798f0fe70ee2640df4e75eb"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-20.jsonl",
-        "bytes": 14352461,
-        "sha256": "e269b3d1c06a71c8efc5ace7c94e1b9cd964421f00cbf418bc8374940e36abb8",
+        "bytes": 12011965,
+        "sha256": "2d94266fe2673769f1a11f1d8d54e8abde67287042403e0491f0a085c632d4ed",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14352461,
+          "bytes": 12011965,
           "declared_bytes_match": true,
-          "valid_json_lines": 17621,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 15992,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "e269b3d1c06a71c8efc5ace7c94e1b9cd964421f00cbf418bc8374940e36abb8"
+          "sha256": "2d94266fe2673769f1a11f1d8d54e8abde67287042403e0491f0a085c632d4ed"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-5.jsonl",
-        "bytes": 16663229,
-        "sha256": "1df1067bc61e1d93de1b420ab9c666368d3db01ae41acf4b42200b6868ad563b",
+        "bytes": 15210439,
+        "sha256": "c16240adb0ce5ce99fcc909554f964131fd9dd469fcae651d12ce771bea72f23",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 16663229,
+          "bytes": 15210439,
           "declared_bytes_match": true,
-          "valid_json_lines": 20259,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 19560,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "1df1067bc61e1d93de1b420ab9c666368d3db01ae41acf4b42200b6868ad563b"
+          "sha256": "c16240adb0ce5ce99fcc909554f964131fd9dd469fcae651d12ce771bea72f23"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-10.jsonl",
-        "bytes": 9404982,
-        "sha256": "f58a61fc034fcbed6fb6d10a7b37288f510f41e6937bdb1f1d0f03d58e909e1d",
+        "bytes": 8460669,
+        "sha256": "124276aa3973fbf3b1a334677e74e5f6072046b62de66e999f9b00ad4def2e1c",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9404982,
+          "bytes": 8460669,
           "declared_bytes_match": true,
-          "valid_json_lines": 12170,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 10797,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "f58a61fc034fcbed6fb6d10a7b37288f510f41e6937bdb1f1d0f03d58e909e1d"
+          "sha256": "124276aa3973fbf3b1a334677e74e5f6072046b62de66e999f9b00ad4def2e1c"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-15.jsonl",
-        "bytes": 10368722,
-        "sha256": "b67dfce09331ba23092dc34f2cf59dacd0203c00f93e50b607f9edc4bae613fa",
+        "bytes": 9814105,
+        "sha256": "e9c7565ed1fe28f1c14eca1b78d6d281c9e7b686c5f1c55bc16ce7c694feb6ae",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 10368722,
+          "bytes": 9814105,
           "declared_bytes_match": true,
-          "valid_json_lines": 13485,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 12662,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "b67dfce09331ba23092dc34f2cf59dacd0203c00f93e50b607f9edc4bae613fa"
+          "sha256": "e9c7565ed1fe28f1c14eca1b78d6d281c9e7b686c5f1c55bc16ce7c694feb6ae"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-20.jsonl",
-        "bytes": 11424590,
-        "sha256": "d910ac3a4027e8714ff187b984187bce538a39a4b00e1830db223ecfa053d88b",
+        "bytes": 11301118,
+        "sha256": "877a7453988faed302c4cf4c39248b485e6aec408ca1459971cb9ee712b3ecfd",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11424590,
+          "bytes": 11301118,
           "declared_bytes_match": true,
-          "valid_json_lines": 14853,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 14638,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "d910ac3a4027e8714ff187b984187bce538a39a4b00e1830db223ecfa053d88b"
+          "sha256": "877a7453988faed302c4cf4c39248b485e6aec408ca1459971cb9ee712b3ecfd"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-25.jsonl",
-        "bytes": 12386983,
-        "sha256": "b9e5d0da067dda31140cba844720382ce93adaafae5b8cdf5e4b22ae01003994",
+        "bytes": 12757539,
+        "sha256": "1d3914f9354452df45b6f11b2dd07f85e87e952afe8c8f1e9715eb669e7a2c60",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 12386983,
+          "bytes": 12757539,
           "declared_bytes_match": true,
-          "valid_json_lines": 16199,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 16675,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "b9e5d0da067dda31140cba844720382ce93adaafae5b8cdf5e4b22ae01003994"
+          "sha256": "1d3914f9354452df45b6f11b2dd07f85e87e952afe8c8f1e9715eb669e7a2c60"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-30.jsonl",
-        "bytes": 13235777,
-        "sha256": "a6043a3f6cb3d13f778183212c30c6cd19662b2f2c483f126d69822f1d8543b3",
+        "bytes": 14073908,
+        "sha256": "50e399482f6dc005e2b4e926b2156c6033ae71ad0347d84ea5d06b6ecdfbac0f",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13235777,
+          "bytes": 14073908,
           "declared_bytes_match": true,
-          "valid_json_lines": 17485,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 18626,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "a6043a3f6cb3d13f778183212c30c6cd19662b2f2c483f126d69822f1d8543b3"
+          "sha256": "50e399482f6dc005e2b4e926b2156c6033ae71ad0347d84ea5d06b6ecdfbac0f"
         }
       }
     ],
     "complete_report": {
       "file": "complete-final-run.jsonl",
-      "bytes": 28920175,
-      "sha256": "2e584d4f9dbac476afbbc9fe1ee39abdcc69941b746367adc53e66934534470e",
-      "events": 33781
+      "bytes": 39057189,
+      "sha256": "f665458ee193d937866f5277be39cb711f3050a39cb29edf1e888e83d0aebee1",
+      "events": 47553
     },
     "verification_limits": [
       "Actual API 36 TV emulator with the retained authorized account, real D-pad and native licensed playback. Physical TV/L1/HDR output was not exercised.",
@@ -1015,14 +1046,48 @@
       "Existing dependencies/toolchain were reused, with original maintainer verification dates retained. Earlier events in original exports remain verbatim; current-build assertions use the final run cutoff and exact installed APK."
     ],
     "logging_failure": false,
+    "cache_feature_verification": {
+      "verified_utc": "2026-12-19T01:50:38.265823+00:00",
+      "release": "0.7.9-persistent-performance-private",
+      "apk_sha256": "a6235d2ef8953bcbdd7343c70dadcc54228e67959b3deb25157890b8b72b0fd4",
+      "checks": {
+        "actual-encrypted-disk-catalog-reads": true,
+        "actual-compressed-disk-writes-without-blocking-display": true,
+        "real-two-to-ten-minute-stale-cache-read": true,
+        "actual-quiet-revalidation-retains-selection-and-arc": true,
+        "five-real-overlapping-catalog-workers": true,
+        "catalog-workers-use-server-verified-read-only-snapshots": true,
+        "resolved-deeplink-used-without-earlier-resolution-after-restart": true,
+        "real-provider-connections-use-ipv4-and-new-timeouts": true,
+        "no-uncaught-exception-or-final-run-cache-write-failure": true,
+        "live-watchlist-edits-acknowledged-and-cache-invalidated": true,
+        "progress-save-invalidates-continue-watching": true
+      },
+      "counts": {
+        "disk_reads": 142,
+        "successful_disk_writes": 532,
+        "stale_hits": 113,
+        "quiet_revalidations": 2,
+        "max_parallel_reads": 5,
+        "mapped_after_restart": 81,
+        "ipv4_connections": 4076
+      },
+      "limits": [
+        "Actual retained authorized account and API 36 emulator; catalog reads were performed after real process restarts and natural wall-clock cache aging. No private cache files/timestamps or provider responses were modified.",
+        "The available network did not reproduce the reported IPv6 handshake stall, an IPv6-only resolver, or a TLS timeout. The bounded pre-send retry/cancellation rules are source-reviewed; no outage recovery measurement is claimed.",
+        "One existing Watchlist member was removed/re-added using its original provider context and acknowledgement, then the final list was reopened. Ten-minute expiry is enforced in source; there is no isolated expiry/outage test."
+      ],
+      "outcome": "success",
+      "logging_failure": false
+    },
     "loading_speed_verified": true,
     "loading_speed_check": {
-      "operation_id": "4fc21380-0cc7-4751-9489-5a6517b6f04d",
-      "verified_utc": "2026-12-18T23:16:31.424605+00:00",
-      "release": "0.7.8-browsing-performance-private",
-      "apk_sha256": "0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533",
-      "comparison_release": "0.7.7-streaming-repair-private",
-      "comparison_apk_sha256": "d1a8127107f79346e1363016a727ea022b8e949bb5b7c1534b11aa736c7d0d91",
+      "operation_id": "ab6e8a87-312f-4826-a209-599f2d0b5ea9",
+      "verified_utc": "2026-12-19T01:22:57.007615+00:00",
+      "release": "0.7.9-persistent-performance-private",
+      "apk_sha256": "a6235d2ef8953bcbdd7343c70dadcc54228e67959b3deb25157890b8b72b0fd4",
+      "comparison_release": "0.7.8-browsing-performance-private",
+      "comparison_apk_sha256": "0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533",
       "measurement_scope": "Retained authorized emulator account and disk artwork; process cold starts and same-process revisits. Native polling adds measurement overhead.",
       "timing_unit": "milliseconds, host input command through native actionable-screen observation; polling/ADB overhead included",
       "table": [
@@ -1030,195 +1095,196 @@
           "label": "cold_process_signed_in_main",
           "samples_per_build": 3,
           "before_ms": [
-            2016,
-            1593,
-            1359
-          ],
-          "after_ms": [
             1609,
             1687,
             2765
           ],
-          "before_median_ms": 1593,
-          "after_median_ms": 1687,
-          "median_reduction_percent": -5.9
+          "after_ms": [
+            1312,
+            2047,
+            1360
+          ],
+          "before_median_ms": 1687,
+          "after_median_ms": 1360,
+          "median_reduction_percent": 19.4
         },
         {
           "label": "marvel_first",
           "samples_per_build": 3,
           "before_ms": [
-            2421,
-            1672,
-            1562
-          ],
-          "after_ms": [
             1515,
             1062,
             1344
           ],
-          "before_median_ms": 1672,
-          "after_median_ms": 1344,
-          "median_reduction_percent": 19.6
+          "after_ms": [
+            625,
+            625,
+            610
+          ],
+          "before_median_ms": 1344,
+          "after_median_ms": 625,
+          "median_reduction_percent": 53.5
         },
         {
           "label": "marvel_revisit",
           "samples_per_build": 3,
           "before_ms": [
-            1734,
-            1875,
-            1672
-          ],
-          "after_ms": [
             531,
             453,
             469
           ],
-          "before_median_ms": 1734,
-          "after_median_ms": 469,
-          "median_reduction_percent": 73.0
+          "after_ms": [
+            484,
+            640,
+            500
+          ],
+          "before_median_ms": 469,
+          "after_median_ms": 500,
+          "median_reduction_percent": -6.6
         },
         {
           "label": "genre_menu",
           "samples_per_build": 3,
           "before_ms": [
-            3188,
-            500,
-            516
-          ],
-          "after_ms": [
             1531,
             391,
             453
           ],
-          "before_median_ms": 516,
-          "after_median_ms": 453,
-          "median_reduction_percent": 12.2
+          "after_ms": [
+            468,
+            422,
+            500
+          ],
+          "before_median_ms": 453,
+          "after_median_ms": 468,
+          "median_reduction_percent": -3.3
         },
         {
           "label": "comedy_first",
           "samples_per_build": 3,
           "before_ms": [
-            1329,
-            1015,
-            875
-          ],
-          "after_ms": [
             515,
             531,
             515
           ],
-          "before_median_ms": 1015,
-          "after_median_ms": 515,
-          "median_reduction_percent": 49.3
+          "after_ms": [
+            547,
+            609,
+            641
+          ],
+          "before_median_ms": 515,
+          "after_median_ms": 609,
+          "median_reduction_percent": -18.3
         },
         {
           "label": "comedy_revisit",
           "samples_per_build": 3,
           "before_ms": [
-            828,
-            906,
-            906
-          ],
-          "after_ms": [
             469,
             453,
             562
           ],
-          "before_median_ms": 906,
-          "after_median_ms": 469,
-          "median_reduction_percent": 48.2
+          "after_ms": [
+            593,
+            516,
+            547
+          ],
+          "before_median_ms": 469,
+          "after_median_ms": 547,
+          "median_reduction_percent": -16.6
         },
         {
           "label": "hulu_studios_first",
           "samples_per_build": 3,
           "before_ms": [
-            1547,
-            1921,
-            1890
-          ],
-          "after_ms": [
             1516,
             2187,
             1609
           ],
-          "before_median_ms": 1890,
-          "after_median_ms": 1609,
-          "median_reduction_percent": 14.9
+          "after_ms": [
+            609,
+            422,
+            437
+          ],
+          "before_median_ms": 1609,
+          "after_median_ms": 437,
+          "median_reduction_percent": 72.8
         },
         {
           "label": "hulu_studios_revisit",
           "samples_per_build": 3,
           "before_ms": [
-            1547,
-            1672,
-            1844
-          ],
-          "after_ms": [
             516,
             407,
             406
           ],
-          "before_median_ms": 1672,
-          "after_median_ms": 407,
-          "median_reduction_percent": 75.7
+          "after_ms": [
+            391,
+            500,
+            375
+          ],
+          "before_median_ms": 407,
+          "after_median_ms": 391,
+          "median_reduction_percent": 3.9
         },
         {
           "label": "abc_first",
           "samples_per_build": 3,
           "before_ms": [
-            2390,
-            1953,
-            1875
-          ],
-          "after_ms": [
             547,
             531,
             891
           ],
-          "before_median_ms": 1953,
-          "after_median_ms": 547,
-          "median_reduction_percent": 72.0
+          "after_ms": [
+            578,
+            593,
+            516
+          ],
+          "before_median_ms": 547,
+          "after_median_ms": 578,
+          "median_reduction_percent": -5.7
         },
         {
           "label": "abc_revisit",
           "samples_per_build": 3,
           "before_ms": [
-            1921,
-            1796,
-            1578
-          ],
-          "after_ms": [
             500,
             469,
             422
           ],
-          "before_median_ms": 1796,
-          "after_median_ms": 469,
-          "median_reduction_percent": 73.9
+          "after_ms": [
+            625,
+            485,
+            516
+          ],
+          "before_median_ms": 469,
+          "after_median_ms": 516,
+          "median_reduction_percent": -10.0
         },
         {
           "label": "search_results",
           "samples_per_build": 3,
           "before_ms": [
-            2516,
-            2813,
-            2516
-          ],
-          "after_ms": [
             1438,
             1187,
             1109
           ],
-          "before_median_ms": 2516,
-          "after_median_ms": 1187,
-          "median_reduction_percent": 52.8
+          "after_ms": [
+            938,
+            937,
+            750
+          ],
+          "before_median_ms": 1187,
+          "after_median_ms": 937,
+          "median_reduction_percent": 21.1
         }
       ],
       "checks": {
         "exact_installed_build_measured": true,
         "all_native_cases_passed": true,
         "same_33_remote_journeys": true,
-        "major_browse_and_search_medians_improved": true,
+        "cold_reopen_marvel_and_hulu_medians_improved": true,
+        "all_medians_within_250ms_of_baseline": true,
         "actual_pooled_api_reuse": true,
         "actual_gzip_api_responses": true,
         "cached_catalog_displayed_without_api_request": true,
@@ -1228,57 +1294,7 @@
       },
       "baseline_exports": [
         {
-          "file": "baseline-complete-report-performance-baseline-1.jsonl",
-          "bytes": 8455229,
-          "sha256": "03aaac407ffe9c4e1eabc2a2d1371567d0812eb9ebe1ae404af631c42156eac6",
-          "receipt": {
-            "actual_content_uri_read": true,
-            "received_file_saved": true,
-            "filename": "diagnostic-report.jsonl",
-            "bytes": 8455229,
-            "declared_bytes_match": true,
-            "valid_json_lines": 11356,
-            "release": "0.7.7-streaming-repair-private",
-            "read_permission_granted": true,
-            "sha256": "03aaac407ffe9c4e1eabc2a2d1371567d0812eb9ebe1ae404af631c42156eac6"
-          }
-        },
-        {
-          "file": "baseline-complete-report-performance-baseline-2.jsonl",
-          "bytes": 9857277,
-          "sha256": "273d533217fc1a2b55336ce2451d0d9f4b4e75dba705351efa096b3c1b94bd6d",
-          "receipt": {
-            "actual_content_uri_read": true,
-            "received_file_saved": true,
-            "filename": "diagnostic-report.jsonl",
-            "bytes": 9857277,
-            "declared_bytes_match": true,
-            "valid_json_lines": 12749,
-            "release": "0.7.7-streaming-repair-private",
-            "read_permission_granted": true,
-            "sha256": "273d533217fc1a2b55336ce2451d0d9f4b4e75dba705351efa096b3c1b94bd6d"
-          }
-        },
-        {
-          "file": "baseline-complete-report-performance-baseline-3.jsonl",
-          "bytes": 11248189,
-          "sha256": "577ee0646df02ee8eb65aa1c8214464855aa9a9725d876708018b1096c7036ed",
-          "receipt": {
-            "actual_content_uri_read": true,
-            "received_file_saved": true,
-            "filename": "diagnostic-report.jsonl",
-            "bytes": 11248189,
-            "declared_bytes_match": true,
-            "valid_json_lines": 14124,
-            "release": "0.7.7-streaming-repair-private",
-            "read_permission_granted": true,
-            "sha256": "577ee0646df02ee8eb65aa1c8214464855aa9a9725d876708018b1096c7036ed"
-          }
-        }
-      ],
-      "measurement_exports": [
-        {
-          "file": "complete-report-performance-release-1.jsonl",
+          "file": "baseline-complete-report-performance-release-1.jsonl",
           "bytes": 9122834,
           "sha256": "8edb1e3fe126f3461833094427afd75540704720962bfa12817e73c81e96344a",
           "receipt": {
@@ -1294,7 +1310,7 @@
           }
         },
         {
-          "file": "complete-report-performance-release-2.jsonl",
+          "file": "baseline-complete-report-performance-release-2.jsonl",
           "bytes": 10374140,
           "sha256": "1dffff06452d397b8cf543df36a3f82016b9795d85f729b1020c9a4f4bd338b8",
           "receipt": {
@@ -1310,7 +1326,7 @@
           }
         },
         {
-          "file": "complete-report-performance-release-3.jsonl",
+          "file": "baseline-complete-report-performance-release-3.jsonl",
           "bytes": 11663071,
           "sha256": "685317e3985a73eed709baca693e9c894b79c39525b9a0ca21d3845748d91446",
           "receipt": {
@@ -1326,31 +1342,87 @@
           }
         }
       ],
+      "measurement_exports": [
+        {
+          "file": "complete-report-performance-verified-1.jsonl",
+          "bytes": 9928640,
+          "sha256": "3a1b44a8f6f9fc9df8cbfe762bbd4c23784b007cf88c3e6c42e4733a6aad0203",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 9928640,
+            "declared_bytes_match": true,
+            "valid_json_lines": 11605,
+            "release": "0.7.9-persistent-performance-private",
+            "read_permission_granted": true,
+            "sha256": "3a1b44a8f6f9fc9df8cbfe762bbd4c23784b007cf88c3e6c42e4733a6aad0203"
+          }
+        },
+        {
+          "file": "complete-report-performance-verified-2.jsonl",
+          "bytes": 11335609,
+          "sha256": "7d58b88763b7ffc1b22cda2a97de44101c1ddd57358e1a31d465c8001a335c9c",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 11335609,
+            "declared_bytes_match": true,
+            "valid_json_lines": 13474,
+            "release": "0.7.9-persistent-performance-private",
+            "read_permission_granted": true,
+            "sha256": "7d58b88763b7ffc1b22cda2a97de44101c1ddd57358e1a31d465c8001a335c9c"
+          }
+        },
+        {
+          "file": "complete-report-performance-verified-3.jsonl",
+          "bytes": 13120127,
+          "sha256": "b60597a010cc1acc903c49a1468e08c6085fc9b04fe77f5f456abb18d82fdf0b",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 13120127,
+            "declared_bytes_match": true,
+            "valid_json_lines": 15433,
+            "release": "0.7.9-persistent-performance-private",
+            "read_permission_granted": true,
+            "sha256": "b60597a010cc1acc903c49a1468e08c6085fc9b04fe77f5f456abb18d82fdf0b"
+          }
+        }
+      ],
       "transport": {
-        "api_calls": 110,
-        "api_reused_connections": 104,
+        "api_calls": 99,
+        "api_reused_connections": 93,
         "api_tls_handshakes": 6,
-        "api_gzip_responses": 95,
+        "api_gzip_responses": 91,
         "artwork_calls": 0,
         "artwork_reused_connections": 0
       },
       "cached_browse_input_to_frame_ms": [
-        39,
-        26,
-        29,
-        33,
-        49,
-        29,
-        25,
-        36,
+        111,
+        35,
         39,
         35,
-        30
+        52,
+        37,
+        125,
+        31,
+        32,
+        32,
+        32,
+        31,
+        41,
+        31,
+        36,
+        35,
+        36
       ],
       "max_nonempty_feed_sources": 2,
       "limits": [
         "Three repeated measurements per case on the retained authorized API 36 emulator, with retained disk artwork. This is not physical-TV latency or an isolated network benchmark.",
-        "Cold process is not empty disk cache. Genre menu samples mix encrypted-menu cache hits/misses; exact native samples and original events are retained.",
+        "Cold process is not empty disk cache. The new build also retains its previously browsed catalog records; this comparison covers recent-catalog relaunches, not a first-ever install. The new observer requires a named focused title card; every baseline returned a named title too. Genre menu samples mix encrypted-menu cache hits/misses; exact native samples and original events are retained.",
         "Search includes actual text dispatch, keyboard/dialog dismissal, debounce and native observation. App frame diagnostics separately start at the job; do not compare those shorter numbers directly with host measurements.",
         "Native screen readiness is not a promise that every offscreen image has loaded. Actual bitmap presentation, artwork request outcomes, first-poster work and transport events are retained separately.",
         "Cold-main startup is reported without an improvement claim. Its median/range and network variation remain visible; no authentication check was removed to obtain faster startup."
@@ -1360,39 +1432,32 @@
     },
     "performance_source_verification": {
       "outcome": "success",
-      "comparison_release": "0.7.7-streaming-repair-private",
+      "comparison_release": "0.7.8-browsing-performance-private",
       "changed_runtime_files": [
         "app/build.gradle",
-        "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
-        "app/src/main/java/com/scotty/disneyhulutv/CatalogBrowser.java",
+        "app/src/main/java/com/scotty/disneyhulutv/CatalogDiskCache.java",
         "app/src/main/java/com/scotty/disneyhulutv/CatalogMemoryCache.java",
-        "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
-        "app/src/main/java/com/scotty/disneyhulutv/Diagnostics.java",
         "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
         "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
+        "app/src/main/java/com/scotty/disneyhulutv/MenuCache.java",
         "app/src/main/java/com/scotty/disneyhulutv/ProviderHttp.java",
-        "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
         "app/src/main/java/com/scotty/disneyhulutv/UiData.java"
       ],
+      "all_six_arc_sections_and_reference_assets_unchanged": true,
+      "entire_ui_rail_and_remote_classes_byte_identical": true,
       "native_player_drm_license_and_media_source_byte_identical": true,
-      "all_six_arc_sections_complete_lock_assets_and_other_screens_unchanged": true,
-      "episode_rows_keep_exact_styling_and_play_actions": true,
-      "rail_anchor_and_remote_mapping_preserved": true,
-      "provider_routes_queries_selected_playback_actions_and_rotation_preserved": true,
-      "existing_classification_and_set_parameters_byte_identical": true,
-      "progress_storage_history_and_formatting_byte_identical": true,
+      "existing_parser_classification_parameters_and_artwork_renderer_byte_identical": true,
+      "playback_selection_method_byte_identical": true,
+      "session_progress_history_storage_and_clocks_byte_identical": true,
       "dependencies_unchanged": true
     },
     "runtime_source_changes": [
-      "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
-      "app/src/main/java/com/scotty/disneyhulutv/CatalogBrowser.java",
+      "app/src/main/java/com/scotty/disneyhulutv/CatalogDiskCache.java",
       "app/src/main/java/com/scotty/disneyhulutv/CatalogMemoryCache.java",
-      "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
-      "app/src/main/java/com/scotty/disneyhulutv/Diagnostics.java",
       "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
       "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
+      "app/src/main/java/com/scotty/disneyhulutv/MenuCache.java",
       "app/src/main/java/com/scotty/disneyhulutv/ProviderHttp.java",
-      "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
       "app/src/main/java/com/scotty/disneyhulutv/UiData.java",
       "app/build.gradle"
     ]
@@ -1402,8 +1467,8 @@
   "background_trailer_verified": true,
   "hulu_studios_update": false,
   "prior_real_playback_verification": {
-    "release": "0.7.7-streaming-repair-private",
-    "apk_sha256": "d1a8127107f79346e1363016a727ea022b8e949bb5b7c1534b11aa736c7d0d91",
+    "release": "0.7.8-browsing-performance-private",
+    "apk_sha256": "0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533",
     "playback_verified": true,
     "player_session_and_rail_source_unchanged": false,
     "rail_top_focus_behavior_changed": false,
@@ -1424,14 +1489,22 @@
   "playback_verified": true,
   "performance_verified": true,
   "performance_check": {
-    "operation_id": "32cfbacd-4b2d-4717-a8d1-78c8931389be",
-    "time_utc": "2026-12-18T23:44:52.507487+00:00",
-    "release": "0.7.8-browsing-performance-private",
-    "apk_sha256": "0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533",
-    "scope_kind": "browsing_performance",
+    "operation_id": "1e93aa84-8980-4c06-b492-0874dafef06c",
+    "time_utc": "2026-12-19T01:50:36.934188+00:00",
+    "release": "0.7.9-persistent-performance-private",
+    "apk_sha256": "a6235d2ef8953bcbdd7343c70dadcc54228e67959b3deb25157890b8b72b0fd4",
+    "scope_kind": "persistent_performance",
     "scope": "Measured browsing performance and integrated real provider/native regression audit",
     "checks": {
       "complete-integrated-run-matches-apk": true,
+      "watchlist-invalidation-real-run-matches-apk": true,
+      "watchlist-invalidation: main-focus-Watchlist": true,
+      "watchlist-invalidation: existing-watchlist-title-selected": true,
+      "watchlist-invalidation: option-Remove from Watchlist": true,
+      "watchlist-invalidation: remove-finished-without-recovery": true,
+      "watchlist-invalidation: option-Add to Watchlist": true,
+      "watchlist-invalidation: readd-finished-without-recovery": true,
+      "watchlist-invalidation: edited-watchlist-reopens-with-original-title": true,
       "background-trailer-real-run-matches-apk": true,
       "background-trailer: main-focus-Search": true,
       "background-trailer: search-query-focused": true,
@@ -1820,9 +1893,20 @@
       "real-transparent-studio-logos-retained": true,
       "no-uncaught-exception-or-logging-failure": true,
       "pending-root-back-reproduced-before-and-passes-now": true,
-      "protected-source-and-complete-arc-preserved": true
+      "protected-source-and-complete-arc-preserved": true,
+      "persistent-cache: actual-encrypted-disk-catalog-reads": true,
+      "persistent-cache: actual-compressed-disk-writes-without-blocking-display": true,
+      "persistent-cache: real-two-to-ten-minute-stale-cache-read": true,
+      "persistent-cache: actual-quiet-revalidation-retains-selection-and-arc": true,
+      "persistent-cache: five-real-overlapping-catalog-workers": true,
+      "persistent-cache: catalog-workers-use-server-verified-read-only-snapshots": true,
+      "persistent-cache: resolved-deeplink-used-without-earlier-resolution-after-restart": true,
+      "persistent-cache: real-provider-connections-use-ipv4-and-new-timeouts": true,
+      "persistent-cache: no-uncaught-exception-or-final-run-cache-write-failure": true,
+      "persistent-cache: live-watchlist-edits-acknowledged-and-cache-invalidated": true,
+      "persistent-cache: progress-save-invalidates-continue-watching": true
     },
-    "check_count": 390,
+    "check_count": 409,
     "outcome": "success",
     "account_login_verified": true,
     "playback_verified": true,
@@ -1841,532 +1925,544 @@
     ],
     "source_verification": {
       "outcome": "success",
-      "comparison_release": "0.7.7-streaming-repair-private",
+      "comparison_release": "0.7.8-browsing-performance-private",
       "changed_runtime_files": [
         "app/build.gradle",
-        "app/src/main/java/com/scotty/disneyhulutv/ArtworkLoader.java",
-        "app/src/main/java/com/scotty/disneyhulutv/CatalogBrowser.java",
+        "app/src/main/java/com/scotty/disneyhulutv/CatalogDiskCache.java",
         "app/src/main/java/com/scotty/disneyhulutv/CatalogMemoryCache.java",
-        "app/src/main/java/com/scotty/disneyhulutv/ContentRail.java",
-        "app/src/main/java/com/scotty/disneyhulutv/Diagnostics.java",
         "app/src/main/java/com/scotty/disneyhulutv/DisneyAuth.java",
         "app/src/main/java/com/scotty/disneyhulutv/MainActivity.java",
+        "app/src/main/java/com/scotty/disneyhulutv/MenuCache.java",
         "app/src/main/java/com/scotty/disneyhulutv/ProviderHttp.java",
-        "app/src/main/java/com/scotty/disneyhulutv/TvUi.java",
         "app/src/main/java/com/scotty/disneyhulutv/UiData.java"
       ],
+      "all_six_arc_sections_and_reference_assets_unchanged": true,
+      "entire_ui_rail_and_remote_classes_byte_identical": true,
       "native_player_drm_license_and_media_source_byte_identical": true,
-      "all_six_arc_sections_complete_lock_assets_and_other_screens_unchanged": true,
-      "episode_rows_keep_exact_styling_and_play_actions": true,
-      "rail_anchor_and_remote_mapping_preserved": true,
-      "provider_routes_queries_selected_playback_actions_and_rotation_preserved": true,
-      "existing_classification_and_set_parameters_byte_identical": true,
-      "progress_storage_history_and_formatting_byte_identical": true,
+      "existing_parser_classification_parameters_and_artwork_renderer_byte_identical": true,
+      "playback_selection_method_byte_identical": true,
+      "session_progress_history_storage_and_clocks_byte_identical": true,
       "dependencies_unchanged": true
     },
     "original_exports": [
       {
         "file": "complete-report-final-disk-delivery.jsonl",
-        "bytes": 13433998,
-        "sha256": "88b3a76edfe3b377bb365695b2cc1b192fc34c9f968688e31ce473e451b2079f",
+        "bytes": 14548936,
+        "sha256": "1313a24e676d8cbf325bf1f837374ca4748e0a720cc396c8d7ab57561542b4db",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13433998,
+          "bytes": 14548936,
           "declared_bytes_match": true,
-          "valid_json_lines": 17200,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 17617,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "88b3a76edfe3b377bb365695b2cc1b192fc34c9f968688e31ce473e451b2079f"
+          "sha256": "1313a24e676d8cbf325bf1f837374ca4748e0a720cc396c8d7ab57561542b4db"
         }
       },
       {
         "file": "complete-report-final-large-season.jsonl",
-        "bytes": 14104963,
-        "sha256": "fb5b514e71ffe501d5c9c8565a9f56ecb4775c3a75f345363fdf81c98c114c79",
+        "bytes": 15553261,
+        "sha256": "c668dd7e8b13f7f74e2f7e67c2ca622f646c38c9438fda8726160eb38b550c9d",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14104963,
+          "bytes": 15553261,
           "declared_bytes_match": true,
-          "valid_json_lines": 17813,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 18658,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "fb5b514e71ffe501d5c9c8565a9f56ecb4775c3a75f345363fdf81c98c114c79"
+          "sha256": "c668dd7e8b13f7f74e2f7e67c2ca622f646c38c9438fda8726160eb38b550c9d"
         }
       },
       {
         "file": "complete-report-final-superseded-search.jsonl",
-        "bytes": 14220137,
-        "sha256": "3654e9cd178747b32701d5d10fa9381ffca7845ccb32a888a3405b2792fe9b72",
+        "bytes": 15799461,
+        "sha256": "0ba903a1348d7009e640cfa98048377bdc624ebe5af842c7417b007edb9f21bf",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14220137,
+          "bytes": 15799461,
           "declared_bytes_match": true,
-          "valid_json_lines": 18020,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 19050,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "3654e9cd178747b32701d5d10fa9381ffca7845ccb32a888a3405b2792fe9b72"
+          "sha256": "0ba903a1348d7009e640cfa98048377bdc624ebe5af842c7417b007edb9f21bf"
         }
       },
       {
         "file": "complete-report-final-menu-reentry.jsonl",
-        "bytes": 14306238,
-        "sha256": "631e1a9141f036c168ee21bf1de41be9d0ca61911be78f1376316bce20d08d16",
+        "bytes": 15891657,
+        "sha256": "ee5f045746de0557d1195f26287ed8cbe5603facca5f5c376a7dc0593deac6f2",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14306238,
+          "bytes": 15891657,
           "declared_bytes_match": true,
-          "valid_json_lines": 18166,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 19195,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "631e1a9141f036c168ee21bf1de41be9d0ca61911be78f1376316bce20d08d16"
+          "sha256": "ee5f045746de0557d1195f26287ed8cbe5603facca5f5c376a7dc0593deac6f2"
         }
       },
       {
         "file": "complete-report-final-unavailable-title.jsonl",
-        "bytes": 14572820,
-        "sha256": "a6d55062afcd44b29675534cd7d2033aa2cca2ec20e331169c7c30664406db4a",
+        "bytes": 16300810,
+        "sha256": "cf736e0262aeb9a33a5e5c66cf2ee4b9f43cff51e72e565f3f51a030a0be4b0e",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14572820,
+          "bytes": 16300810,
           "declared_bytes_match": true,
-          "valid_json_lines": 18606,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 19846,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "a6d55062afcd44b29675534cd7d2033aa2cca2ec20e331169c7c30664406db4a"
+          "sha256": "cf736e0262aeb9a33a5e5c66cf2ee4b9f43cff51e72e565f3f51a030a0be4b0e"
         }
       },
       {
         "file": "complete-report-final-formats-specials.jsonl",
-        "bytes": 15191673,
-        "sha256": "fa18a8e30d186af46655bfad8510b089bf656f164ac8651b2c838d0d0e774044",
+        "bytes": 8766515,
+        "sha256": "3804c085fcd01ceef8123566f345738abaa9cb04b817fcb36b4761cdb4e6ab49",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15191673,
+          "bytes": 8766515,
           "declared_bytes_match": true,
-          "valid_json_lines": 19207,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 10884,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "fa18a8e30d186af46655bfad8510b089bf656f164ac8651b2c838d0d0e774044"
+          "sha256": "3804c085fcd01ceef8123566f345738abaa9cb04b817fcb36b4761cdb4e6ab49"
         }
       },
       {
         "file": "complete-report-final-edges.jsonl",
-        "bytes": 15524880,
-        "sha256": "c6855479f8fb1fe928d63b89221ca85f53c789d9c9b648f992987b83a3dcb5e3",
+        "bytes": 9150967,
+        "sha256": "16105671e63cbfb002d0435c3cafc77c16d8ad999b5c6331021b890d2b2a065d",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15524880,
+          "bytes": 9150967,
           "declared_bytes_match": true,
-          "valid_json_lines": 19751,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 11533,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "c6855479f8fb1fe928d63b89221ca85f53c789d9c9b648f992987b83a3dcb5e3"
+          "sha256": "16105671e63cbfb002d0435c3cafc77c16d8ad999b5c6331021b890d2b2a065d"
         }
       },
       {
         "file": "complete-report-final-main.jsonl",
-        "bytes": 15998737,
-        "sha256": "5f68fba4f4115735f0c3a3dbb33e667736ba5918cacb88a659aad2e50323537a",
+        "bytes": 9829269,
+        "sha256": "06776c9de896e6f424df29eb446845a9e7a2add476357e8f09eb8c5192491040",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15998737,
+          "bytes": 9829269,
           "declared_bytes_match": true,
-          "valid_json_lines": 20071,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 11961,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "5f68fba4f4115735f0c3a3dbb33e667736ba5918cacb88a659aad2e50323537a"
+          "sha256": "06776c9de896e6f424df29eb446845a9e7a2add476357e8f09eb8c5192491040"
         }
       },
       {
         "file": "complete-report-final-movie.jsonl",
-        "bytes": 9297735,
-        "sha256": "58534ce604d6e51c618e34db586e6a606d47cec907ed0640938fe507414ea41b",
+        "bytes": 11810881,
+        "sha256": "55e60fdb4bcf6e69ff6df72fb0e749c08a87118ea331fb11294fea3d9934464b",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9297735,
+          "bytes": 11810881,
           "declared_bytes_match": true,
-          "valid_json_lines": 11779,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 15729,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "58534ce604d6e51c618e34db586e6a606d47cec907ed0640938fe507414ea41b"
+          "sha256": "55e60fdb4bcf6e69ff6df72fb0e749c08a87118ea331fb11294fea3d9934464b"
         }
       },
       {
         "file": "complete-report-final-show.jsonl",
-        "bytes": 10609835,
-        "sha256": "f3883356bfd93206ff6c2b48c0b126f46d27f92cb9028fcc019f878fed2db9a5",
+        "bytes": 13511882,
+        "sha256": "ebe84979da8c7aeb3d21277dab43ac033fef38bd5f38ebb8de79d53c268029e0",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 10609835,
+          "bytes": 13511882,
           "declared_bytes_match": true,
-          "valid_json_lines": 13481,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 18006,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "f3883356bfd93206ff6c2b48c0b126f46d27f92cb9028fcc019f878fed2db9a5"
+          "sha256": "ebe84979da8c7aeb3d21277dab43ac033fef38bd5f38ebb8de79d53c268029e0"
         }
       },
       {
         "file": "complete-report-final-single-season.jsonl",
-        "bytes": 11152755,
-        "sha256": "bc8e6f7cda51ec34d991d789cd3b690ac1535d7846c52673e1a759f82ec2a480",
+        "bytes": 14273481,
+        "sha256": "8b33c368c84e404933ea45d23bbff9985b154911ff73ac2599aa6710df3f5c09",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11152755,
+          "bytes": 14273481,
           "declared_bytes_match": true,
-          "valid_json_lines": 13904,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 18705,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "bc8e6f7cda51ec34d991d789cd3b690ac1535d7846c52673e1a759f82ec2a480"
+          "sha256": "8b33c368c84e404933ea45d23bbff9985b154911ff73ac2599aa6710df3f5c09"
         }
       },
       {
         "file": "complete-report-final-library.jsonl",
-        "bytes": 11905918,
-        "sha256": "ea430be8c4394d7c00a0023a0d213166df2379784669e9ccf105c3cbdd78a761",
+        "bytes": 15115580,
+        "sha256": "912a36fb30263b86f5f41b327ab57ba671b830bb6de2587646cb03c79b58365a",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11905918,
+          "bytes": 15115580,
           "declared_bytes_match": true,
-          "valid_json_lines": 14978,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 19996,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "ea430be8c4394d7c00a0023a0d213166df2379784669e9ccf105c3cbdd78a761"
+          "sha256": "912a36fb30263b86f5f41b327ab57ba671b830bb6de2587646cb03c79b58365a"
         }
       },
       {
         "file": "complete-report-final-root-exit.jsonl",
-        "bytes": 13865931,
-        "sha256": "2f5720533a8866ccd658c758255a4133ae3ff94aa5685f5e352f62539385c0f1",
+        "bytes": 16263371,
+        "sha256": "5b6c937c63c1879299ae2a0ca57c8871ad50a0b10de8aae58565c3090b5f708b",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13865931,
+          "bytes": 16263371,
           "declared_bytes_match": true,
-          "valid_json_lines": 15739,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 20853,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "2f5720533a8866ccd658c758255a4133ae3ff94aa5685f5e352f62539385c0f1"
+          "sha256": "5b6c937c63c1879299ae2a0ca57c8871ad50a0b10de8aae58565c3090b5f708b"
         }
       },
       {
         "file": "complete-report-final-formats-animation.jsonl",
-        "bytes": 14293429,
-        "sha256": "c7eb29147153deb2c61f0ae5a4e4d03a12f969c2eaa8451e7e5c21ecce58caff",
+        "bytes": 8543633,
+        "sha256": "5c42ef4c95bd793fbb632139ab8142801b4f792f208c3c26c7fa6c0e20aa254d",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14293429,
+          "bytes": 8543633,
           "declared_bytes_match": true,
-          "valid_json_lines": 16305,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 11207,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "c7eb29147153deb2c61f0ae5a4e4d03a12f969c2eaa8451e7e5c21ecce58caff"
+          "sha256": "5c42ef4c95bd793fbb632139ab8142801b4f792f208c3c26c7fa6c0e20aa254d"
         }
       },
       {
         "file": "complete-report-final-formats-tv.jsonl",
-        "bytes": 16000860,
-        "sha256": "04027077663a378014451229b6f14e6702974d6ed848f9ed2a96c54e1192e4ed",
+        "bytes": 11023355,
+        "sha256": "a7f5497f93ca29c38da02717291814d32f56dd347de181a8f003a249f1434771",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 16000860,
+          "bytes": 11023355,
           "declared_bytes_match": true,
-          "valid_json_lines": 18525,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 14248,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "04027077663a378014451229b6f14e6702974d6ed848f9ed2a96c54e1192e4ed"
+          "sha256": "a7f5497f93ca29c38da02717291814d32f56dd347de181a8f003a249f1434771"
         }
       },
       {
         "file": "complete-report-final-disney.jsonl",
-        "bytes": 9750567,
-        "sha256": "d54889663055806d3f2cbfdd72de9d4d6fadd5918965d7f10073c4570ce86f8c",
+        "bytes": 14021531,
+        "sha256": "8b7fcd45c49fd538e07a22e6c3e86ac23607e2bf40a919e16de58e6843fecab2",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9750567,
+          "bytes": 14021531,
           "declared_bytes_match": true,
-          "valid_json_lines": 11296,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 18288,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "d54889663055806d3f2cbfdd72de9d4d6fadd5918965d7f10073c4570ce86f8c"
+          "sha256": "8b7fcd45c49fd538e07a22e6c3e86ac23607e2bf40a919e16de58e6843fecab2"
         }
       },
       {
         "file": "complete-report-final-hulu.jsonl",
-        "bytes": 14846991,
-        "sha256": "5e204adbc4a4720975c0d1bd6ff21fa7a94f33d881eb6b41d16ce3642aab065e",
+        "bytes": 12764967,
+        "sha256": "963aa7b753070743c5bc07fdb3d45862953ad6bbb257ffea76444bae580a4b71",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14846991,
+          "bytes": 12764967,
           "declared_bytes_match": true,
-          "valid_json_lines": 18274,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 16987,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "5e204adbc4a4720975c0d1bd6ff21fa7a94f33d881eb6b41d16ce3642aab065e"
+          "sha256": "963aa7b753070743c5bc07fdb3d45862953ad6bbb257ffea76444bae580a4b71"
         }
       },
       {
         "file": "complete-report-final-genre-bindings.jsonl",
-        "bytes": 15033250,
-        "sha256": "a6d4e452392b34a032a0589afbe13e8fe756a88f473148d595ee254a9d4ce32e",
+        "bytes": 13221700,
+        "sha256": "ca7dd4c9dc63363ff5471a946cebef4e8f831bd398ee14091e66544571948a56",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 15033250,
+          "bytes": 13221700,
           "declared_bytes_match": true,
-          "valid_json_lines": 18354,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 17194,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "a6d4e452392b34a032a0589afbe13e8fe756a88f473148d595ee254a9d4ce32e"
+          "sha256": "ca7dd4c9dc63363ff5471a946cebef4e8f831bd398ee14091e66544571948a56"
         }
       },
       {
         "file": "complete-report-final-genres.jsonl",
-        "bytes": 13421996,
-        "sha256": "986794d0fc810fab9cf244b3dbaf27bf3862c6107d800de78dd02b32656449f1",
+        "bytes": 14401038,
+        "sha256": "d61db0742d76fac7f377a391701586912403b008dcd86535dda68ba42f84d2eb",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13421996,
+          "bytes": 14401038,
           "declared_bytes_match": true,
-          "valid_json_lines": 17763,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 19103,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "986794d0fc810fab9cf244b3dbaf27bf3862c6107d800de78dd02b32656449f1"
+          "sha256": "d61db0742d76fac7f377a391701586912403b008dcd86535dda68ba42f84d2eb"
         }
       },
       {
         "file": "complete-report-final-background-trailer.jsonl",
-        "bytes": 13949802,
-        "sha256": "55dce88f9084be1b3e7ce4016525f4a8748c505a20b2d2d4595d027122503845",
+        "bytes": 15129058,
+        "sha256": "27ce2aab2dc3ccacfb1bb5fdd985f05e60bd32e485cfc0138d28bdd977ed9dde",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13949802,
+          "bytes": 15129058,
           "declared_bytes_match": true,
-          "valid_json_lines": 18165,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 19751,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "55dce88f9084be1b3e7ce4016525f4a8748c505a20b2d2d4595d027122503845"
+          "sha256": "27ce2aab2dc3ccacfb1bb5fdd985f05e60bd32e485cfc0138d28bdd977ed9dde"
+        }
+      },
+      {
+        "file": "complete-report-final-watchlist-invalidation.jsonl",
+        "bytes": 16029508,
+        "sha256": "e10c38474848cca415dc6c8901312155e8425c4dff54a254526d0d83f5dcf049",
+        "receipt": {
+          "actual_content_uri_read": true,
+          "received_file_saved": true,
+          "filename": "diagnostic-report.jsonl",
+          "bytes": 16029508,
+          "declared_bytes_match": true,
+          "valid_json_lines": 20686,
+          "release": "0.7.9-persistent-performance-private",
+          "read_permission_granted": true,
+          "sha256": "e10c38474848cca415dc6c8901312155e8425c4dff54a254526d0d83f5dcf049"
         }
       },
       {
         "file": "complete-report-final-disney-checkpoint-5.jsonl",
-        "bytes": 9540341,
-        "sha256": "2ccf6e7a147b13d0d8e6ed604dd39d981b8ee05edf703c9e23a2eb8c5735a5e2",
+        "bytes": 13654793,
+        "sha256": "79242815a57374b96d893e1f1d8648d5ed927b2c27ca36a456f802000b47f703",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9540341,
+          "bytes": 13654793,
           "declared_bytes_match": true,
-          "valid_json_lines": 11022,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 17779,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "2ccf6e7a147b13d0d8e6ed604dd39d981b8ee05edf703c9e23a2eb8c5735a5e2"
+          "sha256": "79242815a57374b96d893e1f1d8648d5ed927b2c27ca36a456f802000b47f703"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-5.jsonl",
-        "bytes": 11536454,
-        "sha256": "be414fc0e184698419ee6236ad7db8a84245d682f5667d3c2bca058ce55b3bd0",
+        "bytes": 16498744,
+        "sha256": "d11ce8a43d0ebb41a6f78208c987be2ca1d96f0f4615beee7a36de1e692715ec",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11536454,
+          "bytes": 16498744,
           "declared_bytes_match": true,
-          "valid_json_lines": 13647,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 21450,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "be414fc0e184698419ee6236ad7db8a84245d682f5667d3c2bca058ce55b3bd0"
+          "sha256": "d11ce8a43d0ebb41a6f78208c987be2ca1d96f0f4615beee7a36de1e692715ec"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-10.jsonl",
-        "bytes": 12679638,
-        "sha256": "babb59db9f4bc5f5e856a4c683de21d6357a1a9f533e8533a1588f5502377d96",
+        "bytes": 9719465,
+        "sha256": "2653ee6b47914f9d7bb6102a6d384203b6bb7a40d0893a85710d010bddc66a03",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 12679638,
+          "bytes": 9719465,
           "declared_bytes_match": true,
-          "valid_json_lines": 15174,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 12676,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "babb59db9f4bc5f5e856a4c683de21d6357a1a9f533e8533a1588f5502377d96"
+          "sha256": "2653ee6b47914f9d7bb6102a6d384203b6bb7a40d0893a85710d010bddc66a03"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-15.jsonl",
-        "bytes": 13681950,
-        "sha256": "7eb593c4425b519c4a6defc9194bdd31eddcc0d5e0642b192084c20575fe563a",
+        "bytes": 11153480,
+        "sha256": "ebe4fcf00ec3990e9b4e4476d6470d82f2572abfd798f0fe70ee2640df4e75eb",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13681950,
+          "bytes": 11153480,
           "declared_bytes_match": true,
-          "valid_json_lines": 16579,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 14683,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "7eb593c4425b519c4a6defc9194bdd31eddcc0d5e0642b192084c20575fe563a"
+          "sha256": "ebe4fcf00ec3990e9b4e4476d6470d82f2572abfd798f0fe70ee2640df4e75eb"
         }
       },
       {
         "file": "complete-report-final-hulu-checkpoint-20.jsonl",
-        "bytes": 14352461,
-        "sha256": "e269b3d1c06a71c8efc5ace7c94e1b9cd964421f00cbf418bc8374940e36abb8",
+        "bytes": 12011965,
+        "sha256": "2d94266fe2673769f1a11f1d8d54e8abde67287042403e0491f0a085c632d4ed",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 14352461,
+          "bytes": 12011965,
           "declared_bytes_match": true,
-          "valid_json_lines": 17621,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 15992,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "e269b3d1c06a71c8efc5ace7c94e1b9cd964421f00cbf418bc8374940e36abb8"
+          "sha256": "2d94266fe2673769f1a11f1d8d54e8abde67287042403e0491f0a085c632d4ed"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-5.jsonl",
-        "bytes": 16663229,
-        "sha256": "1df1067bc61e1d93de1b420ab9c666368d3db01ae41acf4b42200b6868ad563b",
+        "bytes": 15210439,
+        "sha256": "c16240adb0ce5ce99fcc909554f964131fd9dd469fcae651d12ce771bea72f23",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 16663229,
+          "bytes": 15210439,
           "declared_bytes_match": true,
-          "valid_json_lines": 20259,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 19560,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "1df1067bc61e1d93de1b420ab9c666368d3db01ae41acf4b42200b6868ad563b"
+          "sha256": "c16240adb0ce5ce99fcc909554f964131fd9dd469fcae651d12ce771bea72f23"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-10.jsonl",
-        "bytes": 9404982,
-        "sha256": "f58a61fc034fcbed6fb6d10a7b37288f510f41e6937bdb1f1d0f03d58e909e1d",
+        "bytes": 8460669,
+        "sha256": "124276aa3973fbf3b1a334677e74e5f6072046b62de66e999f9b00ad4def2e1c",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 9404982,
+          "bytes": 8460669,
           "declared_bytes_match": true,
-          "valid_json_lines": 12170,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 10797,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "f58a61fc034fcbed6fb6d10a7b37288f510f41e6937bdb1f1d0f03d58e909e1d"
+          "sha256": "124276aa3973fbf3b1a334677e74e5f6072046b62de66e999f9b00ad4def2e1c"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-15.jsonl",
-        "bytes": 10368722,
-        "sha256": "b67dfce09331ba23092dc34f2cf59dacd0203c00f93e50b607f9edc4bae613fa",
+        "bytes": 9814105,
+        "sha256": "e9c7565ed1fe28f1c14eca1b78d6d281c9e7b686c5f1c55bc16ce7c694feb6ae",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 10368722,
+          "bytes": 9814105,
           "declared_bytes_match": true,
-          "valid_json_lines": 13485,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 12662,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "b67dfce09331ba23092dc34f2cf59dacd0203c00f93e50b607f9edc4bae613fa"
+          "sha256": "e9c7565ed1fe28f1c14eca1b78d6d281c9e7b686c5f1c55bc16ce7c694feb6ae"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-20.jsonl",
-        "bytes": 11424590,
-        "sha256": "d910ac3a4027e8714ff187b984187bce538a39a4b00e1830db223ecfa053d88b",
+        "bytes": 11301118,
+        "sha256": "877a7453988faed302c4cf4c39248b485e6aec408ca1459971cb9ee712b3ecfd",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 11424590,
+          "bytes": 11301118,
           "declared_bytes_match": true,
-          "valid_json_lines": 14853,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 14638,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "d910ac3a4027e8714ff187b984187bce538a39a4b00e1830db223ecfa053d88b"
+          "sha256": "877a7453988faed302c4cf4c39248b485e6aec408ca1459971cb9ee712b3ecfd"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-25.jsonl",
-        "bytes": 12386983,
-        "sha256": "b9e5d0da067dda31140cba844720382ce93adaafae5b8cdf5e4b22ae01003994",
+        "bytes": 12757539,
+        "sha256": "1d3914f9354452df45b6f11b2dd07f85e87e952afe8c8f1e9715eb669e7a2c60",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 12386983,
+          "bytes": 12757539,
           "declared_bytes_match": true,
-          "valid_json_lines": 16199,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 16675,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "b9e5d0da067dda31140cba844720382ce93adaafae5b8cdf5e4b22ae01003994"
+          "sha256": "1d3914f9354452df45b6f11b2dd07f85e87e952afe8c8f1e9715eb669e7a2c60"
         }
       },
       {
         "file": "complete-report-final-genres-checkpoint-30.jsonl",
-        "bytes": 13235777,
-        "sha256": "a6043a3f6cb3d13f778183212c30c6cd19662b2f2c483f126d69822f1d8543b3",
+        "bytes": 14073908,
+        "sha256": "50e399482f6dc005e2b4e926b2156c6033ae71ad0347d84ea5d06b6ecdfbac0f",
         "receipt": {
           "actual_content_uri_read": true,
           "received_file_saved": true,
           "filename": "diagnostic-report.jsonl",
-          "bytes": 13235777,
+          "bytes": 14073908,
           "declared_bytes_match": true,
-          "valid_json_lines": 17485,
-          "release": "0.7.8-browsing-performance-private",
+          "valid_json_lines": 18626,
+          "release": "0.7.9-persistent-performance-private",
           "read_permission_granted": true,
-          "sha256": "a6043a3f6cb3d13f778183212c30c6cd19662b2f2c483f126d69822f1d8543b3"
+          "sha256": "50e399482f6dc005e2b4e926b2156c6033ae71ad0347d84ea5d06b6ecdfbac0f"
         }
       }
     ],
     "complete_report": {
       "file": "complete-final-run.jsonl",
-      "bytes": 28920175,
-      "sha256": "2e584d4f9dbac476afbbc9fe1ee39abdcc69941b746367adc53e66934534470e",
-      "events": 33781
+      "bytes": 39057189,
+      "sha256": "f665458ee193d937866f5277be39cb711f3050a39cb29edf1e888e83d0aebee1",
+      "events": 47553
     },
     "verification_limits": [
       "Actual API 36 TV emulator with the retained authorized account, real D-pad and native licensed playback. Physical TV/L1/HDR output was not exercised.",
@@ -2377,14 +2473,48 @@
       "Existing dependencies/toolchain were reused, with original maintainer verification dates retained. Earlier events in original exports remain verbatim; current-build assertions use the final run cutoff and exact installed APK."
     ],
     "logging_failure": false,
+    "cache_feature_verification": {
+      "verified_utc": "2026-12-19T01:50:38.265823+00:00",
+      "release": "0.7.9-persistent-performance-private",
+      "apk_sha256": "a6235d2ef8953bcbdd7343c70dadcc54228e67959b3deb25157890b8b72b0fd4",
+      "checks": {
+        "actual-encrypted-disk-catalog-reads": true,
+        "actual-compressed-disk-writes-without-blocking-display": true,
+        "real-two-to-ten-minute-stale-cache-read": true,
+        "actual-quiet-revalidation-retains-selection-and-arc": true,
+        "five-real-overlapping-catalog-workers": true,
+        "catalog-workers-use-server-verified-read-only-snapshots": true,
+        "resolved-deeplink-used-without-earlier-resolution-after-restart": true,
+        "real-provider-connections-use-ipv4-and-new-timeouts": true,
+        "no-uncaught-exception-or-final-run-cache-write-failure": true,
+        "live-watchlist-edits-acknowledged-and-cache-invalidated": true,
+        "progress-save-invalidates-continue-watching": true
+      },
+      "counts": {
+        "disk_reads": 142,
+        "successful_disk_writes": 532,
+        "stale_hits": 113,
+        "quiet_revalidations": 2,
+        "max_parallel_reads": 5,
+        "mapped_after_restart": 81,
+        "ipv4_connections": 4076
+      },
+      "limits": [
+        "Actual retained authorized account and API 36 emulator; catalog reads were performed after real process restarts and natural wall-clock cache aging. No private cache files/timestamps or provider responses were modified.",
+        "The available network did not reproduce the reported IPv6 handshake stall, an IPv6-only resolver, or a TLS timeout. The bounded pre-send retry/cancellation rules are source-reviewed; no outage recovery measurement is claimed.",
+        "One existing Watchlist member was removed/re-added using its original provider context and acknowledgement, then the final list was reopened. Ten-minute expiry is enforced in source; there is no isolated expiry/outage test."
+      ],
+      "outcome": "success",
+      "logging_failure": false
+    },
     "loading_speed_verified": true,
     "loading_speed_check": {
-      "operation_id": "4fc21380-0cc7-4751-9489-5a6517b6f04d",
-      "verified_utc": "2026-12-18T23:16:31.424605+00:00",
-      "release": "0.7.8-browsing-performance-private",
-      "apk_sha256": "0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533",
-      "comparison_release": "0.7.7-streaming-repair-private",
-      "comparison_apk_sha256": "d1a8127107f79346e1363016a727ea022b8e949bb5b7c1534b11aa736c7d0d91",
+      "operation_id": "ab6e8a87-312f-4826-a209-599f2d0b5ea9",
+      "verified_utc": "2026-12-19T01:22:57.007615+00:00",
+      "release": "0.7.9-persistent-performance-private",
+      "apk_sha256": "a6235d2ef8953bcbdd7343c70dadcc54228e67959b3deb25157890b8b72b0fd4",
+      "comparison_release": "0.7.8-browsing-performance-private",
+      "comparison_apk_sha256": "0bafee8285803a7f19eb901bd8303ad167c60a70a3ad06fc0f2572c874138533",
       "measurement_scope": "Retained authorized emulator account and disk artwork; process cold starts and same-process revisits. Native polling adds measurement overhead.",
       "timing_unit": "milliseconds, host input command through native actionable-screen observation; polling/ADB overhead included",
       "table": [
@@ -2392,195 +2522,196 @@
           "label": "cold_process_signed_in_main",
           "samples_per_build": 3,
           "before_ms": [
-            2016,
-            1593,
-            1359
-          ],
-          "after_ms": [
             1609,
             1687,
             2765
           ],
-          "before_median_ms": 1593,
-          "after_median_ms": 1687,
-          "median_reduction_percent": -5.9
+          "after_ms": [
+            1312,
+            2047,
+            1360
+          ],
+          "before_median_ms": 1687,
+          "after_median_ms": 1360,
+          "median_reduction_percent": 19.4
         },
         {
           "label": "marvel_first",
           "samples_per_build": 3,
           "before_ms": [
-            2421,
-            1672,
-            1562
-          ],
-          "after_ms": [
             1515,
             1062,
             1344
           ],
-          "before_median_ms": 1672,
-          "after_median_ms": 1344,
-          "median_reduction_percent": 19.6
+          "after_ms": [
+            625,
+            625,
+            610
+          ],
+          "before_median_ms": 1344,
+          "after_median_ms": 625,
+          "median_reduction_percent": 53.5
         },
         {
           "label": "marvel_revisit",
           "samples_per_build": 3,
           "before_ms": [
-            1734,
-            1875,
-            1672
-          ],
-          "after_ms": [
             531,
             453,
             469
           ],
-          "before_median_ms": 1734,
-          "after_median_ms": 469,
-          "median_reduction_percent": 73.0
+          "after_ms": [
+            484,
+            640,
+            500
+          ],
+          "before_median_ms": 469,
+          "after_median_ms": 500,
+          "median_reduction_percent": -6.6
         },
         {
           "label": "genre_menu",
           "samples_per_build": 3,
           "before_ms": [
-            3188,
-            500,
-            516
-          ],
-          "after_ms": [
             1531,
             391,
             453
           ],
-          "before_median_ms": 516,
-          "after_median_ms": 453,
-          "median_reduction_percent": 12.2
+          "after_ms": [
+            468,
+            422,
+            500
+          ],
+          "before_median_ms": 453,
+          "after_median_ms": 468,
+          "median_reduction_percent": -3.3
         },
         {
           "label": "comedy_first",
           "samples_per_build": 3,
           "before_ms": [
-            1329,
-            1015,
-            875
-          ],
-          "after_ms": [
             515,
             531,
             515
           ],
-          "before_median_ms": 1015,
-          "after_median_ms": 515,
-          "median_reduction_percent": 49.3
+          "after_ms": [
+            547,
+            609,
+            641
+          ],
+          "before_median_ms": 515,
+          "after_median_ms": 609,
+          "median_reduction_percent": -18.3
         },
         {
           "label": "comedy_revisit",
           "samples_per_build": 3,
           "before_ms": [
-            828,
-            906,
-            906
-          ],
-          "after_ms": [
             469,
             453,
             562
           ],
-          "before_median_ms": 906,
-          "after_median_ms": 469,
-          "median_reduction_percent": 48.2
+          "after_ms": [
+            593,
+            516,
+            547
+          ],
+          "before_median_ms": 469,
+          "after_median_ms": 547,
+          "median_reduction_percent": -16.6
         },
         {
           "label": "hulu_studios_first",
           "samples_per_build": 3,
           "before_ms": [
-            1547,
-            1921,
-            1890
-          ],
-          "after_ms": [
             1516,
             2187,
             1609
           ],
-          "before_median_ms": 1890,
-          "after_median_ms": 1609,
-          "median_reduction_percent": 14.9
+          "after_ms": [
+            609,
+            422,
+            437
+          ],
+          "before_median_ms": 1609,
+          "after_median_ms": 437,
+          "median_reduction_percent": 72.8
         },
         {
           "label": "hulu_studios_revisit",
           "samples_per_build": 3,
           "before_ms": [
-            1547,
-            1672,
-            1844
-          ],
-          "after_ms": [
             516,
             407,
             406
           ],
-          "before_median_ms": 1672,
-          "after_median_ms": 407,
-          "median_reduction_percent": 75.7
+          "after_ms": [
+            391,
+            500,
+            375
+          ],
+          "before_median_ms": 407,
+          "after_median_ms": 391,
+          "median_reduction_percent": 3.9
         },
         {
           "label": "abc_first",
           "samples_per_build": 3,
           "before_ms": [
-            2390,
-            1953,
-            1875
-          ],
-          "after_ms": [
             547,
             531,
             891
           ],
-          "before_median_ms": 1953,
-          "after_median_ms": 547,
-          "median_reduction_percent": 72.0
+          "after_ms": [
+            578,
+            593,
+            516
+          ],
+          "before_median_ms": 547,
+          "after_median_ms": 578,
+          "median_reduction_percent": -5.7
         },
         {
           "label": "abc_revisit",
           "samples_per_build": 3,
           "before_ms": [
-            1921,
-            1796,
-            1578
-          ],
-          "after_ms": [
             500,
             469,
             422
           ],
-          "before_median_ms": 1796,
-          "after_median_ms": 469,
-          "median_reduction_percent": 73.9
+          "after_ms": [
+            625,
+            485,
+            516
+          ],
+          "before_median_ms": 469,
+          "after_median_ms": 516,
+          "median_reduction_percent": -10.0
         },
         {
           "label": "search_results",
           "samples_per_build": 3,
           "before_ms": [
-            2516,
-            2813,
-            2516
-          ],
-          "after_ms": [
             1438,
             1187,
             1109
           ],
-          "before_median_ms": 2516,
-          "after_median_ms": 1187,
-          "median_reduction_percent": 52.8
+          "after_ms": [
+            938,
+            937,
+            750
+          ],
+          "before_median_ms": 1187,
+          "after_median_ms": 937,
+          "median_reduction_percent": 21.1
         }
       ],
       "checks": {
         "exact_installed_build_measured": true,
         "all_native_cases_passed": true,
         "same_33_remote_journeys": true,
-        "major_browse_and_search_medians_improved": true,
+        "cold_reopen_marvel_and_hulu_medians_improved": true,
+        "all_medians_within_250ms_of_baseline": true,
         "actual_pooled_api_reuse": true,
         "actual_gzip_api_responses": true,
         "cached_catalog_displayed_without_api_request": true,
@@ -2590,57 +2721,7 @@
       },
       "baseline_exports": [
         {
-          "file": "baseline-complete-report-performance-baseline-1.jsonl",
-          "bytes": 8455229,
-          "sha256": "03aaac407ffe9c4e1eabc2a2d1371567d0812eb9ebe1ae404af631c42156eac6",
-          "receipt": {
-            "actual_content_uri_read": true,
-            "received_file_saved": true,
-            "filename": "diagnostic-report.jsonl",
-            "bytes": 8455229,
-            "declared_bytes_match": true,
-            "valid_json_lines": 11356,
-            "release": "0.7.7-streaming-repair-private",
-            "read_permission_granted": true,
-            "sha256": "03aaac407ffe9c4e1eabc2a2d1371567d0812eb9ebe1ae404af631c42156eac6"
-          }
-        },
-        {
-          "file": "baseline-complete-report-performance-baseline-2.jsonl",
-          "bytes": 9857277,
-          "sha256": "273d533217fc1a2b55336ce2451d0d9f4b4e75dba705351efa096b3c1b94bd6d",
-          "receipt": {
-            "actual_content_uri_read": true,
-            "received_file_saved": true,
-            "filename": "diagnostic-report.jsonl",
-            "bytes": 9857277,
-            "declared_bytes_match": true,
-            "valid_json_lines": 12749,
-            "release": "0.7.7-streaming-repair-private",
-            "read_permission_granted": true,
-            "sha256": "273d533217fc1a2b55336ce2451d0d9f4b4e75dba705351efa096b3c1b94bd6d"
-          }
-        },
-        {
-          "file": "baseline-complete-report-performance-baseline-3.jsonl",
-          "bytes": 11248189,
-          "sha256": "577ee0646df02ee8eb65aa1c8214464855aa9a9725d876708018b1096c7036ed",
-          "receipt": {
-            "actual_content_uri_read": true,
-            "received_file_saved": true,
-            "filename": "diagnostic-report.jsonl",
-            "bytes": 11248189,
-            "declared_bytes_match": true,
-            "valid_json_lines": 14124,
-            "release": "0.7.7-streaming-repair-private",
-            "read_permission_granted": true,
-            "sha256": "577ee0646df02ee8eb65aa1c8214464855aa9a9725d876708018b1096c7036ed"
-          }
-        }
-      ],
-      "measurement_exports": [
-        {
-          "file": "complete-report-performance-release-1.jsonl",
+          "file": "baseline-complete-report-performance-release-1.jsonl",
           "bytes": 9122834,
           "sha256": "8edb1e3fe126f3461833094427afd75540704720962bfa12817e73c81e96344a",
           "receipt": {
@@ -2656,7 +2737,7 @@
           }
         },
         {
-          "file": "complete-report-performance-release-2.jsonl",
+          "file": "baseline-complete-report-performance-release-2.jsonl",
           "bytes": 10374140,
           "sha256": "1dffff06452d397b8cf543df36a3f82016b9795d85f729b1020c9a4f4bd338b8",
           "receipt": {
@@ -2672,7 +2753,7 @@
           }
         },
         {
-          "file": "complete-report-performance-release-3.jsonl",
+          "file": "baseline-complete-report-performance-release-3.jsonl",
           "bytes": 11663071,
           "sha256": "685317e3985a73eed709baca693e9c894b79c39525b9a0ca21d3845748d91446",
           "receipt": {
@@ -2688,31 +2769,87 @@
           }
         }
       ],
+      "measurement_exports": [
+        {
+          "file": "complete-report-performance-verified-1.jsonl",
+          "bytes": 9928640,
+          "sha256": "3a1b44a8f6f9fc9df8cbfe762bbd4c23784b007cf88c3e6c42e4733a6aad0203",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 9928640,
+            "declared_bytes_match": true,
+            "valid_json_lines": 11605,
+            "release": "0.7.9-persistent-performance-private",
+            "read_permission_granted": true,
+            "sha256": "3a1b44a8f6f9fc9df8cbfe762bbd4c23784b007cf88c3e6c42e4733a6aad0203"
+          }
+        },
+        {
+          "file": "complete-report-performance-verified-2.jsonl",
+          "bytes": 11335609,
+          "sha256": "7d58b88763b7ffc1b22cda2a97de44101c1ddd57358e1a31d465c8001a335c9c",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 11335609,
+            "declared_bytes_match": true,
+            "valid_json_lines": 13474,
+            "release": "0.7.9-persistent-performance-private",
+            "read_permission_granted": true,
+            "sha256": "7d58b88763b7ffc1b22cda2a97de44101c1ddd57358e1a31d465c8001a335c9c"
+          }
+        },
+        {
+          "file": "complete-report-performance-verified-3.jsonl",
+          "bytes": 13120127,
+          "sha256": "b60597a010cc1acc903c49a1468e08c6085fc9b04fe77f5f456abb18d82fdf0b",
+          "receipt": {
+            "actual_content_uri_read": true,
+            "received_file_saved": true,
+            "filename": "diagnostic-report.jsonl",
+            "bytes": 13120127,
+            "declared_bytes_match": true,
+            "valid_json_lines": 15433,
+            "release": "0.7.9-persistent-performance-private",
+            "read_permission_granted": true,
+            "sha256": "b60597a010cc1acc903c49a1468e08c6085fc9b04fe77f5f456abb18d82fdf0b"
+          }
+        }
+      ],
       "transport": {
-        "api_calls": 110,
-        "api_reused_connections": 104,
+        "api_calls": 99,
+        "api_reused_connections": 93,
         "api_tls_handshakes": 6,
-        "api_gzip_responses": 95,
+        "api_gzip_responses": 91,
         "artwork_calls": 0,
         "artwork_reused_connections": 0
       },
       "cached_browse_input_to_frame_ms": [
-        39,
-        26,
-        29,
-        33,
-        49,
-        29,
-        25,
-        36,
+        111,
+        35,
         39,
         35,
-        30
+        52,
+        37,
+        125,
+        31,
+        32,
+        32,
+        32,
+        31,
+        41,
+        31,
+        36,
+        35,
+        36
       ],
       "max_nonempty_feed_sources": 2,
       "limits": [
         "Three repeated measurements per case on the retained authorized API 36 emulator, with retained disk artwork. This is not physical-TV latency or an isolated network benchmark.",
-        "Cold process is not empty disk cache. Genre menu samples mix encrypted-menu cache hits/misses; exact native samples and original events are retained.",
+        "Cold process is not empty disk cache. The new build also retains its previously browsed catalog records; this comparison covers recent-catalog relaunches, not a first-ever install. The new observer requires a named focused title card; every baseline returned a named title too. Genre menu samples mix encrypted-menu cache hits/misses; exact native samples and original events are retained.",
         "Search includes actual text dispatch, keyboard/dialog dismissal, debounce and native observation. App frame diagnostics separately start at the job; do not compare those shorter numbers directly with host measurements.",
         "Native screen readiness is not a promise that every offscreen image has loaded. Actual bitmap presentation, artwork request outcomes, first-poster work and transport events are retained separately.",
         "Cold-main startup is reported without an improvement claim. Its median/range and network variation remain visible; no authentication check was removed to obtain faster startup."
@@ -2727,188 +2864,188 @@
       "label": "cold_process_signed_in_main",
       "samples_per_build": 3,
       "before_ms": [
-        2016,
-        1593,
-        1359
-      ],
-      "after_ms": [
         1609,
         1687,
         2765
       ],
-      "before_median_ms": 1593,
-      "after_median_ms": 1687,
-      "median_reduction_percent": -5.9
+      "after_ms": [
+        1312,
+        2047,
+        1360
+      ],
+      "before_median_ms": 1687,
+      "after_median_ms": 1360,
+      "median_reduction_percent": 19.4
     },
     {
       "label": "marvel_first",
       "samples_per_build": 3,
       "before_ms": [
-        2421,
-        1672,
-        1562
-      ],
-      "after_ms": [
         1515,
         1062,
         1344
       ],
-      "before_median_ms": 1672,
-      "after_median_ms": 1344,
-      "median_reduction_percent": 19.6
+      "after_ms": [
+        625,
+        625,
+        610
+      ],
+      "before_median_ms": 1344,
+      "after_median_ms": 625,
+      "median_reduction_percent": 53.5
     },
     {
       "label": "marvel_revisit",
       "samples_per_build": 3,
       "before_ms": [
-        1734,
-        1875,
-        1672
-      ],
-      "after_ms": [
         531,
         453,
         469
       ],
-      "before_median_ms": 1734,
-      "after_median_ms": 469,
-      "median_reduction_percent": 73.0
+      "after_ms": [
+        484,
+        640,
+        500
+      ],
+      "before_median_ms": 469,
+      "after_median_ms": 500,
+      "median_reduction_percent": -6.6
     },
     {
       "label": "genre_menu",
       "samples_per_build": 3,
       "before_ms": [
-        3188,
-        500,
-        516
-      ],
-      "after_ms": [
         1531,
         391,
         453
       ],
-      "before_median_ms": 516,
-      "after_median_ms": 453,
-      "median_reduction_percent": 12.2
+      "after_ms": [
+        468,
+        422,
+        500
+      ],
+      "before_median_ms": 453,
+      "after_median_ms": 468,
+      "median_reduction_percent": -3.3
     },
     {
       "label": "comedy_first",
       "samples_per_build": 3,
       "before_ms": [
-        1329,
-        1015,
-        875
-      ],
-      "after_ms": [
         515,
         531,
         515
       ],
-      "before_median_ms": 1015,
-      "after_median_ms": 515,
-      "median_reduction_percent": 49.3
+      "after_ms": [
+        547,
+        609,
+        641
+      ],
+      "before_median_ms": 515,
+      "after_median_ms": 609,
+      "median_reduction_percent": -18.3
     },
     {
       "label": "comedy_revisit",
       "samples_per_build": 3,
       "before_ms": [
-        828,
-        906,
-        906
-      ],
-      "after_ms": [
         469,
         453,
         562
       ],
-      "before_median_ms": 906,
-      "after_median_ms": 469,
-      "median_reduction_percent": 48.2
+      "after_ms": [
+        593,
+        516,
+        547
+      ],
+      "before_median_ms": 469,
+      "after_median_ms": 547,
+      "median_reduction_percent": -16.6
     },
     {
       "label": "hulu_studios_first",
       "samples_per_build": 3,
       "before_ms": [
-        1547,
-        1921,
-        1890
-      ],
-      "after_ms": [
         1516,
         2187,
         1609
       ],
-      "before_median_ms": 1890,
-      "after_median_ms": 1609,
-      "median_reduction_percent": 14.9
+      "after_ms": [
+        609,
+        422,
+        437
+      ],
+      "before_median_ms": 1609,
+      "after_median_ms": 437,
+      "median_reduction_percent": 72.8
     },
     {
       "label": "hulu_studios_revisit",
       "samples_per_build": 3,
       "before_ms": [
-        1547,
-        1672,
-        1844
-      ],
-      "after_ms": [
         516,
         407,
         406
       ],
-      "before_median_ms": 1672,
-      "after_median_ms": 407,
-      "median_reduction_percent": 75.7
+      "after_ms": [
+        391,
+        500,
+        375
+      ],
+      "before_median_ms": 407,
+      "after_median_ms": 391,
+      "median_reduction_percent": 3.9
     },
     {
       "label": "abc_first",
       "samples_per_build": 3,
       "before_ms": [
-        2390,
-        1953,
-        1875
-      ],
-      "after_ms": [
         547,
         531,
         891
       ],
-      "before_median_ms": 1953,
-      "after_median_ms": 547,
-      "median_reduction_percent": 72.0
+      "after_ms": [
+        578,
+        593,
+        516
+      ],
+      "before_median_ms": 547,
+      "after_median_ms": 578,
+      "median_reduction_percent": -5.7
     },
     {
       "label": "abc_revisit",
       "samples_per_build": 3,
       "before_ms": [
-        1921,
-        1796,
-        1578
-      ],
-      "after_ms": [
         500,
         469,
         422
       ],
-      "before_median_ms": 1796,
-      "after_median_ms": 469,
-      "median_reduction_percent": 73.9
+      "after_ms": [
+        625,
+        485,
+        516
+      ],
+      "before_median_ms": 469,
+      "after_median_ms": 516,
+      "median_reduction_percent": -10.0
     },
     {
       "label": "search_results",
       "samples_per_build": 3,
       "before_ms": [
-        2516,
-        2813,
-        2516
-      ],
-      "after_ms": [
         1438,
         1187,
         1109
       ],
-      "before_median_ms": 2516,
-      "after_median_ms": 1187,
-      "median_reduction_percent": 52.8
+      "after_ms": [
+        938,
+        937,
+        750
+      ],
+      "before_median_ms": 1187,
+      "after_median_ms": 937,
+      "median_reduction_percent": 21.1
     }
   ],
   "playback_retested": true,
@@ -2922,7 +3059,7 @@
     "Provider-declared unavailable/empty pages retain a clear message and actionable focus. Other titles were not substituted. Current explicit availability results are recorded separately.",
     "Existing dependencies/toolchain were reused, with original maintainer verification dates retained. Earlier events in original exports remain verbatim; current-build assertions use the final run cutoff and exact installed APK.",
     "Three repeated measurements per case on the retained authorized API 36 emulator, with retained disk artwork. This is not physical-TV latency or an isolated network benchmark.",
-    "Cold process is not empty disk cache. Genre menu samples mix encrypted-menu cache hits/misses; exact native samples and original events are retained.",
+    "Cold process is not empty disk cache. The new build also retains its previously browsed catalog records; this comparison covers recent-catalog relaunches, not a first-ever install. The new observer requires a named focused title card; every baseline returned a named title too. Genre menu samples mix encrypted-menu cache hits/misses; exact native samples and original events are retained.",
     "Search includes actual text dispatch, keyboard/dialog dismissal, debounce and native observation. App frame diagnostics separately start at the job; do not compare those shorter numbers directly with host measurements.",
     "Native screen readiness is not a promise that every offscreen image has loaded. Actual bitmap presentation, artwork request outcomes, first-poster work and transport events are retained separately.",
     "Cold-main startup is reported without an improvement claim. Its median/range and network variation remain visible; no authentication check was removed to obtain faster startup."

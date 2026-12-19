@@ -1,3 +1,42 @@
+# Working status — December 19, 2026 UTC
+
+## Current: 0.7.9 persistent browsing performance
+
+Signed build `0.7.9-persistent-performance-private` (code 36), APK SHA-256
+`a6235d2ef8953bcbdd7343c70dadcc54228e67959b3deb25157890b8b72b0fd4`.
+All 33 final native loading measurements pass. The exact-APK full provider/native
+audit passed 409 checks across 23 stages: all six Disney studios, 22 Hulu
+studio/network entries, 31 visible genres, licensed movie/episode playback with
+advancing decoded frames, actual media completion, remote/Home/Back/exit/reopen,
+libraries, filters, long seasons, background trailers and a reversible live
+Watchlist edit. Both edits were acknowledged and the original member restored.
+
+IPv4-first provider/artwork DNS, seven-second connect/eight-second TLS/read
+budgets and one strictly pre-send TLS-timeout retry are implemented. Actual
+global navigation and deeplink/page mappings persist. Recent profile-scoped
+catalogs use encrypted/compressed disk records, two-minute freshness and ten-minute
+retention, with quiet revalidation and fenced invalidations. Five read-only
+workers warm For You, Disney brands, Hulu studios, Genres and Watchlist while
+account refresh/profile mutations remain serialized. Unsigned supported scale
+URLs request 400-pixel JPEG posters, 900-pixel JPEG title art and 500-pixel PNG logos.
+
+The new live run has real disk reads, compressed writes, five concurrent readers
+and selection-preserving stale refresh. Median recent Marvel entry after process
+restart is 0.625 seconds versus 1.344 in 0.7.8; Hulu studios 0.437 versus 1.609;
+Search 0.937 versus 1.187; cold signed-in main 1.360 versus 1.687. Some other
+medians are 15–94 ms slower. Three samples per case include native/ADB polling
+and retained artwork/catalogs; these are not empty-cache or physical-TV claims.
+
+The complete UI/rail/remote/player/parser/artwork-renderer classes, session and
+progress storage, native playback selection and every arc section/asset remain
+unchanged from 0.7.8. `verify_persistent_source.py` and `build-snapshot.json` bind
+that scope to the tested APK. Debug/release builds and both lint variants pass.
+OkHttp 5.5.1 was reverified December 19; all dependencies/toolchain are unchanged.
+Only main/testing development delivery is authorized. The existing wrapper-missing
+GitHub workflow skip is not compilation proof. See `design/PERSISTENT_PERFORMANCE.md`.
+
+## Historical December 18 status
+
 # Working status — December 18, 2026
 
 ## Current: 0.7.8 browsing performance

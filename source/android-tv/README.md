@@ -1,7 +1,7 @@
 # Smooth Disney+ — Disney+ / Hulu Android TV
 
 One Android TV app for both services, using Disney+ as the initial shared
-provider. Current version **0.7.8-browsing-performance-private** opens to the profile landing
+provider. Current version **0.7.9-persistent-performance-private** opens to the profile landing
 screen after sign-in. The circle shows the actual active profile avatar; the
 right-hand menu offers For You, Disney+, Hulu, ESPN, Watchlist and Continue
 Watching. Disney+ opens the curved brand screen. The main screen shows Sign in while signed out and Sign out when connected.
@@ -15,6 +15,17 @@ title logo (text fallback) plus rating/year/runtime inside its bottom edge.
 Title details, Continue Watching, season and episode pages use the same styling. The existing native
 Media3/Widevine player uses the same coral/ivory palette. The user previously
 reported login, profiles, home titles and all requested 0.3.0 browsing tests passed.
+
+Version 0.7.9 adds IPv4-first provider/artwork DNS, shorter connection/TLS budgets,
+a single pre-send TLS-timeout retry, persisted provider navigation and recent
+catalogs, quiet refresh after two minutes, and five parallel read-only launch
+workers. Authentication refresh remains serialized. Requested unsigned CDN
+scale sizes are 400-pixel JPEG posters, 900-pixel JPEG title art and 500-pixel
+PNG logos. On the retained signed-in TV emulator, median Marvel entry after
+relaunch fell from 1.34 to 0.63 seconds, Hulu studios from 1.61 to 0.44 seconds,
+and Search from 1.19 to 0.94 seconds. Some other medians were slightly slower;
+all 33 samples and cache/network limits are retained. See
+[design/PERSISTENT_PERFORMANCE.md](design/PERSISTENT_PERFORMANCE.md).
 
 Version 0.7.8 adds measured connection reuse/gzip, scoped catalog caching,
 incremental first results, asynchronous watch-state/artwork work and automatic
@@ -216,7 +227,7 @@ branch or public distribution promotion is authorized.
 
 ## Sign-in
 
-Install `../../packages/android-tv/0.7.8/Disney-Hulu-Login-Private-0.7.8.apk` over the earlier build. The app
+Install `../../packages/android-tv/0.7.9/Disney-Hulu-Login-Private-0.7.9.apk` over the earlier build. The app
 keeps its signing identity, saved session and diagnostic history.
 
 ## Watch and browse genres

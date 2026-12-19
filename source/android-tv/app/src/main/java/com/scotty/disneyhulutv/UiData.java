@@ -38,11 +38,11 @@ final class UiData {
     private static Art art(JSONObject v){return art(v,false);}
     private static Art art(JSONObject v,boolean studio){
         JSONObject artwork=object(v,"artwork"),standard=object(artwork,"standard");
-        String hero=image(standard,List.of("background_details","background","hero_collection","thumbnail","tile"),List.of("1.00","1.33","1.78"),1000,!studio);
+        String hero=image(standard,List.of("background_details","background","hero_collection","thumbnail","tile"),List.of("1.00","1.33","1.78"),900,!studio);
         String thumb=image(standard,List.of("thumbnail","tile","watermark"),List.of("1.78","1.33","1.00"),480,!studio);
-        String poster=image(standard,List.of("tile","thumbnail","watermark"),List.of("0.71","0.75","0.80","1.00","1.78"),320,!studio);
+        String poster=image(standard,List.of("tile","thumbnail","watermark"),List.of("0.71","0.75","0.80","1.00","1.78"),400,!studio);
         String logo=image(standard,List.of("logo","title_treatment"),List.of("2.00","1.78","3.32","3.00","1.00"),500);
-        for(String name:List.of("hero","brand","up_next"))if(hero.isEmpty())hero=image(object(artwork,name),List.of("background","tile"),List.of("1.78","1.00"),1000);
+        for(String name:List.of("hero","brand","up_next"))if(hero.isEmpty())hero=image(object(artwork,name),List.of("background","tile"),List.of("1.78","1.00"),900,!studio);
         return new Art(pick(hero,thumb),pick(poster,thumb),pick(thumb,hero),logo);
     }
     private static Art studioArt(JSONObject visuals){
@@ -51,7 +51,7 @@ final class UiData {
         for(String group:List.of("brand","network","hero")){
             JSONObject art=object(artwork,group);
             if(logo.isEmpty())logo=image(art,List.of("logo","title_treatment"),List.of("2.00","1.78","3.32","3.00","1.00"),500);
-            if(hero.isEmpty())hero=image(art,List.of("background","tile"),List.of("1.00","1.33","1.78"),1200);
+            if(hero.isEmpty())hero=image(art,List.of("background","tile"),List.of("1.00","1.33","1.78"),900);
             if(thumb.isEmpty())thumb=image(art,List.of("tile","thumbnail"),List.of("1.78","1.00","1.33"),480);
         }
         if(logo.isEmpty())logo=image(object(object(visuals,"networkAttribution"),"artwork"),List.of("logo"),List.of("2.00","1.78","1.00"),500);
@@ -77,10 +77,10 @@ final class UiData {
                 String[] pair=parameter.split("=",2);String key=java.net.URLDecoder.decode(pair[0],java.nio.charset.StandardCharsets.UTF_8.name()).toLowerCase(Locale.ROOT);
                 if(key.contains("sign")||key.contains("token")||key.equals("policy")||key.contains("expires")||key.equals("key-pair-id"))return address;
                 if(key.equals("height"))return address;
-                if(key.equals("width")){if(pair.length==2&&pair[1].matches("[0-9]{1,5}"))target=Math.min(target,Integer.parseInt(pair[1]));continue;}
-                if(opaque&&key.equals("format"))continue;retained.add(parameter);
+                if(key.equals("width")){if(pair.length==2&&pair[1].matches("[0-9]{1,5}"))target=width;continue;}
+                if((opaque||width==500)&&key.equals("format"))continue;retained.add(parameter);
             }
-            retained.add("width="+Math.max(1,target));if(opaque)retained.add("format=jpeg");
+            retained.add("width="+Math.max(1,target));if(opaque)retained.add("format=jpeg");else if(width==500)retained.add("format=png");
             return uri.getScheme()+"://"+uri.getRawAuthority()+path+"?"+String.join("&",retained);
         }catch(Exception ignored){return address;}
     }

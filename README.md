@@ -1,19 +1,19 @@
 # Smooth Disney+
 
-Catalog/session requests and artwork use one process-wide connection pool, with measured reuse and automatic gzip. Catalogs return an initial matching batch or actual inline previews without filling a 40-title waterfall. Verified profile-scoped catalog caching avoids repeat fetches on revisits; search no longer waits for six posters. Visible artwork has priority; disk decoding, writes and indexing stay off the UI thread. Long seasons append episodes ahead of focus. The full remote/player, hierarchy, studio and genre checks were rerun on the exact measured APK.
+IPv4-first provider/artwork DNS, bounded connect/TLS waits and a single pre-send TLS-timeout retry are implemented. Actual navigation/deeplink mappings and recent profile-scoped catalogs persist encrypted on disk. Catalogs use two-minute freshness and ten-minute retention with quiet refresh; Watchlist/Continue Watching invalidate on edits/saves. Five read-only launch workers run concurrently while authentication refresh remains serialized. Supported unsigned image scale URLs use 400px JPEG posters, 900px JPEG title art and 500px PNG logos. The exact arc, native player, remote, parser and renderer are unchanged.
 
 | Native input to usable screen | Before | After |
 |---|---:|---:|
-| Marvel revisit | 1.73s | 0.47s |
-| Hulu studios revisit | 1.67s | 0.41s |
-| ABC first entry | 1.95s | 0.55s |
-| Search results | 2.52s | 1.19s |
+| Cold signed-in main | 1.69s | 1.36s |
+| Recent Marvel after restart | 1.34s | 0.62s |
+| Hulu studios after restart | 1.61s | 0.44s |
+| Search results | 1.19s | 0.94s |
 
-Three samples per case on the retained signed-in TV emulator, including ADB/native polling overhead. Disk artwork was retained. These are measured emulator medians, not physical-TV guarantees. Cold-main startup is reported separately without an improvement claim.
+Three samples per case on the retained signed-in TV emulator, including ADB/native polling overhead. Disk artwork was retained. These are measured emulator medians, not physical-TV guarantees. All medians, including slightly slower cases, are in the performance design notes.
 
 ## Remote controls and catalog corrections
 
-Version **0.7.8-browsing-performance-private** implements documented minimal-remote playback:
+Version **0.7.9-persistent-performance-private** implements documented minimal-remote playback:
 Center plays/pauses, Left/Right seeks, held directions scrub, and Up/Down reveals
 the controls. Explicit focus paths connect every screen region, and profile
 popup cancellation returns to the avatar. Nested provider collection tiles are
@@ -24,8 +24,8 @@ The locked arc remains unchanged. Selected studio logos and genre names keep the
 normal colors; the underline alone indicates focus. Dedicated media keys also
 route through the foreground system media session.
 
-- [Signed APK](packages/android-tv/0.7.8/Disney-Hulu-Login-Private-0.7.8.apk)
-- [Full source and redacted run evidence](packages/android-tv/0.7.8/Disney-Hulu-Login-Source-0.7.8.zip)
+- [Signed APK](packages/android-tv/0.7.9/Disney-Hulu-Login-Private-0.7.9.apk)
+- [Full source and redacted run evidence](packages/android-tv/0.7.9/Disney-Hulu-Login-Source-0.7.9.zip)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Behavior audit and research](source/android-tv/design/STREAMING_BEHAVIOR_AUDIT.md)

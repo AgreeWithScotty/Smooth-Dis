@@ -1,5 +1,18 @@
 # Combined Disney+ / Hulu Android TV app
 
+- December 19 persistent-performance correction supersedes the old two-minute
+  catalog expiry: recent rails are fresh for two minutes and retained for ten,
+  encrypted on disk after fresh profile/context verification. Preserve complete
+  parameters/cursors/formats; exclude tokens, media URLs and opaque Watchlist
+  context. Encode/compress/encrypt/write off the delivery/UI path with bounded
+  queues/files. Fence scope changes and invalidate Watchlist/CW on edits/saves.
+  Provider/artwork DNS chooses IPv4 when A exists, IPv6 when no A exists. Keep
+  one TLS-timeout retry only before headers start, with cancellation respected.
+  Five parallel catalog readers use verified short-lived snapshots; authentication
+  rotation stays serialized. Preserve all UI/arc/player/parser/remote code.
+  Test real disk reuse and naturally aged stale refresh, retain original reports
+  and all timing samples, and do not claim an unavailable IPv6 outage was reproduced.
+
 - December 18 performance correction: verify real before/after loading speeds,
   then rerun the full native/provider journeys before main/testing delivery.
   Keep the arc and native player unchanged. Provider JSON/artwork share a

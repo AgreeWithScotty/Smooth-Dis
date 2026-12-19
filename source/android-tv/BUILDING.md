@@ -2,7 +2,7 @@
 
 Gradle 9.9.3, Android Gradle Plugin 9.5.3, Media3 1.11.1 and OkHttp 5.5.1
 were reverified from their maintainers December 3, 2026. OkHttp 5.5.1 was
-reverified from published Maven metadata December 18; other receipts retain
+reverified from published Maven metadata December 19; other receipts retain
 their original dates. The existing build
 toolchain uses Android SDK 37.2 and Build Tools 37.0.0. The original
 Windows build used Temurin jdk-27.0.1.0.2+1, the newest

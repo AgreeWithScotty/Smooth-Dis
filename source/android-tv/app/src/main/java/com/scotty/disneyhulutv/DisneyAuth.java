@@ -43,12 +43,15 @@ final class DisneyAuth {
     private long verifiedAt;
     private long progressRetryAt;
     private String verifiedSessionId;
-    private final CatalogMemoryCache catalogCache=new CatalogMemoryCache();
+    private final CatalogMemoryCache catalogCache;
+    private DisneyAuth readOnlySource;private long readOnlyEpoch,readOnlyUntil;private String readOnlyAccess;private Profiles readOnlyProfiles;
+    private static final class NavigationState {String scope="";boolean loaded;final LinkedHashMap<String,String> pages=new LinkedHashMap<>(16,.75f,true);}
+    private NavigationState navigation=new NavigationState();
     private final LinkedHashMap<String,String> progressReferences=new LinkedHashMap<>();
     private final Map<String,JSONObject> cloudProgress=new HashMap<>();
     private final Map<String,Long> cloudProgressUntil=new HashMap<>();
     private final LinkedHashMap<String,List<CatalogBrowser.Row>> inlinePreviews=new LinkedHashMap<>();
-    private String catalogScope="";
+    private volatile String catalogScope="";
     private long profileCheckpointUntil;
     record Account(boolean subscriber,boolean supportedLocation,int entitlements){}
     record Profile(String id,String name,boolean pinProtected,boolean kidsMode,boolean exitProtected,String avatarId){}
@@ -60,11 +63,22 @@ final class DisneyAuth {
         final String stage,reason;final int status;
         Failure(String stage,String reason,int status){super("Disney sign-in could not complete "+stage);this.stage=stage;this.reason=reason;this.status=status;}
     }
-    DisneyAuth(Diagnostics log,SessionStore store){this.log=log;this.store=store;}
+    DisneyAuth(Diagnostics log,SessionStore store,android.content.Context context){this(log,store,new CatalogMemoryCache(context,log));}
+    private DisneyAuth(Diagnostics log,SessionStore store,CatalogMemoryCache cache){this.log=log;this.store=store;catalogCache=cache;}
+    DisneyAuth catalogSnapshot(String selectedId,Diagnostics.Operation op)throws Exception{
+        op.checkNavigation();if(readOnlySource!=null)throw new IllegalStateException("Nested catalog snapshot");scopeCatalog(selectedId,op);configuration(op);
+        DisneyAuth copy=new DisneyAuth(log,store,catalogCache);copy.readOnlySource=this;copy.readOnlyEpoch=generation();copy.readOnlyUntil=SystemClock.elapsedRealtime()+30000;copy.readOnlyProfiles=profileCheckpoint;copy.readOnlyAccess=requiredText(store.read(),"accessToken","catalog_snapshot");copy.config=config;copy.avatarRegion=avatarRegion;copy.avatarLanguage=avatarLanguage;copy.avatarMaturity=avatarMaturity;copy.catalogScope=catalogScope;copy.navigation=navigation;
+        log.event("catalog_read_snapshot","catalog_warm","success",op,Diagnostics.obj("server_verified",true,"read_only",true,"valid_ms",30000,"token_rotation_allowed",false,"private_values_omitted",true));return copy;
+    }
+    void revalidating(boolean value){catalogCache.revalidating(value);}
+    synchronized boolean snapshotCurrent(DisneyAuth copy){return copy.readOnlySource==this&&copy.readOnlyEpoch==epoch&&copy.catalogScope.equals(catalogScope)&&SystemClock.elapsedRealtime()<copy.readOnlyUntil;}
+    void progressSaved(){catalogCache.edited("continue");}
+    private String catalogAccess(Diagnostics.Operation op)throws Exception{if(readOnlySource==null)return requiredText(store.read(),"accessToken","catalog_access");profiles(op);return readOnlyAccess;}
+    void acceptCatalogMetadata(DisneyAuth copy,Diagnostics.Operation op)throws Exception{op.checkNavigation();if(copy.readOnlySource!=this||copy.readOnlyEpoch!=generation()||!copy.catalogScope.equals(catalogScope))throw new InterruptedIOException("Replaced catalog snapshot");progressReferences.putAll(copy.progressReferences);inlinePreviews.putAll(copy.inlinePreviews);while(progressReferences.size()>3000)progressReferences.remove(progressReferences.keySet().iterator().next());while(inlinePreviews.size()>32||inlinePreviews.values().stream().mapToInt(List::size).sum()>5000)inlinePreviews.remove(inlinePreviews.keySet().iterator().next());}
     synchronized boolean verified(){return verified;}
     synchronized void invalidate(){epoch++;deviceToken=null;deviceRefresh=null;deviceSession=null;deviceRegion=null;pendingEmail=null;verified=false;verifiedSessionId=null;profileCheckpoint=null;catalogCache.clear();progressReferences.clear();cloudProgress.clear();cloudProgressUntil.clear();inlinePreviews.clear();catalogScope="";}
     synchronized long generation(){return epoch;}
-    synchronized void check(long expected,Diagnostics.Operation op)throws IOException{op.check();if(expected!=epoch)throw new InterruptedIOException("Replaced attempt");}
+    synchronized void check(long expected,Diagnostics.Operation op)throws IOException{op.check();if(expected!=epoch)throw new InterruptedIOException("Replaced attempt");if(readOnlySource!=null){readOnlySource.check(readOnlyEpoch,op);if(!catalogScope.equals(readOnlySource.catalogScope))throw new InterruptedIOException("Replaced catalog context");}}
     private static boolean catalogReadPath(URI uri){
         String path=uri.getPath();
         if(path.matches("/explore/v1\\.10/(?:deeplink|globalNav|search|(?:page|season)/[A-Za-z0-9_-]{1,200})"))return true;
@@ -300,6 +314,7 @@ final class DisneyAuth {
     private Profiles profileCheckpoint;
     private long profileCheckpointEpoch;
     Profiles profiles(Diagnostics.Operation op)throws Exception{
+        if(readOnlySource!=null){op.checkNavigation();check(generation(),op);if(SystemClock.elapsedRealtime()>=readOnlyUntil)throw new InterruptedIOException("Catalog snapshot expired");return readOnlyProfiles;}
         // Refresh and verify the saved account before accessing profile-specific data.
         ensureVerified(op);long expected=generation();
         boolean same=profileCheckpointOperation==op;
@@ -343,7 +358,7 @@ final class DisneyAuth {
         Profile active=current.active();
         if(active!=null&&active.kidsMode()&&active.exitProtected()&&!active.id().equals(id))throw new Failure("profile_select","junior_exit_required",0);
         if(selected.pinProtected()&&(pin==null||!pin.matches("[0-9]{4}")))throw new Failure("profile_select","profile_pin_required",0);
-        long expected=generation();JSONObject input=Diagnostics.obj("profileId",id);
+        synchronized(this){epoch++;}catalogCache.clear();long expected=generation();JSONObject input=Diagnostics.obj("profileId",id);
         if(selected.pinProtected())input.put("entryPin",pin);
         String access=requiredText(store.read(),"accessToken","profile_select");
         JSONObject response=graph("query","switchProfile",SWITCH_PROFILE,Diagnostics.obj("input",input),"Bearer "+access,"profile_select",op);
@@ -363,7 +378,14 @@ final class DisneyAuth {
         if(profile==null||!profile.id().equals(selectedId))throw new Failure("catalog_browse","profile_changed_choose_again",0);
         String scope=profile.id()+"|"+profile.avatarId()+"|"+profile.pinProtected()+"|"+profile.kidsMode()+"|"+profile.exitProtected()+"|"+menuContext();
         if(!scope.equals(catalogScope)){catalogScope=scope;progressReferences.clear();cloudProgress.clear();cloudProgressUntil.clear();inlinePreviews.clear();}
-        catalogCache.scope(scope,log,op);
+        if(readOnlySource==null)catalogCache.scope(scope,log,op);else catalogCache.lease(scope,op);
+        synchronized(navigation){if(!scope.equals(navigation.scope)){if(readOnlySource!=null)throw new InterruptedIOException("Replaced navigation scope");navigation.scope=scope;navigation.pages.clear();navigation.loaded=false;}
+            if(!navigation.loaded){CatalogBrowser.Page saved=catalogCache.get("navigation:deeplinks",log,op);if(saved!=null)for(CatalogBrowser.Row row:saved.rows())if(row.target()!=null&&row.target().kind().equals("page"))navigation.pages.put(row.label(),row.target().id());navigation.loaded=true;}}
+    }
+    private String resolvePage(CatalogBrowser.Ref target,String access,boolean refresh,Diagnostics.Operation op)throws Exception{
+        synchronized(navigation){if(!refresh){String page=navigation.pages.get(target.id());if(page!=null){log.event("catalog_deeplink_cache_hit","catalog_deeplink","success",op,Diagnostics.obj("source_fingerprint",CatalogBrowser.referenceFingerprint(target),"actual_returned_page_id",true,"deeplink_request_skipped",true));return page;}}}
+        String link=exploreEndpoint("getDeeplink",null,op)+"?refId="+target.id()+"&refIdType=deeplinkId&action=browse";JSONObject data=request(link,null,"Bearer "+access,"catalog_deeplink",op).getJSONObject("data").getJSONObject("deeplink");String page=null;JSONArray actions=data.getJSONArray("actions");for(int i=0;i<actions.length();i++){JSONObject action=actions.optJSONObject(i);if(action!=null&&"browse".equals(action.optString("type"))){page=requiredText(action,"pageId","catalog_deeplink");break;}}if(page==null||!page.matches("[A-Za-z0-9_-]{1,200}"))throw new Failure("catalog_deeplink","missing_or_invalid_browse_action",0);
+        check(generation(),op);synchronized(navigation){if(!navigation.scope.equals(catalogScope))throw new InterruptedIOException("Replaced navigation map");navigation.pages.put(target.id(),page);while(navigation.pages.size()>128)navigation.pages.remove(navigation.pages.keySet().iterator().next());List<CatalogBrowser.Row> rows=new ArrayList<>();for(var entry:navigation.pages.entrySet())rows.add(new CatalogBrowser.Row(entry.getKey(),"",new CatalogBrowser.Ref("page",entry.getValue(),0)));catalogCache.put("navigation:deeplinks",new CatalogBrowser.Page("Navigation","",List.copyOf(rows),null,"",new JSONObject(),null,Map.of()));}return page;
     }
     void warmRoot(String selectedId,CatalogBrowser.Ref target,Diagnostics.Operation op)throws Exception{if(target!=null&&!target.kind().equals("feed"))browse(selectedId,target,op);}
     private CatalogBrowser.Page applyCloudProgress(CatalogBrowser.Page page){
@@ -382,7 +404,7 @@ final class DisneyAuth {
         if(!requested.isEmpty()){
             JSONObject spec=configuration(op).getJSONObject("services").getJSONObject("explore").getJSONObject("client").getJSONObject("endpoints").getJSONObject("getUserState");String href="https://disney.api.edge.bamgrid.com/explore/{version}/userState";
             if(!href.equals(spec.getString("href"))||!"POST".equals(spec.getString("method")))throw new Failure("catalog_user_state","unexpected_endpoint",0);
-            JSONObject states=request(href.replace("{version}","v1.10"),Diagnostics.obj("pids",new JSONArray(new ArrayList<>(new LinkedHashSet<>(requested.values())))),"Bearer "+requiredText(store.read(),"accessToken","catalog_user_state"),"catalog_user_state",op).getJSONObject("data").getJSONObject("entityStates");op.checkNavigation();int matched=0;
+            JSONObject states=request(href.replace("{version}","v1.10"),Diagnostics.obj("pids",new JSONArray(new ArrayList<>(new LinkedHashSet<>(requested.values())))),"Bearer "+catalogAccess(op),"catalog_user_state",op).getJSONObject("data").getJSONObject("entityStates");op.checkNavigation();int matched=0;
             for(Map.Entry<String,String> entry:requested.entrySet()){JSONObject state=states.optJSONObject(entry.getValue()),progress=state==null?null:state.optJSONObject("progress");if(progress!=null){cloudProgress.put(entry.getKey(),progress);matched++;}cloudProgressUntil.put(entry.getKey(),now+120000);}
             log.event("watch_progress_loaded","catalog_user_state","success",op,Diagnostics.obj("requested_count",requested.size(),"matched_count",matched,"private_keys_omitted",true,"after_first_display",true));
         }
@@ -454,19 +476,9 @@ final class DisneyAuth {
         if(selectedId==null||!selectedId.equals(current.activeId()))throw new Failure("catalog_browse","profile_changed_choose_again",0);
         scopeCatalog(selectedId,op);String cacheKey="raw:"+studioItems+":"+CatalogBrowser.referenceFingerprint(target);
         CatalogBrowser.Page cached=catalogCache.get(cacheKey,log,op);if(cached!=null)return applyCloudProgress(cached);
-        long expected=generation();String access=requiredText(store.read(),"accessToken","catalog_home");
+        long expected=generation();String access=catalogAccess(op);
         CatalogBrowser.Ref resolved=target;
-        if(target.kind().equals("deeplink")){
-            String link=exploreEndpoint("getDeeplink",null,op)+"?refId="+target.id()+"&refIdType=deeplinkId&action=browse";
-            JSONObject deeplink=request(link,null,"Bearer "+access,"catalog_deeplink",op).getJSONObject("data").getJSONObject("deeplink");
-            JSONArray actions=deeplink.getJSONArray("actions");String pageId=null;
-            for(int i=0;i<actions.length();i++){
-                JSONObject action=actions.optJSONObject(i);
-                if(action!=null&&"browse".equals(action.optString("type"))){pageId=requiredText(action,"pageId","catalog_deeplink");break;}
-            }
-            if(pageId==null||!pageId.matches("[A-Za-z0-9_-]{1,200}"))throw new Failure("catalog_deeplink","missing_or_invalid_browse_action",0);
-            resolved=new CatalogBrowser.Ref("page",pageId,0);
-        }
+        if(target.kind().equals("deeplink"))resolved=new CatalogBrowser.Ref("page",resolvePage(target,access,false,op),0);
         String name=switch(resolved.kind()){case "set"->"getSet";case "search_set"->"getSearchSet";case "season"->"getSeason";default->"getPage";};
         String query=resolved.kind().equals("page")?"?disableSmartFocus=true&limit=20&enhancedContainersLimit=20":"?limit="+CatalogBrowser.LIMIT+"&offset="+resolved.offset();
         if(!resolved.params().isEmpty()){
@@ -475,7 +487,7 @@ final class DisneyAuth {
         }
         String stage="catalog_"+resolved.kind();
         String url=exploreEndpoint(name,resolved.id(),op)+query;
-        JSONObject data=request(url,null,"Bearer "+access,stage,op).getJSONObject("data");JSONObject page=data.optJSONObject(resolved.kind());
+        JSONObject data;try{data=request(url,null,"Bearer "+access,stage,op).getJSONObject("data");}catch(Failure error){if(error.status!=404||!target.kind().equals("deeplink"))throw error;log.event("catalog_deeplink_mapping_revalidated",stage,"progress",op,Diagnostics.obj("http_status",404,"same_original_deeplink",true,"alternate_source",false));resolved=new CatalogBrowser.Ref("page",resolvePage(target,access,true,op),0);data=request(exploreEndpoint(name,resolved.id(),op)+query,null,"Bearer "+access,stage,op).getJSONObject("data");}JSONObject page=data.optJSONObject(resolved.kind());
         if(resolved.kind().equals("search_set")){JSONObject camel=data.optJSONObject("searchSet"),set=data.optJSONObject("set");if(camel!=null&&set!=null)throw new Failure(stage,"ambiguous_search_set_root",0);page=camel==null?set:camel;}
         log.event("catalog_response_structure",stage,page==null?"failure":"success",op,Diagnostics.obj("expected_root",resolved.kind(),"root_object_present",page!=null,"containers_array",page!=null&&page.optJSONArray("containers")!=null,"items_array",page!=null&&page.optJSONArray("items")!=null,"visuals_object",page!=null&&page.optJSONObject("visuals")!=null,"pagination_object",page!=null&&page.optJSONObject("pagination")!=null));
         if(page==null)throw new Failure(stage,"missing_catalog_root",0);
@@ -600,9 +612,9 @@ final class DisneyAuth {
         return new Menus(brandPage,deferred,destinations,avatar);
     }
     private Map<String,CatalogBrowser.Row> menuNavigation(List<CatalogBrowser.Row> brands,Diagnostics.Operation op)throws Exception{
-        Map<String,CatalogBrowser.Row> destinations=new LinkedHashMap<>();
-        try{JSONObject navSpec=configuration(op).getJSONObject("services").getJSONObject("explore").getJSONObject("client").getJSONObject("endpoints").getJSONObject("getGlobalNav");if(!"GET".equals(navSpec.getString("method"))||!"https://disney.api.edge.bamgrid.com/explore/{version}/globalNav".equals(navSpec.getString("href")))throw new Failure("catalog_navigation","unexpected_endpoint",0);
-            JSONObject nav=request(navSpec.getString("href").replace("{version}","v1.10"),null,"Bearer "+requiredText(store.read(),"accessToken","catalog_navigation"),"catalog_navigation",op);destinations.putAll(CatalogBrowser.navigation(nav));
+        Map<String,CatalogBrowser.Row> destinations=new LinkedHashMap<>();CatalogBrowser.Page cachedNav=catalogCache.get("navigation:globalNav",log,op);if(cachedNav!=null)for(CatalogBrowser.Row row:cachedNav.rows())destinations.put(row.label(),row);
+        if(cachedNav==null)try{JSONObject navSpec=configuration(op).getJSONObject("services").getJSONObject("explore").getJSONObject("client").getJSONObject("endpoints").getJSONObject("getGlobalNav");if(!"GET".equals(navSpec.getString("method"))||!"https://disney.api.edge.bamgrid.com/explore/{version}/globalNav".equals(navSpec.getString("href")))throw new Failure("catalog_navigation","unexpected_endpoint",0);
+            JSONObject nav=request(navSpec.getString("href").replace("{version}","v1.10"),null,"Bearer "+catalogAccess(op),"catalog_navigation",op);destinations.putAll(CatalogBrowser.navigation(nav));catalogCache.put("navigation:globalNav",new CatalogBrowser.Page("Navigation","",List.copyOf(destinations.values()),null,"",new JSONObject(),null,Map.of()));
             log.event("provider_navigation_loaded","catalog_navigation","success",op,Diagnostics.obj("destination_labels",new JSONArray(destinations.keySet()),"structure",CatalogBrowser.navigationStructure(nav),"private_values_omitted",true));
         }catch(Exception error){op.check();log.event("optional_navigation_unavailable","catalog_navigation","failure",op,Diagnostics.exception(error));}
         destinations.putIfAbsent("For You",new CatalogBrowser.Row("For You","",new CatalogBrowser.Ref("deeplink","home",0)));
@@ -664,7 +676,7 @@ final class DisneyAuth {
         Profiles current=profiles(op);op.checkNavigation();if(!selectedId.equals(current.activeId()))throw new Failure("catalog_search","profile_changed_choose_again",0);long expected=generation();
         scopeCatalog(selectedId,op);String cacheKey="search:"+PlaybackProgress.hash(value);CatalogBrowser.Page cached=catalogCache.get(cacheKey,log,op);if(cached!=null)return cached;
         String url=exploreEndpoint("search",null,op)+"?query="+URLEncoder.encode(value,StandardCharsets.UTF_8.name());
-        JSONObject root=request(url,null,"Bearer "+requiredText(store.read(),"accessToken","catalog_search"),"catalog_search",op).getJSONObject("data").getJSONObject("page");
+        JSONObject root=request(url,null,"Bearer "+catalogAccess(op),"catalog_search",op).getJSONObject("data").getJSONObject("page");
         CatalogBrowser.Page page=CatalogBrowser.search(root);check(expected,op);
         log.event("search_results_loaded","catalog_search","success",op,Diagnostics.obj("query_length",value.length(),"query_fingerprint",PlaybackProgress.hash(value),"row_count",page.rows().size(),"next_page",page.next()!=null,"provider_structure",page.structure(),"actual_provider_results",true));return catalogCache.put(cacheKey,page);
     }
@@ -706,7 +718,7 @@ final class DisneyAuth {
             for(int i=0;i<ack.length();i++){JSONObject row=ack.optJSONObject(i);if(row==null||!row.has("error")||!row.isNull("error"))accepted=false;}
             log.event("watchlist_acknowledgement","watchlist_update",accepted?"success":"failure",op,Diagnostics.obj("ack_count",ack.length(),"accepted",accepted,"action",add?"add":"remove","opaque_context_omitted",true));
             if(!accepted)throw new Failure("watchlist_update","provider_did_not_acknowledge",status);check(expected,op);
-        }catch(Exception error){log.event("watchlist_exception","watchlist_update",op.cancelled?"cancel":"failure",op,Diagnostics.obj("attempt_id",attempt,"http_status",status,"exception",Diagnostics.exception(error)));throw error;}finally{op.remove(c);c.disconnect();catalogCache.clear();log.event("catalog_cache_invalidated","watchlist_update","success",op,Diagnostics.obj("reason","mutation_attempt_finished","request_status",status,"next_read_fresh",true));}
+        }catch(Exception error){log.event("watchlist_exception","watchlist_update",op.cancelled?"cancel":"failure",op,Diagnostics.obj("attempt_id",attempt,"http_status",status,"exception",Diagnostics.exception(error)));throw error;}finally{op.remove(c);c.disconnect();catalogCache.edited("watchlist");log.event("catalog_cache_invalidated","watchlist_update","success",op,Diagnostics.obj("reason","mutation_attempt_finished","request_status",status,"next_read_fresh",true));}
     }
     void signOut(Diagnostics.Operation op)throws Exception{op.check();invalidate();store.clear();log.event("local_session_removed","sign_out","success",op,Diagnostics.obj("remote_sessions_revoked",false));}
 }

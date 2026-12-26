@@ -29,7 +29,8 @@ Back displays “Hit Back again to exit”; another Back within three seconds cl
 the app without signing out (updated December 4, 2026, superseding stay-on-root).
 Other input, navigation, dialogs, Home and expiration reset that confirmation.
 Returning from a child screen is not an exit-confirmation press.
-Foreground completion returns to the launching menu;
+In the 0.7.10 local build a naturally completed episode advances to the
+next known playable episode. Other completions return to the launching menu.
 every show uses separate Season and Episodes pages; selection stays at the top
 of the left content rail; the exact visible studio/genre arc is immutable.
 These are deliberate requirements, not claims that Android mandates that layout.
@@ -48,7 +49,7 @@ These are deliberate requirements, not claims that Android mandates that layout.
 | Player, transport focus or hidden controls | Center toggles once per press, including when controls were hidden. Left/Right seeks, repeated key-downs scrub, and the playing/paused state is preserved. Up/Down reveals controls without pausing and enables navigation to settings/Restart/Next. |
 | Player, settings or auxiliary controls | D-pad navigates the exposed controls and settings; Center invokes the focused action. Dismissal restores actionable player focus. Dedicated media buttons keep native handling. |
 | Player Back | Visible controls are dismissed without leaving the stream, including paused media. Hidden-controls Back returns to the exact saved title/episode/selection. |
-| Player idle/end/Home | Controls hide after five seconds while playing. Actual end returns once to the saved menu. Home pauses and retains the stream; return does not resume without input. |
+| Player idle/end/Home | Controls hide after five seconds while playing. A natural end automatically starts the next verified episode when available. Otherwise the saved menu returns. Home pauses and retains the stream until the user resumes. |
 | Request/dialog | Back cancels pending navigation or closes only the active dialog. Completion/cancellation/failure restores an enabled actionable focus. Stale request, artwork and layout callbacks cannot move focus to a different zone. |
 | Select variants | Center, Enter, numpad Enter, gamepad A and Select activate once; held Select never repeatedly opens scenes. Back/gamepad B have identical hierarchy behavior. |
 

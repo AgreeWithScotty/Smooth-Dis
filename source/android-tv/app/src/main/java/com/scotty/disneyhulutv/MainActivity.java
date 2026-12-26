@@ -69,6 +69,7 @@ public final class MainActivity extends Activity {
     private Diagnostics.Operation trailerPreparation;
     private int trailerGeneration;
     private boolean activityStopped=true;
+    private boolean changingEpisode;
     private ArtworkLoader artwork;
     private TvUi ui;
     private TvUi.Stage scene;
@@ -652,12 +653,20 @@ public final class MainActivity extends Activity {
     private final class Tracking {
         final String profile;final CatalogBrowser.PlayRef selected;final PlaybackPlan plan;
         final CatalogBrowser.Row recent;
+        final String season;
         long latestPosition,latestDuration,lastCloudAt,revision;boolean completed,queued,force;
-        Tracking(String profile,CatalogBrowser.PlayRef selected,PlaybackPlan plan,CatalogBrowser.Row recent){this.profile=profile;this.selected=selected;this.plan=plan;this.recent=recent;}
+        Tracking(String profile,CatalogBrowser.PlayRef selected,PlaybackPlan plan,CatalogBrowser.Row recent,BrowserPosition saved){
+            this.profile=profile;this.selected=selected;this.plan=plan;this.recent=recent;
+            season=saved.page()==null?null:switch(saved.page().info().kind()){
+                case "season" -> saved.seasonId();
+                case "continue_watching" -> playbackHistory.seasonFor(profile,selected);
+                default -> null;
+            };
+        }
         void sample(long position,long duration,boolean ended,String reason){
             if(latestPosition==position&&latestDuration==duration&&completed==ended&&revision>0)return;latestPosition=position;latestDuration=duration;completed=ended;revision++;
             progress.write(profile,selected,position,duration,ended);if(!selected.equals(plan.resolved))progress.write(profile,plan.resolved,position,duration,ended);
-            playbackHistory.remember(profile,recent);auth.progressSaved();
+            playbackHistory.remember(profile,recent,season);auth.progressSaved();
             force|=!reason.equals("interval")&&!reason.equals("seek");if(force||SystemClock.elapsedRealtime()-lastCloudAt>=30000)queue();
         }
         void queue(){
@@ -684,9 +693,9 @@ public final class MainActivity extends Activity {
             try{
                 PlaybackProgress.State local=trailer?null:progress.read(profileId,selected);if(local==null&&!trailer)local=progress.read(profileId,plan.resolved);long initial=restart||trailer?0:local==null?plan.position:local.completed()?0:local.position();
                 log.event("playback_resume_selected","playback_prepare","success",null,Diagnostics.obj("provider_position_ms",plan.position,"local_position_available",local!=null,"selected_position_ms",initial,"restart",restart,"trailer",trailer,"linear",plan.resolved.linear()));PlaybackPlan actual=plan.at(initial);
-                Tracking tracking=trailer||plan.resolved.linear()?null:new Tracking(profileId,selected,actual,recentPlayback(saved,selected));
+                Tracking tracking=trailer||plan.resolved.linear()?null:new Tracking(profileId,selected,actual,recentPlayback(saved,selected),saved);
                 playbackReturn=saved;
-                playbackController=new PlaybackController(this,actual,log,()->stopPlayback("ended",true),this::showReport,()->{
+                playbackController=new PlaybackController(this,actual,log,()->playbackFinished(saved,tracking),this::showReport,()->{
                     stopPlayback("user_retry",true);startPlayback(selected,focus);
                 },preferences(),tracking==null?null:tracking::sample,following==null?null:()->{stopPlayback("next_episode",true);startPlayback(following,followingIndex);},awake->{if(awake&&!activityStopped)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);});
                 if(activityStopped){playbackController.hostStopped();log.event("foreground_plan_completed_while_backgrounded","player_lifecycle","success",null,Diagnostics.obj("paused_before_presentation",true,"user_resume_required",true));}
@@ -698,6 +707,52 @@ public final class MainActivity extends Activity {
             }
         });
     }
+    private void playbackFinished(BrowserPosition saved, Tracking track) {
+        if (playbackReturn != saved || playbackController == null) return;
+        boolean advance = track != null && track.season != null && track.completed
+                && !destroyed && !activityStopped && !isFinishing() && !busy
+                && currentProfiles != null && track.profile.equals(currentProfiles.activeId());
+        // Finish and flush the current episode exactly once, including at a season boundary.
+        // Keep a real, usable episode screen behind preparation so Back cancels cleanly.
+        changingEpisode = advance;
+        try { stopPlayback("ended", true); } finally { changingEpisode = false; }
+        if (!advance) return;
+        boolean resume = saved.page().info().kind().equals("continue_watching");
+        run("catalog_next_episode", op -> {
+            EpisodeSequence.Step next = EpisodeSequence.following(
+                    resume ? null : saved.page(), track.season, saved.series(), saved.focus(), track.selected,
+                    ref -> {
+                        op.checkNavigation();
+                        log.event("episode_page_requested","episode_autoplay","started",op,Diagnostics.obj(
+                                "offset",ref.offset(),"same_season",ref.id().equals(track.season)));
+                        return auth.browse(track.profile, ref, op);
+                    });
+            op.checkNavigation();
+            log.event("episode_autoplay_resolved","episode_autoplay","success",op,Diagnostics.obj(
+                    "from_resume",resume,"next_found",next!=null,"previous_index",saved.focus(),
+                    "next_index",next==null?-1:next.index(),"season_change",next!=null&&next.seasonIndex()>=0));
+            return next;
+        }, next -> {
+            if (next == null || destroyed || activityStopped || isFinishing() || playbackController != null
+                    || currentProfiles == null || !track.profile.equals(currentProfiles.activeId())) return;
+            if (resume) pushPosition(saved);
+            if (next.seasonIndex() >= 0 && !browserHistory.isEmpty()) {
+                BrowserPosition parent = browserHistory.peekLast();
+                if (parent.page() == saved.series()) {
+                    browserHistory.removeLast();
+                    browserHistory.addLast(new BrowserPosition(parent.page(),next.seasonIndex(),0,null,
+                            parent.series(),parent.screen(),parent.landingFocus(),parent.query()));
+                }
+            }
+            changingEpisode = true;
+            try {
+                selectedSeasonId = next.season();
+                seriesPage = saved.series();
+                if (next.page() != saved.page()) showBrowser(next.page(),next.index(),0);
+                startPlayback(next.play(), next.index());
+            } finally { changingEpisode = false; }
+        });
+    }
     private void stopPlayback(String reason,boolean restore){
         PlaybackController current=playbackController;playbackController=null;
         if(current!=null)current.release(reason);getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -705,7 +760,7 @@ public final class MainActivity extends Activity {
         if(restore&&!destroyed&&previous!=null&&previous.page()!=null){restorePosition(previous);log.event("playback_parent_restored","navigation","success",null,Diagnostics.obj("reason",reason,"page_kind",previous.page().info().kind(),"selected_index",previous.focus(),"scroll_position",previous.scroll(),"history_depth",browserHistory.size(),"player_active",playbackController!=null));}
     }
     private void startBackgroundTrailer(){
-        if(destroyed||activityStopped||playbackController!=null||currentProfiles==null||!preferences().previews()||trailerScene==null||trailerScene!=scene||trailerAction==null||backgroundTrailer!=null||trailerPreparation!=null)return;
+        if(changingEpisode||destroyed||activityStopped||playbackController!=null||currentProfiles==null||!preferences().previews()||trailerScene==null||trailerScene!=scene||trailerAction==null||backgroundTrailer!=null||trailerPreparation!=null)return;
         TvUi.Stage recipient=trailerScene;CatalogBrowser.PlayRef selected=trailerAction;int generation=trailerGeneration;
         String profileId=currentProfiles.activeId();Diagnostics.Operation op=new Diagnostics.Operation("background_trailer_prepare");trailerPreparation=op;
         log.event("operation_started","background_trailer_prepare","started",op,Diagnostics.obj("provider_trailer_action",true,"foreground_blocked",false,"loading_text_visible",false,"generation",generation));

@@ -12,9 +12,20 @@ final class PlaybackHistory {
     private final Diagnostics log;
     PlaybackHistory(Context context,PlaybackProgress progress,Diagnostics log){prefs=context.getSharedPreferences("playback_history",Context.MODE_PRIVATE);this.progress=progress;this.log=log;}
     private static String identity(CatalogBrowser.Row row){if(row.target()!=null)return row.target().id().replaceFirst("^entity-","");CatalogBrowser.PlayRef play=row.play();return play==null?"":!play.deeplinkId().isEmpty()?play.deeplinkId().replaceFirst("^entity-",""):play.resourceId();}
-    synchronized void remember(String profile,CatalogBrowser.Row row){
+    synchronized String seasonFor(String profile,CatalogBrowser.PlayRef selected){
+        try{
+            JSONArray entries=new JSONArray(prefs.getString(PlaybackProgress.hash(profile),"[]"));
+            for(int i=0;i<entries.length();i++){
+                JSONObject entry=entries.optJSONObject(i);
+                if(entry!=null && entry.has("season") && selected.equals(decode(entry).play()))
+                    return new CatalogBrowser.Ref("season",entry.getString("season"),0).id();
+            }
+        }catch(Exception error){log.event("history_season_read","playback_history","failure",null,Diagnostics.exception(error));}
+        return null;
+    }
+    synchronized void remember(String profile,CatalogBrowser.Row row,String season){
         if(row==null||row.play()==null||row.play().linear()||identity(row).isEmpty())return;
-        try{String key=PlaybackProgress.hash(profile);JSONArray old=new JSONArray(prefs.getString(key,"[]")),next=new JSONArray();next.put(encode(row));for(int i=0;i<old.length()&&next.length()<40;i++){JSONObject entry=old.optJSONObject(i);if(entry!=null&&!identity(decode(entry)).equals(identity(row)))next.put(entry);}if(!prefs.edit().putString(key,next.toString()).commit())throw new java.io.IOException("History storage failed");log.event("local_history_saved","playback_history","success",null,Diagnostics.obj("entry_count",next.length(),"returned_catalog_actions_only",true,"profile_and_title_values_omitted",true));}
+        try{String key=PlaybackProgress.hash(profile);JSONArray old=new JSONArray(prefs.getString(key,"[]")),next=new JSONArray();next.put(encode(row).put("season",season));for(int i=0;i<old.length()&&next.length()<40;i++){JSONObject entry=old.optJSONObject(i);if(entry!=null&&!identity(decode(entry)).equals(identity(row)))next.put(entry);}if(!prefs.edit().putString(key,next.toString()).commit())throw new java.io.IOException("History storage failed");log.event("local_history_saved","playback_history","success",null,Diagnostics.obj("entry_count",next.length(),"returned_catalog_actions_only",true,"profile_and_title_values_omitted",true));}
         catch(Exception error){log.event("local_history_save","playback_history","failure",null,Diagnostics.exception(error));}
     }
     synchronized CatalogBrowser.Page merge(String profile,CatalogBrowser.Page remote){

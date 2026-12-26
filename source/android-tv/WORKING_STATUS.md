@@ -1,6 +1,16 @@
+# Development build 0.7.10
+
+## Episode autoplay in 0.7.10
+
+When an episode finishes, Smooth Disney+ starts the next playable episode in the show's order. The manual Next button remains available. Back and Stop still leave playback. At the end of a movie or when the next episode is unavailable, the player returns to the menu.
+
+For episodes saved in Continue Watching before this update, start once from the season list so the player can remember the season. The app never treats the next title in Continue Watching as the next episode.
+
+The Android TV emulator played the end of one episode and advanced to the next without remote input. Back selected the new episode and returned to the correct season. Pagination, season changes, resumed episodes and physical TV autoplay were not covered in this run.
+
 # Working status — December 19, 2026 UTC
 
-## Current: 0.7.9 persistent browsing performance
+## Previous: 0.7.9 persistent browsing performance
 
 Signed build `0.7.9-persistent-performance-private` (code 36), APK SHA-256
 `a6235d2ef8953bcbdd7343c70dadcc54228e67959b3deb25157890b8b72b0fd4`.

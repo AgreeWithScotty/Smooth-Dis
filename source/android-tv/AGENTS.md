@@ -152,8 +152,8 @@
 - Foreground playback controls hide after five seconds without input while
   playing. Back dismisses visible controls and retains playback, including when
   paused; Back with controls hidden returns to the saved launching menu and
-  selection. A real STATE_ENDED returns there automatically, once, without an
-  ended banner or another Back press. Background-trailer completion only restores
+  selection. At STATE_ENDED, try the next verified episode automatically once.
+  Otherwise return to the saved menu without an extra Back press. Background-trailer completion only restores
   description artwork. Preserve DRM, returned media actions and the arc. Verify
   native visibility, retained licensed playback and real media completion.
 - Remote Back restores actual parent screens and selection/scroll positions. At

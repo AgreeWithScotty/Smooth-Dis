@@ -1,31 +1,15 @@
 # Smooth Disney+
 
-IPv4-first provider/artwork DNS, bounded connect/TLS waits and a single pre-send TLS-timeout retry are implemented. Actual navigation/deeplink mappings and recent profile-scoped catalogs persist encrypted on disk. Catalogs use two-minute freshness and ten-minute retention with quiet refresh; Watchlist/Continue Watching invalidate on edits/saves. Five read-only launch workers run concurrently while authentication refresh remains serialized. Supported unsigned image scale URLs use 400px JPEG posters, 900px JPEG title art and 500px PNG logos. The exact arc, native player, remote, parser and renderer are unchanged.
+## Episode autoplay in 0.7.10
 
-| Native input to usable screen | Before | After |
-|---|---:|---:|
-| Cold signed-in main | 1.69s | 1.36s |
-| Recent Marvel after restart | 1.34s | 0.62s |
-| Hulu studios after restart | 1.61s | 0.44s |
-| Search results | 1.19s | 0.94s |
+When an episode finishes, Smooth Disney+ starts the next playable episode in the show's order. The manual Next button remains available. Back and Stop still leave playback. At the end of a movie or when the next episode is unavailable, the player returns to the menu.
 
-Three samples per case on the retained signed-in TV emulator, including ADB/native polling overhead. Disk artwork was retained. These are measured emulator medians, not physical-TV guarantees. All medians, including slightly slower cases, are in the performance design notes.
+For episodes saved in Continue Watching before this update, start once from the season list so the player can remember the season. The app never treats the next title in Continue Watching as the next episode.
 
-## Remote controls and catalog corrections
+The Android TV emulator played the end of one episode and advanced to the next without remote input. Back selected the new episode and returned to the correct season. Pagination, season changes, resumed episodes and physical TV autoplay were not covered in this run.
 
-Version **0.7.9-persistent-performance-private** implements documented minimal-remote playback:
-Center plays/pauses, Left/Right seeks, held directions scrub, and Up/Down reveals
-the controls. Explicit focus paths connect every screen region, and profile
-popup cancellation returns to the avatar. Nested provider collection tiles are
-expanded into actual titles, with pagination and selected collection scopes kept.
-Shows open to seasons and episodes; Back restores selection, dismisses visible
-player controls first, and actual completion returns to its menu automatically.
-The locked arc remains unchanged. Selected studio logos and genre names keep their
-normal colors; the underline alone indicates focus. Dedicated media keys also
-route through the foreground system media session.
-
-- [Signed APK](packages/android-tv/0.7.9/Disney-Hulu-Login-Private-0.7.9.apk)
-- [Full source and redacted run evidence](packages/android-tv/0.7.9/Disney-Hulu-Login-Source-0.7.9.zip)
+- [Signed APK](packages/android-tv/0.7.10/Disney-Hulu-Login-Private-0.7.10.apk)
+- [Full source and redacted run evidence](packages/android-tv/0.7.10/Disney-Hulu-Login-Source-0.7.10.zip)
 - [Android source and sign-in instructions](source/android-tv/README.md)
 - [Build instructions](source/android-tv/BUILDING.md)
 - [Behavior audit and research](source/android-tv/design/STREAMING_BEHAVIOR_AUDIT.md)
@@ -67,7 +51,7 @@ Pages: https://agreewithscotty.github.io/Smooth-Dis/
 
 
 
-These release URLs stay empty until **Update repository** publishes an APK. Commit the signed file as `dist/SmoothDis-<version>.apk` on `testing` or `release`.
+The test link points to the testing prerelease. A branch update and a prerelease asset update are separate steps.
 
 
 
@@ -95,4 +79,4 @@ These release URLs stay empty until **Update repository** publishes an APK. Comm
 
 
 
-**Update repository** runs manually from Actions (`workflow_dispatch` on `main`). It publishes the newest `dist/*.apk` on `testing` as the `testing` prerelease (`SmoothDis-testing.apk`, not Latest). When `release` has an APK, it publishes `v<version>` as Latest, including `SmoothDis.apk`.
+**Update repository** runs manually from Actions (`workflow_dispatch` on `main`). It publishes the newest versioned APK under `packages/android-tv` on `testing` as the `testing` prerelease (`SmoothDis-testing.apk`, not Latest). When `release` has an APK, it publishes `v<version>` as Latest, including `SmoothDis.apk`.
